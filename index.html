@@ -72,7 +72,7 @@ body::before {
 .wrap {
   width: min(560px, 100%);
   margin: 0 auto;
-  padding: 14px 14px 44px;
+  padding: 14px 14px calc(96px + env(safe-area-inset-bottom));
   position: relative;
 }
 
@@ -254,11 +254,12 @@ h1 {
 }
 
 /* ───── 카메라 뷰파인더 ───── */
+/* 반화면 스타일 QR 스캐너 (점수+QR 탭) */
 .viewfinder {
   position: relative;
   width: 100%;
-  aspect-ratio: 3 / 4;
-  max-height: 50vh;
+  aspect-ratio: 4 / 3;
+  max-height: 42dvh;
   border-radius: 18px;
   overflow: hidden;
   background: #05030f;
@@ -932,6 +933,362 @@ h1 {
 .hint-compose-note.is-ok { color: var(--green); }
 .hint-compose-note .hint-count { float: right; font-family: var(--font-mono); opacity: .8; }
 
+/* ══════════════════════════════════════════════════════════════════════
+   하단 고정 3탭 UI · 지도 · 성경 퀴즈 · 타이머 · 토스트
+   ══════════════════════════════════════════════════════════════════════ */
+.bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: min(560px, 100%);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: rgba(14, 10, 34, .96);
+  border-top: 1px solid var(--line-strong);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  padding-bottom: env(safe-area-inset-bottom);
+  z-index: 50;
+  box-shadow: 0 -10px 30px -12px rgba(0, 0, 0, .7);
+}
+.nav-btn {
+  position: relative;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-read);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 8px 4px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color .15s, background .15s;
+}
+.nav-btn .nav-icon { font-size: 21px; line-height: 1.1; filter: grayscale(.35); opacity: .8; }
+.nav-btn.is-active { color: var(--amber); }
+.nav-btn.is-active .nav-icon { filter: none; opacity: 1; }
+.nav-btn.is-active::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 22%; right: 22%;
+  height: 3px; border-radius: 0 0 3px 3px;
+  background: var(--amber);
+}
+.nav-badge {
+  position: absolute;
+  top: 4px;
+  left: calc(50% + 6px);
+  min-width: 19px; height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #ff3b5c; color: #fff;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 800;
+  line-height: 19px; text-align: center;
+  box-shadow: 0 0 0 2px rgba(14, 10, 34, .95);
+}
+
+/* Tab 2 상단 요약 바 (점수 + 15분 타이머) */
+.summary-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding: 9px 11px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid var(--line);
+}
+.timer-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+  padding: 5px 11px; border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  color: var(--muted);
+  background: rgba(255, 255, 255, .04);
+  white-space: nowrap;
+}
+.timer-pill.is-running { color: var(--green); border-color: rgba(107, 242, 168, .55); background: rgba(107, 242, 168, .1); }
+.timer-pill.is-warn { color: #ffbe6b; border-color: rgba(255, 159, 28, .65); background: rgba(255, 159, 28, .14); }
+.timer-pill.is-ended { color: var(--danger); border-color: rgba(255, 130, 147, .65); background: rgba(255, 130, 147, .14); }
+
+/* Tab 1: 🗺️ 지도 */
+.floor-tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.floor-chip {
+  appearance: none; cursor: pointer;
+  padding: 10px 0;
+  border-radius: 12px;
+  border: 1.5px solid var(--line-strong);
+  background: rgba(255, 255, 255, .04);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 13.5px; font-weight: 700;
+  transition: transform .06s, background .15s, border-color .15s;
+}
+.floor-chip:active { transform: scale(.96); }
+.floor-chip.is-active { background: rgba(255, 200, 87, .16); border-color: var(--amber); color: var(--amber); }
+.floor-name {
+  margin: 12px 2px 10px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 18px;
+  letter-spacing: .3px;
+  color: var(--text);
+}
+.spot-list { display: flex; flex-direction: column; gap: 8px; }
+.spot-card {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 12px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, .04);
+  color: var(--text);
+  font-family: var(--font-read);
+  cursor: pointer;
+  transition: transform .06s, background .15s;
+}
+.spot-card:active { transform: scale(.985); background: rgba(255, 255, 255, .08); }
+.spot-no {
+  flex: none;
+  min-width: 42px;
+  font-family: var(--font-display);
+  font-size: 21px;
+  color: var(--amber);
+  line-height: 1;
+}
+.spot-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.spot-where { font-size: 14.5px; font-weight: 700; line-height: 1.4; word-break: keep-all; }
+.spot-state {
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.spot-state.is-done { color: var(--green); border-color: rgba(107, 242, 168, .55); background: rgba(107, 242, 168, .12); }
+.spot-card.is-done { border-color: rgba(107, 242, 168, .45); background: rgba(107, 242, 168, .07); }
+.map-note { margin: 12px 2px 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; text-align: center; }
+.map-locked { text-align: center; padding: 22px 12px 18px; }
+.map-locked-icon { font-size: 52px; line-height: 1.1; margin-bottom: 8px; filter: drop-shadow(0 0 16px rgba(255, 200, 87, .35)); }
+.map-locked h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 22px;
+  margin: 0 0 10px;
+  color: var(--amber);
+  letter-spacing: .3px;
+}
+.map-locked p { margin: 0 0 8px; font-size: 14px; line-height: 1.55; color: var(--text); font-weight: 600; word-break: keep-all; }
+.map-locked .map-locked-sub {
+  margin: 10px 0 0; padding: 9px 11px; border-radius: 12px;
+  background: rgba(255, 255, 255, .05); border: 1px dashed var(--line-strong);
+  font-size: 12.5px; font-weight: 500; color: var(--muted);
+}
+.map-cta-btn { margin-top: 14px; position: relative; z-index: 1; }
+
+/* 📖 성경 퀴즈 카드 */
+.level-badge {
+  font-size: 12px; font-weight: 800;
+  padding: 4px 10px; border-radius: 999px;
+  border: 1.5px solid var(--line-strong);
+  white-space: nowrap;
+}
+.level-badge.level-easy { color: var(--green); border-color: rgba(107, 242, 168, .6); background: rgba(107, 242, 168, .12); }
+.level-badge.level-mid { color: var(--amber); border-color: rgba(255, 200, 87, .6); background: rgba(255, 200, 87, .12); }
+.level-badge.level-high { color: #ffa9cb; border-color: rgba(255, 95, 162, .65); background: rgba(255, 95, 162, .16); }
+.quiz-card {
+  background:
+    radial-gradient(circle at 50% 8%, rgba(89, 227, 232, .16), transparent 60%),
+    linear-gradient(165deg, #1a1545 0%, #100b2a 72%);
+  border-color: rgba(89, 227, 232, .4);
+}
+.quiz-card .kicker { color: var(--cyan); }
+.quiz-meta { margin: 0 0 10px; font-size: 12.5px; color: var(--muted); font-weight: 600; line-height: 1.45; }
+.quiz-question {
+  font-family: var(--font-read);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.5;
+  margin: 0 0 14px;
+  color: var(--text);
+  word-break: keep-all;
+}
+.attempt-pips { display: flex; gap: 6px; margin: 0 0 12px; }
+.attempt-pip {
+  flex: 1;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 6px 2px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  background: rgba(255, 255, 255, .03);
+  white-space: nowrap;
+}
+.attempt-pip.is-used { color: rgba(255, 130, 147, .75); border-color: rgba(255, 130, 147, .35); text-decoration: line-through; }
+.attempt-pip.is-active { color: var(--amber); border-color: var(--amber); background: rgba(255, 200, 87, .14); }
+.quiz-form { display: flex; gap: 8px; }
+.quiz-form input {
+  flex: 1; min-width: 0;
+  padding: 13px 14px;
+  border-radius: 13px;
+  border: 1.5px solid var(--line-strong);
+  background: rgba(0, 0, 0, .3);
+  color: var(--text);
+  font-family: var(--font-read);
+  font-size: 16px;
+}
+.quiz-form input:focus { outline: 2px solid var(--cyan); outline-offset: 1px; }
+.quiz-form .btn { flex: none; padding: 13px 18px; }
+.quiz-feedback { min-height: 22px; margin: 10px 0 0; font-size: 13.5px; font-weight: 600; color: #ffb8c4; line-height: 1.45; }
+.quiz-feedback.is-ok { color: var(--green); }
+.quiz-card .tip-note { margin-top: 12px; color: #c9d4f2; background: rgba(255, 255, 255, .06); }
+.quiz-result-card { text-align: center; border-color: rgba(107, 242, 168, .5); }
+.quiz-result-card.is-participation { border-color: rgba(255, 200, 87, .5); }
+.quiz-result-card .kicker { color: var(--amber); }
+.quiz-answer {
+  display: inline-block;
+  margin: 4px 0 10px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .08);
+  border: 1px dashed var(--line-strong);
+  font-size: 14.5px;
+}
+.quiz-answer b { color: var(--amber); }
+.quiz-result-card .quiz-meta { margin-top: 10px; }
+.quiz-rescan-note { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
+
+/* Tab 3: 💬 메시지 */
+.msg-panel .hint-msg-list.tab-msg-list { min-height: 46dvh; max-height: 58dvh; }
+.msg-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.msg-panel-head h2 { font-family: var(--font-display); font-weight: 400; font-size: 20px; margin: 0; }
+.msg-mode-note { margin: 0 0 10px; }
+
+/* 토스트 (지도 스팟 탭 안내 등) */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(86px + env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(16px);
+  background: rgba(20, 14, 44, .97);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s, transform .2s;
+  z-index: 140;
+  max-width: min(90vw, 480px);
+  text-align: center;
+  line-height: 1.4;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ⏰ 15분 종료 시 화면 자동 잠금 — 전체 잠금 오버레이 */
+body.is-locked { overflow: hidden; }
+.lock-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background:
+    radial-gradient(900px 560px at 80% -10%, rgba(255, 95, 162, .2), transparent 62%),
+    radial-gradient(780px 560px at 50% 112%, rgba(255, 200, 87, .14), transparent 62%),
+    linear-gradient(180deg, #0b0819 0%, #0a0718 46%, #100b26 100%);
+}
+.lock-overlay-card {
+  width: min(420px, 100%);
+  max-height: 92dvh;
+  overflow-y: auto;
+  background: linear-gradient(180deg, #1b1442 0%, #110b2a 100%);
+  border: 1px solid var(--line-strong);
+  border-radius: 24px;
+  padding: 28px 20px 24px;
+  text-align: center;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .85);
+}
+.lock-overlay-icon { font-size: 56px; line-height: 1.1; filter: drop-shadow(0 0 18px rgba(255, 200, 87, .5)); }
+.lock-overlay-kicker { margin: 8px 0 2px; font-size: 12.5px; font-weight: 800; letter-spacing: 1px; color: var(--amber); }
+.lock-overlay-card h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.3;
+  margin: 0 0 16px;
+  letter-spacing: .3px;
+}
+.lock-final-score {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 12px 20px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(255, 200, 87, .6);
+  background: rgba(255, 200, 87, .12);
+  color: var(--amber);
+  font-size: 16px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+.lock-final-score b { font-family: var(--font-display); font-size: 34px; font-weight: 400; line-height: 1; }
+.lock-progress {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--green);
+  margin-bottom: 14px;
+}
+.lock-progress b { font-family: var(--font-mono); font-size: 16px; }
+.lock-guide {
+  margin: 0 0 16px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .06);
+  border: 1px dashed var(--line-strong);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+.lock-msg-box {
+  margin-top: 12px;
+  text-align: left;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, .28);
+  padding: 10px;
+}
+.lock-msg-list { display: flex; flex-direction: column; gap: 8px; max-height: 34dvh; overflow-y: auto; }
+.lock-msg-row { display: flex; flex-direction: column; align-items: flex-start; max-width: 92%; }
+.lock-msg-row.is-mine { align-self: flex-end; align-items: flex-end; }
+.lock-msg-row.is-all { align-self: stretch; max-width: 100%; }
+.lock-msg-meta { font-size: 10.5px; color: var(--muted); margin: 0 4px 2px; font-family: var(--font-mono); }
+.lock-msg-bubble { padding: 8px 11px; border-radius: 13px; font-size: 13.5px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; background: rgba(89, 227, 232, .13); border: 1px solid rgba(89, 227, 232, .45); color: #dcfcff; }
+.lock-msg-row.is-mine .lock-msg-bubble { background: linear-gradient(135deg, var(--amber), var(--amber-deep)); color: var(--amber-ink); border: 0; font-weight: 600; }
+.lock-msg-row.is-all .lock-msg-bubble { background: rgba(255, 200, 87, .12); border: 1px dashed rgba(255, 200, 87, .55); color: #ffe6b0; }
+.lock-msg-empty { margin: 4px 0; text-align: center; font-size: 12.5px; color: var(--muted); }
+
 @media (min-width: 480px) {
   .card { padding: 24px 22px 28px; }
   .card h2 { font-size: 28px; }
@@ -956,15 +1313,16 @@ h1 {
     <span class="mode-chip" id="modeChip">로컬 모드</span>
   </header>
 
+  <noscript>
+    <p class="panel">이 페이지는 QR 스캔을 위해 자바스크립트가 필요해요. 브라우저 설정에서 자바스크립트를 켜 주세요.</p>
+  </noscript>
+
   <!-- 💬 진행자 새 메시지 알림 배너 (안 읽은 메시지가 있을 때만 표시) -->
   <button type="button" class="msg-banner" id="msgBanner" hidden>
     <span class="msg-banner-icon" aria-hidden="true">💬</span>
     <span class="msg-banner-text" id="msgBannerText">진행자 새 메시지가 도착했어요</span>
     <span class="msg-banner-go">보기</span>
   </button>
-
-    <p class="panel">이 페이지는 QR 스캔을 위해 자바스크립트가 필요해요. 브라우저 설정에서 자바스크립트를 켜 주세요.</p>
-  </noscript>
 
   <!-- 1. 팀 선택 (팀 단위 — 폰 1대를 팀원이 함께 봐요) -->
   <section id="setupPanel" class="panel" hidden>
@@ -985,75 +1343,151 @@ h1 {
   <div id="identityBar" class="identity-bar" hidden>
     <div class="id-chips">
       <span class="mini-chip team-1" id="idTeam">—</span>
-      <span class="score-pill" id="teamScorePill" aria-live="polite">🏆 우리 팀 점수: <b id="teamScoreNum">—</b>점</span>
     </div>
     <button type="button" id="changeSetupBtn" class="link-btn">팀 변경</button>
   </div>
 
-  <!-- 2. 실시간 카메라 QR 스캐너 -->
-  <section id="scannerPanel" class="panel" hidden>
-    <div class="viewfinder" id="viewfinder">
-      <video id="camVideo" playsinline muted autoplay></video>
-      <div class="vf-placeholder" id="vfPlaceholder">
-        <div class="vf-placeholder-icon" aria-hidden="true">📷</div>
-        <p>아래 버튼을 누르면 카메라가 켜지고<br>대자마자 QR을 자동으로 인식해요.</p>
+  <!-- ══════════════════ Tab 1. 🗺️ 지도 ══════════════════ -->
+  <section id="viewMap" class="tab-view" hidden>
+    <div class="panel">
+      <h2>🗺️ 보물 스팟 지도</h2>
+      <!-- 방탈출 탈출 전: 보물찾기 지도 잠금 -->
+      <div class="map-locked" id="mapLocked">
+        <div class="map-locked-icon" aria-hidden="true">🔒</div>
+        <h3>🔒 보물찾기 지도 잠금</h3>
+        <p>방탈출을 완료하고 탈출 인증 QR을 찍으면 B1~5F 보물찾기 지도가 열립니다!</p>
+        <p class="map-locked-sub">먼저 방탈출을 풀고 탈출 인증 QR을 찍어 비밀번호를 입력해 주세요.</p>
       </div>
-      <div class="scan-frame" aria-hidden="true">
-        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
-        <span class="scan-line"></span>
+      <div id="mapContent" hidden>
+        <div class="floor-tabs" id="floorTabs" role="tablist" aria-label="층 선택"></div>
+        <p class="floor-name" id="floorName">5F · 중고등·청년·유치부</p>
+        <div class="spot-list" id="spotList"></div>
+        <p class="map-note">📍 스팟을 눌러도 문제는 열리지 않아요.<br>현장에 있는 QR 코드를 찍어야 문제가 열려요!</p>
       </div>
-      <div class="vf-label" id="vfLabel">카메라 대기 중</div>
-    </div>
-
-    <div class="action-row">
-      <button type="button" id="startCamBtn" class="btn primary big">📷 카메라 켜고 QR 스캔</button>
-      <button type="button" id="stopCamBtn" class="btn ghost" hidden>■ 카메라 끄기</button>
-    </div>
-
-    <button type="button" id="homeUploadBtn" class="btn soft wide home-upload-btn">📸 미션 사진·동영상 올리기</button>
-    <button type="button" id="hintChatBtn" class="btn soft wide home-upload-btn hint-chat-btn">💬 진행자에게 힌트 요청 / 메시지 <span class="msg-badge" id="hintChatBadge" hidden>0</span></button>
-
-    <p class="notice" id="camNotice" hidden></p>
-
-    <div class="fallback-box">
-      <p class="fallback-title">카메라가 안 되거나 권한이 거부됐다면?</p>
-      <input type="file" id="photoInput" accept="image/*" capture="environment" class="sr-only" aria-label="QR 사진 선택 또는 촬영">
-      <button type="button" id="photoBtn" class="btn soft wide">🖼️ 사진 찍어서 QR 인식</button>
-      <div id="codeEntryBox" hidden>
-        <form id="codeForm" class="code-form" autocomplete="off">
-          <label for="codeInput" class="field-label">QR 코드 직접 입력 (영문·숫자 6자리)</label>
-          <div class="code-row">
-            <input id="codeInput" type="text" maxlength="6" placeholder="6자리 코드" aria-label="QR 코드 6자리 (영문·숫자)" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false">
-            <button type="submit" class="btn soft">확인</button>
-          </div>
-        </form>
-      </div>
-      <button type="button" id="codeToggleBtn" class="link-btn code-toggle-btn" aria-expanded="false" aria-controls="codeEntryBox">QR이 안 찍히나요? (코드 직접 입력)</button>
-      <p class="feedback" id="scanFeedback" role="status" hidden></p>
     </div>
   </section>
 
-  <!-- 3. 결과 카드 -->
-  <section id="resultPanel" aria-live="polite" hidden>
-    <div id="resultCard"></div>
-    <p id="sendStatus" class="send-status" hidden></p>
-    <div class="action-row result-actions">
-      <button type="button" id="scanAgainBtn" class="btn primary big">📷 다른 QR 스캔하기</button>
-      <button type="button" id="resultHomeBtn" class="btn ghost">카메라 끄고 처음으로</button>
+  <!-- ══════════════════ Tab 2. 📷 점수+QR (기본 메인) ══════════════════ -->
+  <section id="viewScan" class="tab-view" hidden>
+    <div class="summary-bar" id="summaryBar">
+      <span class="score-pill" id="teamScorePill" aria-live="polite">🏆 우리 팀 점수: <b id="teamScoreNum">—</b>점</span>
+      <span class="timer-pill" id="timerPill" role="timer">⏱️ 시작 대기 중</span>
     </div>
+
+    <!-- 2. 실시간 카메라 QR 스캐너 (반화면) -->
+    <section id="scannerPanel" class="panel" hidden>
+      <div class="viewfinder" id="viewfinder">
+        <video id="camVideo" playsinline muted autoplay></video>
+        <div class="vf-placeholder" id="vfPlaceholder">
+          <div class="vf-placeholder-icon" aria-hidden="true">📷</div>
+          <p>아래 버튼을 누르면 카메라가 켜지고<br>대자마자 QR을 자동으로 인식해요.</p>
+        </div>
+        <div class="scan-frame" aria-hidden="true">
+          <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+          <span class="scan-line"></span>
+        </div>
+        <div class="vf-label" id="vfLabel">카메라 대기 중</div>
+      </div>
+
+      <div class="action-row">
+        <button type="button" id="startCamBtn" class="btn primary big">📷 카메라 켜고 QR 스캔</button>
+        <button type="button" id="stopCamBtn" class="btn ghost" hidden>■ 카메라 끄기</button>
+      </div>
+
+      <button type="button" id="homeUploadBtn" class="btn soft wide home-upload-btn">📸 미션 사진·동영상 올리기</button>
+
+      <p class="notice" id="camNotice" hidden></p>
+
+      <div class="fallback-box">
+        <p class="fallback-title">카메라가 안 되거나 권한이 거부됐다면?</p>
+        <input type="file" id="photoInput" accept="image/*" capture="environment" class="sr-only" aria-label="QR 사진 선택 또는 촬영">
+        <button type="button" id="photoBtn" class="btn soft wide">🖼️ 사진 찍어서 QR 인식</button>
+        <div id="codeEntryBox" hidden>
+          <form id="codeForm" class="code-form" autocomplete="off">
+            <label for="codeInput" class="field-label">QR 코드 직접 입력 (영문·숫자 6자리)</label>
+            <div class="code-row">
+              <input id="codeInput" type="text" maxlength="6" placeholder="6자리 코드" aria-label="QR 코드 6자리 (영문·숫자)" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false">
+              <button type="submit" class="btn soft">확인</button>
+            </div>
+          </form>
+        </div>
+        <button type="button" id="codeToggleBtn" class="link-btn code-toggle-btn" aria-expanded="false" aria-controls="codeEntryBox">QR이 안 찍히나요? (코드 직접 입력)</button>
+        <p class="feedback" id="scanFeedback" role="status" hidden></p>
+      </div>
+    </section>
+
+    <!-- 3. 결과 카드 -->
+    <section id="resultPanel" aria-live="polite" hidden>
+      <div id="resultCard"></div>
+      <p id="sendStatus" class="send-status" hidden></p>
+      <div class="action-row result-actions">
+        <button type="button" id="scanAgainBtn" class="btn primary big">📷 다른 QR 스캔하기</button>
+        <button type="button" id="resultHomeBtn" class="btn ghost">카메라 끄고 처음으로</button>
+      </div>
+    </section>
+
+    <!-- 4. 이 기기 기록 -->
+    <section id="historyPanel" class="panel">
+      <h2>이 기기의 스캔 기록</h2>
+      <ul id="historyList" class="history-list"></ul>
+      <p class="history-empty" id="historyEmpty">아직 스캔 기록이 없어요.</p>
+    </section>
   </section>
 
-  <!-- 4. 이 기기 기록 -->
-  <section id="historyPanel" class="panel">
-    <h2>이 기기의 스캔 기록</h2>
-    <ul id="historyList" class="history-list"></ul>
-    <p class="history-empty" id="historyEmpty">아직 스캔 기록이 없어요.</p>
+  <!-- ══════════════════ Tab 3. 💬 메시지 ══════════════════ -->
+  <section id="viewMsg" class="tab-view" hidden>
+    <div class="panel msg-panel">
+      <div class="msg-panel-head">
+        <h2>💬 메시지</h2>
+        <span class="mini-chip team-1" id="hintTeamChip">—</span>
+      </div>
+      <p class="hint-compose-note msg-mode-note" id="hintModeNote">우리 팀 ↔ 진행자 1:1 대화</p>
+
+      <div class="hint-msg-list tab-msg-list" id="hintMsgList" aria-live="polite"></div>
+      <p class="hint-msg-empty" id="hintMsgEmpty">아직 대화가 없어요. 힌트가 필요하거나 확인할 게 있으면 아래에서 보내 보세요!</p>
+
+      <div class="hint-quick-row" id="hintQuickRow" role="group" aria-label="빠른 메시지">
+        <button type="button" class="pick-chip hint-quick-chip" data-quick="💡 힌트 주세요!">💡 힌트 주세요!</button>
+        <button type="button" class="pick-chip hint-quick-chip" data-quick="❓ 확인 부탁드려요">❓ 확인 부탁드려요</button>
+      </div>
+
+      <form class="hint-compose" id="hintForm" autocomplete="off">
+        <input type="text" id="hintInput" maxlength="500" placeholder="진행자에게 보낼 메시지 (최대 500자)" aria-label="진행자에게 보낼 메시지">
+        <button type="submit" class="btn primary" id="hintSendBtn">전송</button>
+      </form>
+      <p class="hint-compose-note" id="hintStatus" role="status"><span id="hintStatusText"></span><span class="hint-count" id="hintCount">0/500</span></p>
+    </div>
   </section>
 
   <footer class="page-foot">
     진행자·관리자용 실시간 현황판은 <a href="admin.html">admin.html</a>
   </footer>
 
+</div>
+
+<!-- 하단 고정 3탭 내비게이션 (팀 선택 후 표시) -->
+<nav class="bottom-nav" id="bottomNav" hidden aria-label="주요 메뉴">
+  <button type="button" class="nav-btn" data-tab="map" id="navMapBtn" aria-label="🗺️ 지도"><span class="nav-icon" aria-hidden="true">🗺️</span><span class="nav-label">지도</span></button>
+  <button type="button" class="nav-btn is-active" data-tab="scan" id="navScanBtn" aria-label="📷 점수+QR"><span class="nav-icon" aria-hidden="true">📷</span><span class="nav-label">점수+QR</span></button>
+  <button type="button" class="nav-btn" data-tab="msg" id="navMsgBtn" aria-label="💬 메시지"><span class="nav-icon" aria-hidden="true">💬</span><span class="nav-label">메시지</span><span class="nav-badge" id="navMsgBadge" hidden>0</span></button>
+</nav>
+
+<div class="toast" id="toast" role="status"></div>
+
+<!-- ⏰ 15분 종료 시 화면 자동 잠금 (전체 잠금 오버레이) -->
+<div class="lock-overlay" id="lockOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <div class="lock-overlay-card">
+    <div class="lock-overlay-icon" aria-hidden="true">⏰</div>
+    <p class="lock-overlay-kicker">제한 시간 종료</p>
+    <h2 id="lockTitle">⏰ 제한 시간 15분이 종료되었어요!</h2>
+    <div class="lock-final-score">🏆 우리 팀 점수: <b id="lockScoreNum">0</b>점</div>
+    <div class="lock-progress">✅ 푼 스팟 수: <b id="lockSolvedNum">0</b> / 24</div>
+    <p class="lock-guide">진행자의 안내에 따라 모여 주세요.</p>
+    <button type="button" class="btn soft wide" id="lockMsgBtn">💬 진행자 메시지 확인</button>
+    <div class="lock-msg-box" id="lockMsgBox" hidden>
+      <div class="lock-msg-list" id="lockMsgList"></div>
+    </div>
+  </div>
 </div>
 
 <!-- 📸 미션 사진·동영상 업로드 모달 (진행자에게만 전송) -->
@@ -1116,34 +1550,7 @@ h1 {
   </div>
 </div>
 
-<!-- 💬 진행자에게 힌트 요청 · 메시지 모달 (팀별 1:1 대화) -->
-<div class="modal" id="hintModal" hidden role="dialog" aria-modal="true" aria-labelledby="hintTitle">
-  <div class="modal-card">
-    <div class="modal-head">
-      <h2 id="hintTitle">💬 진행자에게 힌트 요청</h2>
-      <button type="button" class="modal-close" id="hintCloseBtn" aria-label="닫기">✕</button>
-    </div>
-    <div class="upload-identity">
-      <span class="mini-chip team-1" id="hintTeamChip">—</span>
-      <span class="upload-identity-note" id="hintModeNote">우리 팀 ↔ 진행자 1:1 대화</span>
-    </div>
-
-    <div class="hint-msg-list" id="hintMsgList" aria-live="polite"></div>
-    <p class="hint-msg-empty" id="hintMsgEmpty">아직 대화가 없어요. 힌트가 필요하거나 확인할 게 있으면 아래에서 보내 보세요!</p>
-
-    <div class="hint-quick-row" id="hintQuickRow" role="group" aria-label="빠른 메시지">
-      <button type="button" class="pick-chip hint-quick-chip" data-quick="💡 힌트 주세요!">💡 힌트 주세요!</button>
-      <button type="button" class="pick-chip hint-quick-chip" data-quick="❓ 확인 부탁드려요">❓ 확인 부탁드려요</button>
-    </div>
-
-    <form class="hint-compose" id="hintForm" autocomplete="off">
-      <input type="text" id="hintInput" maxlength="500" placeholder="진행자에게 보낼 메시지 (최대 500자)" aria-label="진행자에게 보낼 메시지">
-      <button type="submit" class="btn primary" id="hintSendBtn">전송</button>
-    </form>
-    <p class="hint-compose-note" id="hintStatus" role="status"><span id="hintStatusText"></span><span class="hint-count" id="hintCount">0/500</span></p>
-  </div>
-</div>
-
+<script src="spots.js"></script>
 <script src="config.js"></script>
 <script>
 (function () {
@@ -1172,6 +1579,11 @@ h1 {
   var MSG_SEEN_PREFIX = 'rec_msg_seen_';
   var MSG_POLL_MS = 4000;
   var MSG_MAX_LEN = 500;
+  /* ⏱️ 15분 게임 타이머 설정 — 로컬 모드에서는 admin.html 과 이 키를 공유 */
+  var GAME_LOCAL_KEY = 'recreation_game_settings_local';
+  var DEFAULT_GAME_DURATION_SEC = 900;   // 15분
+  /* 📖 성경 퀴즈 진행 상태(시도 횟수 · 완료 결과) — 기기(팀별)에 저장 */
+  var QUIZ_STATE_PREFIX = 'rec_quiz_state_';
 
   /* 로컬 테스트 모드(APPS_SCRIPT_URL 비어 있을 때) 인증 미디어 저장소 — admin.html 과 공유 */
   var MEDIA_DB_NAME = 'recreation_media_db';
@@ -1188,10 +1600,27 @@ h1 {
   var HINT_CODES = ['H7K2M4', 'P3R8N6'];
   var TREASURE_CODES = ['G4T7V9', 'Z8B3L5', 'C6J9D2'];
   var ESCAPE_CODE = 'X9Q5W2';
-  var KNOWN_CODES = HINT_CODES.concat([ESCAPE_CODE], TREASURE_CODES);
+  /* 📖 24개 성경 퀴즈 스팟 (spots.js) */
+  var BIBLE_FLOORS = (Array.isArray(window.BIBLE_FLOORS) ? window.BIBLE_FLOORS : []).slice();
+  var BIBLE_SPOTS = (Array.isArray(window.BIBLE_SPOTS) ? window.BIBLE_SPOTS : []).slice();
+  var QUIZ_BY_CODE = {};
+  BIBLE_SPOTS.forEach(function (s) {
+    if (s && s.code) QUIZ_BY_CODE[String(s.code).toUpperCase()] = s;
+  });
+  var QUIZ_CODES = Object.keys(QUIZ_BY_CODE);
+  var KNOWN_CODES = HINT_CODES.concat([ESCAPE_CODE], TREASURE_CODES, QUIZ_CODES);
   var ESCAPE_PASSWORD = '5271';   // QR이 아니라 탈출 인증 화면에서 직접 누르는 4자리 숫자 비밀번호 (그대로 유지)
 
   function teamNum(id) { return String(id || '').replace(/^team/, '') || '1'; }
+  function normAnswer(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ''); }
+  function isQuizCorrect(spot, input) {
+    var n = normAnswer(input);
+    if (!n || !spot || !Array.isArray(spot.answers)) return false;
+    for (var i = 0; i < spot.answers.length; i++) {
+      if (normAnswer(spot.answers[i]) === n) return true;
+    }
+    return false;
+  }
 
   /* ───── 방탈출 힌트 데이터 (코드 H7K2M4 · P3R8N6) ─────
      폰 1대를 팀원(청년부 + 중고등부)이 함께 보는 상황이라,
@@ -1289,15 +1718,20 @@ h1 {
   /* ───── 상태 ───── */
   var state = {
     team: null,
-    view: 'scanner',      // 'scanner' | 'result'
+    tab: 'scan',          // 'map' | 'scan' | 'msg' (하단 3탭 · 기본은 점수+QR)
+    view: 'scanner',      // 'scanner' | 'result' (점수+QR 탭 안의 하위 화면)
+    floor: '5F',          // 지도 탭에서 보고 있는 층
     currentCode: null,
+    currentSpot: null,    // 지금 결과 화면에 보이는 성경 퀴즈 스팟
+    endedCardShown: false, // ⏰ 제한 시간 종료 카드가 떠 있는지 (잠금 해제 시 스캐너로 복귀용)
     escapeUnlocked: false,
     pendingCode: null,
     lastRaw: '',
     lastRawAt: 0,
     currentEventId: null,         // 지금 결과 화면에 보이는 이벤트 id (보물 승인 추적용)
     currentTreasureStatus: '',    // 'pending' | 'approved' | 'rejected'
-    teamEvents: []                // 팀 이벤트 상태 (action=teamState · 로컬 공유 저장소)
+    teamEvents: [],               // 팀 이벤트 상태 (action=teamState · 로컬 공유 저장소)
+    game: { gameStartTs: 0, gameDurationSec: DEFAULT_GAME_DURATION_SEC, clockOffset: 0 }
   };
 
   /* ───── DOM ───── */
@@ -1315,17 +1749,33 @@ h1 {
   var scanAgainBtn = $('#scanAgainBtn'), resultHomeBtn = $('#resultHomeBtn');
   var historyList = $('#historyList'), historyEmpty = $('#historyEmpty'), modeChip = $('#modeChip');
   var msgBanner = $('#msgBanner'), msgBannerText = $('#msgBannerText');
-  var hintChatBtn = $('#hintChatBtn'), hintChatBadge = $('#hintChatBadge');
-  var hintModal = $('#hintModal'), hintCloseBtn = $('#hintCloseBtn'), hintTeamChip = $('#hintTeamChip');
-  var hintModeNote = $('#hintModeNote'), hintMsgList = $('#hintMsgList'), hintMsgEmpty = $('#hintMsgEmpty');
+  var hintTeamChip = $('#hintTeamChip'), hintModeNote = $('#hintModeNote');
+  var hintMsgList = $('#hintMsgList'), hintMsgEmpty = $('#hintMsgEmpty');
   var hintQuickRow = $('#hintQuickRow'), hintForm = $('#hintForm'), hintInput = $('#hintInput');
   var hintSendBtn = $('#hintSendBtn'), hintStatus = $('#hintStatus'), hintStatusText = $('#hintStatusText'), hintCount = $('#hintCount');
+  /* 하단 3탭 · 지도 · 타이머 · 토스트 */
+  var bottomNav = $('#bottomNav'), navMsgBadge = $('#navMsgBadge');
+  var viewMap = $('#viewMap'), viewScan = $('#viewScan'), viewMsg = $('#viewMsg');
+  var floorTabs = $('#floorTabs'), floorName = $('#floorName'), spotList = $('#spotList');
+  var mapLocked = $('#mapLocked'), mapContent = $('#mapContent');
+  var timerPill = $('#timerPill'), toastEl = $('#toast');
+  /* ⏰ 15분 종료 화면 잠금 오버레이 */
+  var lockOverlay = $('#lockOverlay'), lockScoreNum = $('#lockScoreNum'), lockSolvedNum = $('#lockSolvedNum');
+  var lockMsgBtn = $('#lockMsgBtn'), lockMsgBox = $('#lockMsgBox'), lockMsgList = $('#lockMsgList');
 
   /* ───── 작은 도우미 ───── */
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
+  }
+  var toastTimer = 0;
+  function showToast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2600);
   }
   function readJSON(key, fallback) {
     try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
@@ -1630,11 +2080,68 @@ h1 {
       identityBar.hidden = false;
       idTeam.textContent = TEAMS[state.team];
       idTeam.className = 'mini-chip team-' + teamNum(state.team);
+      if (hintTeamChip) {
+        hintTeamChip.textContent = TEAMS[state.team];
+        hintTeamChip.className = 'mini-chip team-' + teamNum(state.team);
+      }
       renderHistory();
     } else {
       identityBar.hidden = true;
     }
+    updateAppVisibility();
     updateUploadIdentity();
+  }
+
+  /* 하단 3탭 (🗺️ 지도 / 📷 점수+QR / 💬 메시지) 표시 */
+  function updateAppVisibility() {
+    var hasTeam = !!state.team;
+    if (bottomNav) bottomNav.hidden = !hasTeam;
+    if (!hasTeam) {
+      viewMap.hidden = true;
+      viewScan.hidden = true;
+      viewMsg.hidden = true;
+      return;
+    }
+    viewMap.hidden = state.tab !== 'map';
+    viewScan.hidden = state.tab !== 'scan';
+    viewMsg.hidden = state.tab !== 'msg';
+    if (bottomNav) {
+      Array.prototype.forEach.call(bottomNav.querySelectorAll('.nav-btn'), function (b) {
+        var on = b.getAttribute('data-tab') === state.tab;
+        b.classList.toggle('is-active', on);
+        if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+      });
+    }
+  }
+
+  function setActiveTab(tab) {
+    if (tab !== 'map' && tab !== 'scan' && tab !== 'msg') tab = 'scan';
+    state.tab = tab;
+    msgState.open = (tab === 'msg');
+    updateAppVisibility();
+    if (tab === 'map') {
+      renderMap(true);
+    } else if (tab === 'msg') {
+      if (hintModeNote) {
+        hintModeNote.textContent = APPS_SCRIPT_URL
+          ? '우리 팀 ↔ 진행자 1:1 대화 · 4초마다 자동 확인'
+          : '로컬 테스트 모드 · 같은 기기의 admin.html 대화함과 공유돼요';
+      }
+      msgState.renderKey = '';
+      renderHintMessages();
+      markMessagesSeen();
+      pollMessages();
+    } else if (tab === 'scan') {
+      updateScannerVisibility();
+    }
+  }
+
+  function switchTab(tab) {
+    if (!state.team) return;
+    if (tab === state.tab) { if (tab === 'map') renderMap(true); return; }
+    if (state.tab === 'scan') { stopCamera(); showNotice(''); }
+    setActiveTab(tab);
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
   }
 
   function applySetup() {
@@ -1642,31 +2149,61 @@ h1 {
       localStorage.setItem(TEAM_KEY, state.team || '');
     } catch (e) {}
     setupPanel.hidden = true;
-    renderIdentity();
     resetMessagesForTeam();
     if (state.pendingCode) {
       var c = state.pendingCode;
       state.pendingCode = null;
+      state.tab = 'scan';
+      renderIdentity();
       openCode(c);
     } else {
-      // 팀을 바꿨다면 이전 팀의 결과 카드는 닫고 스캐너로 돌아간다
+      // 팀을 바꿨다면 이전 팀의 결과 카드는 닫고 점수+QR 스캐너로 돌아간다
       state.currentCode = null;
+      state.currentSpot = null;
       state.escapeUnlocked = false;
       state.view = 'scanner';
       setSendStatus('', '');
-      updateScannerVisibility();
+      state.tab = 'scan';
+      mapRenderKey = '';
+      renderIdentity();
+      setActiveTab('scan');
     }
   }
 
   function updateScannerVisibility() {
-    var ready = !!state.team;
+    var ready = !!state.team && state.tab === 'scan';
     if (state.view === 'scanner') {
       scannerPanel.hidden = !ready;
       resultPanel.hidden = true;
     } else {
       scannerPanel.hidden = true;
-      resultPanel.hidden = false;
+      resultPanel.hidden = !ready;
     }
+  }
+
+  if (bottomNav) {
+    bottomNav.addEventListener('click', function (ev) {
+      var b = ev.target.closest('.nav-btn[data-tab]');
+      if (!b) return;
+      switchTab(b.getAttribute('data-tab'));
+    });
+  }
+  if (floorTabs) {
+    floorTabs.addEventListener('click', function (ev) {
+      var b = ev.target.closest('.floor-chip[data-floor]');
+      if (!b) return;
+      state.floor = b.getAttribute('data-floor');
+      renderMap(true);
+    });
+  }
+  if (spotList) {
+    spotList.addEventListener('click', function (ev) {
+      var b = ev.target.closest('.spot-card');
+      if (!b) return;
+      vibrate(30);
+      // 미리 눌러서 문제 보기 불가 — 현장에 있는 QR을 찍어야 함께 열린다
+      showToast('현장에 있는 QR 코드를 찍어야 문제가 열려요!');
+    });
   }
 
   teamChips.addEventListener('click', function (ev) {
@@ -1745,6 +2282,11 @@ h1 {
   }
 
   async function startCamera() {
+    if (isQuizTimeEnded()) {
+      showNotice('⏰ 제한 시간이 종료되었어요!');
+      updateLockOverlay(true);
+      return;
+    }
     if (cam.starting) return;
     if (cam.stream) { startLoop(); return; }
     showNotice('');
@@ -1988,6 +2530,11 @@ h1 {
 
   codeForm.addEventListener('submit', function (ev) {
     ev.preventDefault();
+    if (isQuizTimeEnded()) {
+      showToast('⏰ 제한 시간이 종료되었어요!');
+      updateLockOverlay(true);
+      return;
+    }
     var v = String(codeInput.value || '').trim().toUpperCase().replace(/\s+/g, '');
     if (!CODE_PATTERN.test(v)) {
       showFeedback('6자리 영문·숫자 코드를 입력해 주세요. (대소문자 상관없어요)');
@@ -2046,6 +2593,8 @@ h1 {
 
   function showResultView() {
     state.view = 'result';
+    state.endedCardShown = false;
+    if (state.team && state.tab !== 'scan') setActiveTab('scan');
     updateScannerVisibility();
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
   }
@@ -2062,19 +2611,43 @@ h1 {
       state.pendingCode = code;
       setupPanel.hidden = false;
       renderSetupChips();
-      updateScannerVisibility();
+      updateAppVisibility();
       scannerPanel.hidden = true;
       resultPanel.hidden = true;
       setupPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
+    // ⏰ 15분 타이머 종료 후에는 새 스캔·퀴즈 자동 마감
+    if (isQuizTimeEnded()) {
+      state.currentCode = null;
+      state.currentSpot = null;
+      if (state.tab !== 'scan') setActiveTab('scan');
+      showResultView();
+      showQuizEndedCard();
+      showToast('⏰ 제한 시간이 종료되었어요!');
+      updateLockOverlay(true);
+      return;
+    }
+    if (state.tab !== 'scan') setActiveTab('scan');
     state.currentCode = code;
+    state.currentSpot = null;
     state.escapeUnlocked = false;
     state.currentEventId = null;
     state.currentTreasureStatus = '';
     pw = '';
     showResultView();
     setSendStatus('', '');
+
+    /* 📖 24개 성경 퀴즈 스팟 — 방탈출 탈출 전에는 잠김 · QR을 찍은 뒤에만 난이도·문제가 열린다 */
+    if (QUIZ_BY_CODE[code]) {
+      if (!isTreasureHuntUnlocked()) {
+        showTreasureLockedCard();
+        showToast('🔒 먼저 방탈출을 탈출해야 보물찾기 퀴즈를 풀 수 있어요!');
+        return;
+      }
+      openQuizSpot(QUIZ_BY_CODE[code]);
+      return;
+    }
 
     if (HINT_CODES.indexOf(code) >= 0) {
       resultCard.innerHTML = renderHintCard(code);
@@ -2289,6 +2862,9 @@ h1 {
       renderEscapeSuccess();
       var rec = recordOnce(ESCAPE_CODE, 'escape', '🔓 방탈출 탈출 성공 → 보물찾기 해금', 0);
       if (rec.duplicate) setSendStatus('dup', '이 팀은 이미 탈출 인증이 기록돼 있어요 · 중복으로 보내지 않았어요.');
+      // 🗺️ 보물찾기 지도 · 성경 퀴즈 즉시 해금 반영
+      mapRenderKey = '';
+      renderMap(true);
     } else {
       setPwFeedback('비밀번호가 맞지 않아요. 다시 확인해 주세요.', false);
       pw = '';
@@ -2310,11 +2886,17 @@ h1 {
       '<h2>탈출 성공!</h2>' +
       '<p class="lead">비밀의 다락방을 빠져나왔어요!</p>' +
       '<div class="unlock-banner">🔓 보물찾기 해금 완료</div>' +
-      '<p class="note">이제 숨겨진 보물 QR을 찾아 스캔하세요!<br>💎 보석 +30 · 🎁 황금 +50 · ⚡ 합동 미션 +20</p>' +
+      '<button type="button" class="btn primary wide map-cta-btn" data-goto-map="1">🗺️ 보물찾기 지도 보기</button>' +
+      '<p class="note">이제 🗺️ 지도 탭에서 B1~5F 24개 성경 퀴즈 보물을 확인하고, 현장에 있는 QR 코드를 찍어 풀어 보세요!</p>' +
       '</div>';
   }
 
   resultCard.addEventListener('click', function (ev) {
+    var mapBtn = ev.target.closest('[data-goto-map]');
+    if (mapBtn) {
+      switchTab('map');
+      return;
+    }
     var upBtn = ev.target.closest('[data-open-upload]');
     if (upBtn) {
       openUploadModal(upBtn.getAttribute('data-open-upload') || MISSION_DEFAULT);
@@ -2502,6 +3084,11 @@ h1 {
       renderSetupChips();
       setupPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
       showFeedback('먼저 팀을 선택해 주세요.');
+      return;
+    }
+    if (isQuizTimeEnded()) {
+      showToast('⏰ 제한 시간이 종료되었어요!');
+      updateLockOverlay(true);
       return;
     }
     stopCamera();
@@ -2834,14 +3421,18 @@ h1 {
     });
     var n = unread.length;
     if (n > 0) {
-      hintChatBadge.hidden = false;
-      hintChatBadge.textContent = n > 99 ? '99+' : String(n);
+      if (navMsgBadge) {
+        navMsgBadge.hidden = false;
+        navMsgBadge.textContent = n > 99 ? '99+' : String(n);
+      }
       var latest = unread[unread.length - 1];
       msgBanner.hidden = false;
       msgBannerText.textContent = (latest.team === 'all' ? '📢 전체 공지 · ' : '💬 진행자 새 메시지 · ') + latest.text;
     } else {
-      hintChatBadge.hidden = true;
-      hintChatBadge.textContent = '0';
+      if (navMsgBadge) {
+        navMsgBadge.hidden = true;
+        navMsgBadge.textContent = '0';
+      }
       msgBanner.hidden = true;
     }
   }
@@ -2876,6 +3467,7 @@ h1 {
     renderHintMessages();
     if (msgState.open) markMessagesSeen();   // 보고 있는 동안에는 바로 읽음 처리
     else updateUnreadUi();
+    if (lockOverlay && !lockOverlay.hidden && lockMsgBox && !lockMsgBox.hidden) renderLockMessages();
   }
 
   function pollMessages() {
@@ -2900,12 +3492,16 @@ h1 {
     if (teamScoreNum) teamScoreNum.textContent = '—';
     if (hintMsgList) hintMsgList.innerHTML = '';
     if (hintMsgEmpty) hintMsgEmpty.hidden = false;
+    if (hintTeamChip && state.team) {
+      hintTeamChip.textContent = TEAMS[state.team];
+      hintTeamChip.className = 'mini-chip team-' + teamNum(state.team);
+    }
     updateUnreadUi();
     if (state.team) { pollMessages(); pollTeamState(); }
   }
 
   /* 🏆 우리 팀 점수 — 관리자 현황판과 같은 기준:
-     승인(approved)된 이벤트만 · QR 코드(힌트·탈출·보물)는 코드당 1번 · 수동/보너스는 points 합산
+     승인(approved)된 이벤트만 · QR 코드(힌트·탈출·보물·성경 퀴즈)는 코드당 1번 · 수동/보너스는 points 합산
      (사진·동영상 인증 점수는 총합에 합산하지 않음) */
   function scoreForEvents(events) {
     var seenCode = {};
@@ -2914,8 +3510,15 @@ h1 {
       if (!e) return;
       var st = e.status || 'approved';
       if (st !== 'approved') return;   // pending / rejected 제외
-      var code = String(e.code || '');
-      if (code === 'media') return;     // 인증 미디어 이벤트는 총합 미포함
+      var code = String(e.code || '').toUpperCase();
+      if (code === 'MEDIA') return;     // 인증 미디어 이벤트는 총합 미포함
+      // 📖 성경 퀴즈 스팟 — 팀당 스팟 1회만, 1차/2차/3차/참여 점수
+      if (QUIZ_BY_CODE[code]) {
+        if (seenCode[code]) return;
+        seenCode[code] = true;
+        total += Number(e.points) || 0;
+        return;
+      }
       var isCore = false, corePts = 0;
       if (TREASURES[code]) { isCore = true; corePts = Number(TREASURES[code].points) || 0; }
       else if (HINT_CODES.indexOf(code) >= 0 || code === ESCAPE_CODE) { isCore = true; corePts = 0; }
@@ -2953,13 +3556,34 @@ h1 {
     };
   }
 
+  function normalizeGameSettings(startTs, durSec) {
+    var s = Number(startTs) || 0;
+    if (!(s > 0)) s = 0;
+    var d = Number(durSec) || DEFAULT_GAME_DURATION_SEC;
+    if (!(d > 0)) d = DEFAULT_GAME_DURATION_SEC;
+    return { gameStartTs: s, gameDurationSec: d };
+  }
+  function readLocalGameSettings() {
+    var g = readJSON(GAME_LOCAL_KEY, null);
+    if (!g || typeof g !== 'object') return normalizeGameSettings(0, DEFAULT_GAME_DURATION_SEC);
+    return normalizeGameSettings(g.gameStartTs, g.gameDurationSec);
+  }
+
   function fetchTeamState() {
     var team = state.team;
-    if (!team || !TEAMS[team]) return Promise.resolve([]);
+    if (!team || !TEAMS[team]) {
+      return Promise.resolve({ events: [], gameStartTs: 0, gameDurationSec: DEFAULT_GAME_DURATION_SEC, ts: Date.now() });
+    }
     if (!APPS_SCRIPT_URL) {
       var arr = readJSON(LOCAL_EVENTS_KEY, []);
       if (!Array.isArray(arr)) arr = [];
-      return Promise.resolve(arr.filter(function (e) { return e && e.team === team; }).map(toTeamStateItem));
+      var lg = readLocalGameSettings();
+      return Promise.resolve({
+        events: arr.filter(function (e) { return e && e.team === team; }).map(toTeamStateItem),
+        gameStartTs: lg.gameStartTs,
+        gameDurationSec: lg.gameDurationSec,
+        ts: Date.now()
+      });
     }
     var url = APPS_SCRIPT_URL + '?action=teamState&team=' + encodeURIComponent(team) + '&t=' + Date.now();
     return fetch(url, { cache: 'no-store' }).then(function (res) {
@@ -2968,7 +3592,13 @@ h1 {
     }).then(function (txt) {
       var data = JSON.parse(txt);
       if (!data || !data.ok || !Array.isArray(data.events)) throw new Error('bad response');
-      return data.events.map(toTeamStateItem);
+      var g = normalizeGameSettings(data.gameStartTs, data.gameDurationSec);
+      return {
+        events: data.events.map(toTeamStateItem),
+        gameStartTs: g.gameStartTs,
+        gameDurationSec: g.gameDurationSec,
+        ts: Number(data.ts) || Date.now()
+      };
     });
   }
 
@@ -2978,17 +3608,25 @@ h1 {
     if (typeof document !== 'undefined' && document.hidden) return Promise.resolve();
     var teamAtStart = state.team;
     teamStateBusy = true;
-    return fetchTeamState().then(function (list) {
+    return fetchTeamState().then(function (res) {
       teamStateBusy = false;
       if (state.team !== teamAtStart) return;
-      applyTeamState(list);
+      applyTeamState(res);
     }).catch(function () {
       teamStateBusy = false;   // 네트워크 오류는 조용히 넘어가고 다음 폴링에 다시 시도
     });
   }
 
-  function applyTeamState(list) {
-    state.teamEvents = Array.isArray(list) ? list : [];
+  function applyTeamState(res) {
+    var list = Array.isArray(res) ? res : (res && Array.isArray(res.events) ? res.events : []);
+    state.teamEvents = list;
+    if (res && !Array.isArray(res)) {
+      var g = normalizeGameSettings(res.gameStartTs, res.gameDurationSec);
+      state.game.gameStartTs = g.gameStartTs;
+      state.game.gameDurationSec = g.gameDurationSec;
+      if (res.ts) state.game.clockOffset = Number(res.ts) - Date.now();
+      updateTimerUi();
+    }
     updateTeamScore();   // 🏆 우리 팀 점수 실시간 반영
 
     // 기기 기록(HISTORY_KEY)의 보물 이벤트 상태를 최신 상태로 맞춤
@@ -3023,6 +3661,380 @@ h1 {
         }
       }
     }
+
+    renderMap();
+    if (lockOverlay && !lockOverlay.hidden) refreshLockContent();
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     ⏱️ 15분 게임 타이머 (teamState 폴링으로 받은 gameStartTs · gameDurationSec 기준)
+     · 시작 전: '시작 대기 중' / 진행 중: '남은 시간 MM:SS' / 종료: '00:00 마감!'
+     ══════════════════════════════════════════════════════════════════════ */
+  var lastTimerStatus = 'idle';
+  function timerInfo() {
+    var g = state.game;
+    if (!g || !g.gameStartTs) return { status: 'idle', remainingMs: 0 };
+    var serverNow = Date.now() + (Number(g.clockOffset) || 0);
+    var endTs = g.gameStartTs + (Number(g.gameDurationSec) || DEFAULT_GAME_DURATION_SEC) * 1000;
+    var ms = endTs - serverNow;
+    if (ms <= 0) return { status: 'ended', remainingMs: 0 };
+    return { status: 'running', remainingMs: ms };
+  }
+  function isQuizTimeEnded() { return timerInfo().status === 'ended'; }
+
+  function updateTimerUi() {
+    var info = timerInfo();
+    if (timerPill) {
+      if (info.status === 'idle') {
+        timerPill.textContent = '⏱️ 시작 대기 중';
+        timerPill.className = 'timer-pill';
+      } else if (info.status === 'ended') {
+        timerPill.textContent = '⏱️ 00:00 마감!';
+        timerPill.className = 'timer-pill is-ended';
+      } else {
+        var secs = Math.max(0, Math.ceil(info.remainingMs / 1000));
+        timerPill.textContent = '⏱️ 남은 시간 ' + pad2(Math.floor(secs / 60)) + ':' + pad2(secs % 60);
+        timerPill.className = 'timer-pill is-running' + (secs <= 60 ? ' is-warn' : '');
+      }
+    }
+    var shouldLock = !!state.team && info.status === 'ended';
+    if (shouldLock !== !lockOverlay.hidden) updateLockOverlay(true);
+    if (info.status !== lastTimerStatus) {
+      var prev = lastTimerStatus;
+      lastTimerStatus = info.status;
+      if (info.status === 'running' && prev === 'idle' && state.team) {
+        showToast('⏱️ 15분 타이머가 시작됐어요!');
+      }
+      if (info.status === 'ended') {
+        showToast('⏰ 제한 시간이 종료되었어요!');
+        // 풀고 있던 퀴즈가 있으면 바로 마감 화면으로
+        if (state.view === 'result' && state.currentSpot && state.currentCode === state.currentSpot.code && !quizResultFor(state.currentSpot)) {
+          showQuizEndedCard();
+        }
+        updateLockOverlay(true);
+      }
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     🗺️ Tab 1 — 층별 24개 보물 스팟 지도
+     · 번호 + 위치 힌트만 표시 (문제 · 난이도는 QR 촬영 전에는 절대 보여 주지 않는다)
+     · 우리 팀이 완료한 스팟은 ✅ 완료 (+N점) 뱃지
+     ══════════════════════════════════════════════════════════════════════ */
+  var mapRenderKey = '';
+  function renderFloorTabs() {
+    if (!floorTabs) return;
+    floorTabs.innerHTML = BIBLE_FLOORS.map(function (f) {
+      return '<button type="button" class="floor-chip' + (f.id === state.floor ? ' is-active' : '') + '" role="tab" aria-selected="' + (f.id === state.floor ? 'true' : 'false') + '" data-floor="' + esc(f.id) + '">' + esc(f.id) + '</button>';
+    }).join('');
+  }
+  function floorNameOf(id) {
+    for (var i = 0; i < BIBLE_FLOORS.length; i++) if (BIBLE_FLOORS[i].id === id) return BIBLE_FLOORS[i].name;
+    return '';
+  }
+  // 🚪 방탈출 탈출(escape) 이벤트가 승인돼야 보물찾기 지도·성경 퀴즈가 해금된다 (관리자 수동 기록 포함)
+  function isTreasureHuntUnlocked() {
+    if (state.escapeUnlocked) return true;
+    if (Array.isArray(state.teamEvents)) {
+      for (var i = 0; i < state.teamEvents.length; i++) {
+        var e = state.teamEvents[i];
+        if (e && String(e.code || '').toUpperCase() === ESCAPE_CODE && (e.status || 'approved') === 'approved') return true;
+      }
+    }
+    var hist = readJSON(HISTORY_KEY, []);
+    if (Array.isArray(hist)) {
+      for (var j = hist.length - 1; j >= 0; j--) {
+        var h = hist[j];
+        if (h && h.team === state.team && String(h.code || '').toUpperCase() === ESCAPE_CODE && (h.status || 'approved') === 'approved') return true;
+      }
+    }
+    return false;
+  }
+
+  function renderMap(force) {
+    if (!spotList || !floorTabs) return;
+    var unlocked = isTreasureHuntUnlocked();
+    var key = (state.team || '') + '|' + (unlocked ? 'u' : 'l') + '|' + state.floor + '|' + BIBLE_SPOTS.map(function (s) {
+      var r = quizResultFor(s);
+      return r ? (s.id + ':' + r.points) : (s.id + ':x');
+    }).join(',');
+    if (!force && key === mapRenderKey) return;
+    mapRenderKey = key;
+    if (mapLocked) mapLocked.hidden = unlocked;
+    if (mapContent) mapContent.hidden = !unlocked;
+    if (!unlocked) return;
+    Array.prototype.forEach.call(floorTabs.querySelectorAll('.floor-chip'), function (b) {
+      var on = b.getAttribute('data-floor') === state.floor;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (floorName) floorName.textContent = state.floor + ' · ' + floorNameOf(state.floor);
+    var list = BIBLE_SPOTS.filter(function (s) { return s.floor === state.floor; });
+    spotList.innerHTML = list.map(function (s) {
+      var r = quizResultFor(s);
+      var badge = r
+        ? '<span class="spot-state is-done">✅ 완료 (+' + (Number(r.points) || 0) + '점)</span>'
+        : '<span class="spot-state">미완료</span>';
+      return '<button type="button" class="spot-card' + (r ? ' is-done' : '') + '" data-spot-code="' + esc(s.code) + '" data-spot-id="' + esc(s.id) + '">' +
+        '<span class="spot-no">#' + s.no + '</span>' +
+        '<span class="spot-body"><span class="spot-where">' + esc(s.where) + '</span></span>' +
+        badge + '</button>';
+    }).join('');
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     📖 Tab 2 — 성경 퀴즈 스팟 (스캔 후에만 난이도 · 문제 공개 · 기회 3번)
+     · 1차 정답 30점 / 2차 정답 20점 / 3차 정답 10점 / 3번 모두 오답 5점
+     · 띄어쓰기 · 대소문자 무시 + 복수 정답 배열
+     ══════════════════════════════════════════════════════════════════════ */
+  function quizStatesKey() { return QUIZ_STATE_PREFIX + (state.team || ''); }
+  function readQuizStates() {
+    var o = readJSON(quizStatesKey(), {});
+    return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+  }
+  function saveQuizState(spotId, st) {
+    var all = readQuizStates();
+    all[spotId] = st;
+    writeJSON(quizStatesKey(), all);
+    mapRenderKey = '';
+  }
+  // 그 팀이 이미 완료한 퀴즈 스팟인지 (기기 저장 + 기기 기록 + 서버 teamState 기준) — 결과만 보여 주고 중복 점수 없음
+  function quizResultFor(spot) {
+    if (!spot) return null;
+    var all = readQuizStates();
+    var ls = all[spot.id];
+    if (ls && ls.done) {
+      return {
+        points: Number(ls.points) || 0,
+        solvedAttempt: Number(ls.solvedAttempt) || 0,
+        correct: !!ls.correct,
+        fromLocal: true
+      };
+    }
+    var code = String(spot.code || '').toUpperCase();
+    var hist = readJSON(HISTORY_KEY, []);
+    if (Array.isArray(hist)) {
+      for (var i = hist.length - 1; i >= 0; i--) {
+        var h = hist[i];
+        if (!h || h.team !== state.team || String(h.code || '').toUpperCase() !== code || h.status === 'rejected') continue;
+        var pts = Number(h.points) || 0;
+        return {
+          points: pts,
+          solvedAttempt: Number(h.attempt) || 0,
+          correct: (h.correct != null) ? !!h.correct : (pts > 5),
+          fromEvent: true
+        };
+      }
+    }
+    if (Array.isArray(state.teamEvents)) {
+      for (var j = state.teamEvents.length - 1; j >= 0; j--) {
+        var e = state.teamEvents[j];
+        if (!e || String(e.code || '').toUpperCase() !== code || e.status !== 'approved') continue;
+        var p2 = Number(e.points) || 0;
+        return { points: p2, solvedAttempt: 0, correct: p2 > 5, fromEvent: true };
+      }
+    }
+    return null;
+  }
+  function quizPointsForAttempt(attempt) {
+    return attempt === 1 ? 30 : (attempt === 2 ? 20 : 10);
+  }
+  function recordQuizCompletion(spot, attempt, correct) {
+    var points = correct ? quizPointsForAttempt(attempt) : 5;
+    var desc = correct ? (attempt + '차 시도 정답') : '3회 오답 참여';
+    var label = '📖 ' + spot.id + ' · ' + spot.floor + ' ' + desc + ' +' + points + '점';
+    var evt = buildEvent(spot.code, 'quiz', label, points);
+    evt.status = 'approved';
+    evt.spotId = spot.id;
+    evt.attempt = attempt;
+    evt.correct = !!correct;
+    pushLimited(HISTORY_KEY, evt, 200);
+    pushLimited(LOCAL_EVENTS_KEY, evt, 500);
+    // 화면 즉시 반영용 (다음 폴링에서 서버 목록으로 대체됨)
+    if (!Array.isArray(state.teamEvents)) state.teamEvents = [];
+    state.teamEvents.push({ id: evt.id, code: evt.code, status: 'approved', points: points, label: label, ts: evt.ts });
+    renderHistory();
+    updateTeamScore();
+    renderMap(true);
+    if (!HAS_BACKEND) {
+      setSendStatus('warn', '💾 로컬 시연 모드 — 이 기기에만 저장됐어요. (Apps Script를 연결하면 진행자 화면으로 실시간 전송됩니다)');
+    } else {
+      postToDB(evt);
+    }
+    return evt;
+  }
+
+  function openQuizSpot(spot) {
+    if (!isTreasureHuntUnlocked()) {
+      state.currentCode = spot.code;
+      state.currentSpot = null;
+      showResultView();
+      setSendStatus('', '');
+      showTreasureLockedCard();
+      showToast('🔒 먼저 방탈출을 탈출해야 보물찾기 퀴즈를 풀 수 있어요!');
+      return;
+    }
+    state.currentCode = spot.code;
+    state.currentSpot = spot;
+    state.currentEventId = null;
+    state.currentTreasureStatus = '';
+    state.escapeUnlocked = false;
+    pw = '';
+    showResultView();
+    setSendStatus('', '');
+    if (isQuizTimeEnded()) {
+      showQuizEndedCard();
+      showToast('⏰ 제한 시간이 종료되었어요!');
+      return;
+    }
+    var res = quizResultFor(spot);
+    if (res) {
+      renderQuizResultCard(spot, res, true);
+      setSendStatus('dup', '이미 완료한 스팟이에요 · 결과만 보여 주고 점수는 중복 지급되지 않아요.');
+      return;
+    }
+    var ls = readQuizStates()[spot.id];
+    var wrongCount = ls ? Math.max(0, Math.min(2, Number(ls.wrongCount) || 0)) : 0;
+    renderQuizQuestionCard(spot, wrongCount + 1, '');
+  }
+
+  function renderQuizQuestionCard(spot, attempt, feedbackMsg) {
+    var pips = [1, 2, 3].map(function (n) {
+      var cls = 'attempt-pip';
+      if (n < attempt) cls += ' is-used';
+      else if (n === attempt) cls += ' is-active';
+      return '<span class="' + cls + '">' + n + '차 · ' + quizPointsForAttempt(n) + '점</span>';
+    }).join('');
+    resultCard.innerHTML =
+      '<div class="card quiz-card">' +
+        '<div class="card-head">' +
+          '<span class="qr-chip">QR #' + esc(spot.code) + '</span>' +
+          '<span class="level-badge level-' + esc(spot.level) + '">' + esc(spot.levelLabel) + '</span>' +
+        '</div>' +
+        '<p class="kicker">📖 성경 퀴즈 · 스팟 #' + spot.no + ' · ' + attempt + '차 시도</p>' +
+        '<p class="quiz-meta">📍 ' + esc(spot.floor + ' · ' + spot.zone) + ' — ' + esc(spot.where) + '</p>' +
+        '<p class="quiz-question">' + esc(spot.q) + '</p>' +
+        '<div class="attempt-pips" aria-label="기회 3번">' + pips + '</div>' +
+        '<form class="quiz-form" id="quizForm" autocomplete="off">' +
+          '<input id="quizAnswer" type="text" maxlength="60" placeholder="정답을 입력하세요" aria-label="성경 퀴즈 정답 입력" autocomplete="off" autocorrect="off" spellcheck="false">' +
+          '<button type="submit" class="btn primary" id="quizSubmitBtn">제출</button>' +
+        '</form>' +
+        '<p class="quiz-feedback" id="quizFeedback" role="status">' + esc(feedbackMsg || '') + '</p>' +
+        '<p class="tip-note">기회는 3번! 1차 정답 <b>+30점</b> · 2차 <b>+20점</b> · 3차 <b>+10점</b><br>3번 모두 오답이면 참여 점수 <b>+5점</b></p>' +
+      '</div>';
+    var f = document.getElementById('quizForm');
+    if (f) f.addEventListener('submit', onQuizSubmit);
+    var inp = document.getElementById('quizAnswer');
+    if (inp && !feedbackMsg) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60);
+  }
+
+  function onQuizSubmit(ev) {
+    ev.preventDefault();
+    var spot = state.currentSpot;
+    if (!spot || state.currentCode !== spot.code) return;
+    if (isQuizTimeEnded()) {
+      showQuizEndedCard();
+      showToast('⏰ 제한 시간이 종료되었어요!');
+      return;
+    }
+    var res = quizResultFor(spot);
+    if (res) {
+      renderQuizResultCard(spot, res, true);
+      setSendStatus('dup', '이미 완료한 스팟이에요 · 결과만 보여 주고 점수는 중복 지급되지 않아요.');
+      return;
+    }
+    var inp = document.getElementById('quizAnswer');
+    var fb = document.getElementById('quizFeedback');
+    var input = inp ? String(inp.value || '') : '';
+    if (!normAnswer(input)) {
+      if (fb) { fb.textContent = '답을 입력해 주세요.'; fb.className = 'quiz-feedback'; }
+      if (inp) { try { inp.focus(); } catch (e) {} }
+      return;
+    }
+    var ls = readQuizStates()[spot.id];
+    var wrongCount = ls ? Math.max(0, Math.min(2, Number(ls.wrongCount) || 0)) : 0;
+    var attempt = wrongCount + 1;
+    if (isQuizCorrect(spot, input)) {
+      var points = quizPointsForAttempt(attempt);
+      saveQuizState(spot.id, { done: true, wrongCount: wrongCount, solvedAttempt: attempt, correct: true, points: points, ts: Date.now() });
+      recordQuizCompletion(spot, attempt, true);
+      vibrate([60, 50, 120]);
+      renderQuizResultCard(spot, { points: points, solvedAttempt: attempt, correct: true, fromLocal: true }, false);
+      return;
+    }
+    // 오답
+    if (attempt < 3) {
+      saveQuizState(spot.id, { done: false, wrongCount: attempt, ts: Date.now() });
+      vibrate(160);
+      var nextPts = quizPointsForAttempt(attempt + 1);
+      renderQuizQuestionCard(spot, attempt + 1,
+        '아쉬워요! 오답이에요. (남은 기회 ' + (3 - attempt) + '번 · ' + (attempt + 1) + '차 시도, 정답 시 ' + nextPts + '점)');
+    } else {
+      saveQuizState(spot.id, { done: true, wrongCount: 3, solvedAttempt: 0, correct: false, points: 5, ts: Date.now() });
+      recordQuizCompletion(spot, 3, false);
+      vibrate(200);
+      renderQuizResultCard(spot, { points: 5, solvedAttempt: 0, correct: false, fromLocal: true }, false);
+    }
+  }
+
+  function renderQuizResultCard(spot, res, isRescan) {
+    var correct = !!res.correct;
+    var points = Number(res.points) || 0;
+    var attempt = Number(res.solvedAttempt) || 0;
+    var kicker = '📖 성경 퀴즈 · 스팟 #' + spot.no;
+    var title, lead;
+    if (correct) {
+      title = '정답이에요!';
+      lead = (attempt >= 1 && attempt <= 3 ? attempt + '차 시도 정답! ' : '정답! ') + '<b>+' + points + '점</b> 획득!';
+    } else if (points === 5 && isRescan) {
+      title = '완료한 스팟이에요';
+      lead = '3번 모두 오답으로 참여 점수 <b>+' + points + '점</b>을 받은 스팟이에요.';
+    } else if (points === 5) {
+      title = '아쉽지만 다음에 또!';
+      lead = '3번 모두 오답이라 참여 점수 <b>+' + points + '점</b>을 받았어요.';
+    } else {
+      title = '완료한 스팟이에요';
+      lead = '<b>+' + points + '점</b>을 받은 스팟이에요.';
+    }
+    var rescanNote = isRescan ? '<p class="quiz-rescan-note">이미 완료한 스팟이에요 · 점수는 한 번만 들어가요.</p>' : '';
+    resultCard.innerHTML =
+      '<div class="card quiz-card quiz-result-card' + (correct ? '' : ' is-participation') + '">' +
+        '<div class="card-head">' +
+          '<span class="qr-chip">QR #' + esc(spot.code) + '</span>' +
+          '<span class="level-badge level-' + esc(spot.level) + '">' + esc(spot.levelLabel) + '</span>' +
+        '</div>' +
+        '<div class="big-emoji" aria-hidden="true">' + (correct ? '🎉' : '📖') + '</div>' +
+        '<p class="kicker">' + kicker + '</p>' +
+        '<h2>' + title + '</h2>' +
+        '<p class="lead">' + lead + '</p>' +
+        '<div class="quiz-answer">정답: <b>' + esc(spot.answer) + '</b></div>' +
+        '<p class="quiz-meta">📍 ' + esc(spot.floor + ' · ' + spot.zone) + ' — ' + esc(spot.where) + '</p>' +
+        rescanNote +
+        '<div class="unlock-banner">✅ 지도에 완료로 표시됐어요</div>' +
+      '</div>';
+  }
+
+  function showQuizEndedCard() {
+    state.currentSpot = null;
+    state.endedCardShown = true;
+    resultCard.innerHTML =
+      '<div class="card quiz-card quiz-result-card is-participation">' +
+        '<div class="big-emoji" aria-hidden="true">⏰</div>' +
+        '<p class="kicker">⏰ 제한 시간 종료</p>' +
+        '<h2>⏰ 제한 시간이 종료되었어요!</h2>' +
+        '<p class="lead">15분 타이머가 끝나서 새 퀴즈를 풀 수 없어요.</p>' +
+      '</div>';
+  }
+
+  function showTreasureLockedCard() {
+    state.currentSpot = null;
+    resultCard.innerHTML =
+      '<div class="card quiz-card quiz-result-card is-participation">' +
+        '<div class="big-emoji" aria-hidden="true">🔒</div>' +
+        '<p class="kicker">보물찾기 잠금</p>' +
+        '<h2>🔒 먼저 방탈출을 탈출해야<br>보물찾기 퀴즈를 풀 수 있어요!</h2>' +
+        '<p class="lead">방탈출을 완료하고 탈출 인증 QR을 찍어 비밀번호를 통과하면<br>B1~5F 보물찾기 지도가 열려요.</p>' +
+      '</div>';
   }
 
   function setHintStatus(msg, kind) {
@@ -3095,33 +4107,12 @@ h1 {
       showFeedback('먼저 팀을 선택해 주세요.');
       return;
     }
-    stopCamera();
-    showNotice('');
-    msgState.open = true;
-    hintTeamChip.textContent = TEAMS[state.team];
-    hintTeamChip.className = 'mini-chip team-' + teamNum(state.team);
-    hintModeNote.textContent = APPS_SCRIPT_URL ? '우리 팀 ↔ 진행자 1:1 대화 · 4초마다 자동 확인' : '로컬 테스트 모드 · 같은 기기의 admin.html 대화함과 공유돼요';
-    hintInput.value = '';
-    updateHintCount();
-    setHintStatus('');
-    msgState.renderKey = '';
-    renderHintMessages();
-    hintModal.hidden = false;
-    markMessagesSeen();
-    pollMessages();
-    setTimeout(function () { try { hintInput.focus(); } catch (e) {} }, 60);
+    if (!lockOverlay.hidden) return;   // 잠금 중에는 메시지 탭으로 이동할 수 없다
+    switchTab('msg');
+    setTimeout(function () { try { hintInput.focus(); } catch (e) {} }, 80);
   }
 
-  function closeHintChat() {
-    if (!msgState.open) return;
-    msgState.open = false;
-    hintModal.hidden = true;
-  }
-
-  hintChatBtn.addEventListener('click', openHintChat);
   msgBanner.addEventListener('click', openHintChat);
-  hintCloseBtn.addEventListener('click', closeHintChat);
-  hintModal.addEventListener('click', function (ev) { if (ev.target === hintModal) closeHintChat(); });
   hintQuickRow.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-quick]');
     if (!b) return;
@@ -3136,12 +4127,87 @@ h1 {
     setHintStatus('');
   });
   document.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Escape' && msgState.open) closeHintChat();
+    if (ev.key === 'Escape' && msgState.open && lockOverlay.hidden) switchTab('scan');
   });
   window.addEventListener('storage', function (ev) {
     if (ev.key === LOCAL_MESSAGES_KEY) pollMessages();
     if (ev.key === LOCAL_EVENTS_KEY) pollTeamState();
+    if (ev.key === GAME_LOCAL_KEY) pollTeamState();
   });
+
+  /* ══════════════════════════════════════════════════════════════════════
+     ⏰ 15분 종료 시 화면 자동 잠금 (전체 잠금 오버레이)
+     · gameStartTs > 0 이고 남은 시간이 00:00 이하면 전체 오버레이로 조작 차단
+     · 관리자가 타이머 초기화/새 게임 시작 → 4초 폴링으로 감지해 자동 해제
+     ══════════════════════════════════════════════════════════════════════ */
+  function countSolvedSpots() {
+    var n = 0;
+    BIBLE_SPOTS.forEach(function (s) { if (quizResultFor(s)) n++; });
+    return n;
+  }
+
+  function renderLockMessages() {
+    if (!lockMsgList) return;
+    var list = (msgState.messages || []).filter(function (m) {
+      return m && (m.team === 'all' || m.team === state.team);
+    }).slice(-30);
+    if (!list.length) {
+      lockMsgList.innerHTML = '<p class="lock-msg-empty">아직 진행자 메시지가 없어요.</p>';
+      return;
+    }
+    lockMsgList.innerHTML = list.map(function (m) {
+      var all = m.team === 'all';
+      var mine = m.sender === 'participant';
+      var who = all ? '📢 전체 공지' : (mine ? '우리 팀' : '💬 진행자');
+      return '<div class="lock-msg-row' + (all ? ' is-all' : (mine ? ' is-mine' : '')) + '">' +
+        '<span class="lock-msg-meta">' + esc(who) + ' · ' + fmtTime(m.ts) + '</span>' +
+        '<div class="lock-msg-bubble">' + esc(m.text) + '</div></div>';
+    }).join('');
+    lockMsgList.scrollTop = lockMsgList.scrollHeight;
+  }
+
+  function refreshLockContent() {
+    if (lockScoreNum) lockScoreNum.textContent = String(state.team ? scoreForEvents(state.teamEvents) : 0);
+    if (lockSolvedNum) lockSolvedNum.textContent = String(state.team ? countSolvedSpots() : 0);
+    if (lockMsgBox && !lockMsgBox.hidden) renderLockMessages();
+  }
+
+  function updateLockOverlay(forceRefresh) {
+    if (!lockOverlay) return;
+    var locked = !!state.team && timerInfo().status === 'ended';
+    if (locked) {
+      // 진행 중인 게임 조작(카메라 · 업로드 등)을 먼저 멈춘다
+      if (upload.open) closeUploadModal();
+      if (cam.stream || cam.starting) { stopCamera(); showNotice(''); }
+      var wasHidden = lockOverlay.hidden;
+      if (wasHidden) {
+        if (lockMsgBox) lockMsgBox.hidden = true;
+        lockOverlay.hidden = false;
+        document.body.classList.add('is-locked');
+      }
+      if (wasHidden || forceRefresh) refreshLockContent();
+    } else if (!lockOverlay.hidden) {
+      lockOverlay.hidden = true;
+      document.body.classList.remove('is-locked');
+      if (lockMsgBox) lockMsgBox.hidden = true;
+      // 잠금 중 보여 주던 마감 카드는 풀림과 함께 스캐너 화면으로 돌려놓는다
+      if (state.endedCardShown || (state.view === 'result' && !state.currentSpot && state.currentCode && QUIZ_BY_CODE[state.currentCode])) {
+        state.endedCardShown = false;
+        state.currentCode = null;
+        state.currentSpot = null;
+        setSendStatus('', '');
+        showScannerView();
+      }
+    }
+  }
+
+  if (lockMsgBtn) {
+    lockMsgBtn.addEventListener('click', function () {
+      if (!lockMsgBox) return;
+      lockMsgBox.hidden = !lockMsgBox.hidden;
+      if (!lockMsgBox.hidden) { renderLockMessages(); pollMessages(); }
+    });
+  }
 
   /* ══════════════════════════════════════════════════════════════════════
      초기화
@@ -3150,6 +4216,7 @@ h1 {
     setModeChip();
     loadSavedSetup();
     renderSetupChips();
+    renderFloorTabs();
     renderIdentity();
 
     var qParam = PARAMS.get('q') || PARAMS.get('code');
@@ -3162,32 +4229,35 @@ h1 {
 
     if (state.team) {
       setupPanel.hidden = true;
+      state.tab = 'scan';
       if (state.pendingCode) {
         var c = state.pendingCode;
         state.pendingCode = null;
         openCode(c);
       } else {
         state.view = 'scanner';
-        updateScannerVisibility();
+        setActiveTab('scan');
       }
     } else {
       state.view = 'scanner';
       setupPanel.hidden = false;
-      scannerPanel.hidden = true;
-      resultPanel.hidden = true;
+      updateAppVisibility();
       renderSetupChips();
     }
 
     renderHistory();
     if (HAS_BACKEND) flushPending();
 
-    // 💬 진행자 메시지 · ⏳ 보물 승인 상태 — 팀이 정해져 있으면 4초마다 폴링 시작
+    // 💬 진행자 메시지 · ⏳ 보물 승인 상태 · ⏱️ 타이머 — 팀이 정해져 있으면 4초마다 폴링 시작
     resetMessagesForTeam();
+    updateTimerUi();
+    updateLockOverlay(true);
     setInterval(function () { pollMessages(); pollTeamState(); }, MSG_POLL_MS);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) { pollMessages(); pollTeamState(); } });
+    setInterval(updateTimerUi, 250);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { pollMessages(); pollTeamState(); updateTimerUi(); } });
 
     // ?scan=1 이면 (팀 선택이 이미 저장된 경우) 카메라를 자동으로 켜 본다.
-    if (PARAMS.get('scan') === '1' && state.team && state.view === 'scanner') {
+    if (PARAMS.get('scan') === '1' && state.team && state.view === 'scanner' && lockOverlay.hidden) {
       setTimeout(function () { startCamera(); }, 250);
     }
   }

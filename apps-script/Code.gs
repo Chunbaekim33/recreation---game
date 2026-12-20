@@ -13,9 +13,13 @@
  *        config.js 의 window.APPS_SCRIPT_URL 에 붙여넣기
  *
  *  하는 일
- *   · doPost action='event'    : 힌트·탈출·보물·수동점수 이벤트를 시트(Events)에 기록
+ *   · doPost action='event'    : 힌트·탈출·보물·성경퀴즈·수동점수 이벤트를 시트(Events)에 기록
  *                                · kind='treasure'(보물 QR)은 status='pending'(승인 대기)으로 저장
+ *                                · kind='quiz'(성경 퀴즈 스팟)는 자동 채점 결과이므로 즉시 status='approved'
  *                                · 그 외(힌트·탈출·수동 점수)는 status='approved'
+ *   · doPost action='gameControl' : 관리자(PIN 확인)가 15분 게임 타이머를 제어
+ *                                · command='start' → Settings 시트에 gameStartTs=지금, gameDurationSec=900(15분) 저장
+ *                                · command='reset' → gameStartTs=0 으로 초기화
  *   · doPost action='eventReview' : 관리자(PIN 확인)가 보물 이벤트를 승인/거절
  *                                (id + decision 'approved'|'rejected' → Events 시트의 status 갱신)
  *   · doPost action='media'    : 사진·동영상을 내 드라이브의 비공개 폴더
@@ -37,8 +41,10 @@
  *        → 그 팀에게 온 메시지(team === team 또는 team === 'all')만 반환.
  *          다른 팀 메시지·이벤트·미디어는 절대 반환하지 않습니다.
  *   · doGet  action=teamState&team=team1|team2|team3 : (참가자용 · PIN 불필요)
- *        → 그 팀 이벤트의 최소 상태 [{ id, code, status, points, label, ts }]만 반환
- *          (보물 승인/거절 여부·우리 팀 점수 실시간 확인용 · 다른 팀 것은 절대 반환하지 않음)
+ *        → 그 팀 이벤트의 최소 상태 [{ id, code, status, points, label, ts }]와
+ *          게임 타이머 { gameStartTs, gameDurationSec } 만 반환
+ *          (보물 승인/거절 여부·우리 팀 점수·남은 시간 실시간 확인용 · 다른 팀 것은 절대 반환하지 않음)
+ *        · action=poll(관리자) 응답에도 { gameStartTs, gameDurationSec } 포함
  *   ※ PIN 이 틀리면 어떤 데이터도 반환하지 않습니다 (ok:false, error:'unauthorized').
  *   ※ 사진·동영상은 스크립트 소유자의 구글 드라이브에만 비공개로 저장되며,
  *     참가자 페이지(index.html)는 목록을 조회할 수 없습니다.
@@ -51,7 +57,9 @@ var SPREADSHEET_NAME = '레크레이션_진행현황';   // 처음 실행 때 �
 var EVENTS_SHEET_NAME = 'Events';
 var MEDIA_SHEET_NAME = 'Media';
 var MESSAGES_SHEET_NAME = 'Messages';
+var SETTINGS_SHEET_NAME = 'Settings';           // 게임 타이머 설정(gameStartTs·gameDurationSec) 저장
 var MEDIA_FOLDER_NAME = '레크레이션_인증미디어'; // 사진·동영상이 저장될 내 드라이브 폴더(비공개)
+var DEFAULT_GAME_DURATION_SEC = 900;            // 15분 게임 타이머(초)
 var MAX_MEDIA_BYTES = 30 * 1024 * 1024;        // 업로드 1건 최대 용량(원본 기준, 약 30MB)
 var MAX_EVENT_ROWS = 3000;
 var MAX_MESSAGE_LEN = 500;                     // 힌트 요청·메시지 1건 최대 글자 수
@@ -67,6 +75,7 @@ var MEDIA_HEADERS = [
   'fileId', 'driveUrl', 'ackStatus', 'ackPoints', 'ackTs'
 ];
 var MESSAGE_HEADERS = ['id', 'ts', 'iso', 'team', 'sender', 'text'];
+var SETTINGS_HEADERS = ['key', 'value', 'updatedAt'];
 
 /* ══════════════════════════════════════════════════════════════════════════
    진입점
@@ -85,13 +94,21 @@ function doGet(e) {
       return jsonOut_({ ok: true, ts: Date.now(), messages: getTeamMessages_(team) });
     }
 
-    // 참가자용 — PIN 없이 해당 팀 이벤트의 최소 상태만 반환 (보물 승인 여부·우리 팀 점수용)
+    // 참가자용 — PIN 없이 해당 팀 이벤트의 최소 상태 + 게임 타이머만 반환 (보물 승인 여부·우리 팀 점수·남은 시간용)
     if (action === 'teamState') {
       var stTeam = String(p.team || '');
       if (MESSAGE_TEAMS.indexOf(stTeam) < 0) {
         return jsonOut_({ ok: false, error: 'invalid team' });
       }
-      return jsonOut_({ ok: true, ts: Date.now(), team: stTeam, events: getTeamState_(stTeam) });
+      var stGame = getGameSettings_();
+      return jsonOut_({
+        ok: true,
+        ts: Date.now(),
+        team: stTeam,
+        events: getTeamState_(stTeam),
+        gameStartTs: stGame.gameStartTs,
+        gameDurationSec: stGame.gameDurationSec
+      });
     }
 
     if (String(p.pin || '') !== ADMIN_PIN) {
@@ -125,12 +142,15 @@ function doGet(e) {
       });
     }
     if (action === 'poll' || action === 'all') {
+      var pollGame = getGameSettings_();
       return jsonOut_({
         ok: true,
         ts: Date.now(),
         events: getEvents_(),
         media: getMedia_(),
-        messages: getMessages_()
+        messages: getMessages_(),
+        gameStartTs: pollGame.gameStartTs,
+        gameDurationSec: pollGame.gameDurationSec
       });
     }
     return jsonOut_({ ok: false, error: 'unknown action: ' + action });
@@ -176,6 +196,12 @@ function doPost(e) {
       }
       return handleEventReview_(body);
     }
+    if (action === 'gameControl') {
+      if (String(body.pin || '') !== ADMIN_PIN) {
+        return jsonOut_({ ok: false, error: 'unauthorized' });
+      }
+      return handleGameControl_(body);
+    }
     return jsonOut_({ ok: false, error: 'unknown action: ' + action });
   } catch (err) {
     return jsonOut_({ ok: false, error: String(err && err.message ? err.message : err) });
@@ -192,7 +218,8 @@ function handleEvent_(body) {
   var ts = toNumber_(body.ts, Date.now());
   var id = String(body.id || ('e' + ts.toString(36) + '-' + Math.random().toString(36).slice(2, 8)));
   var sheet = getEventsSheet_();
-  // ⏳ 보물 QR(kind='treasure')은 진행자 승인 대기(pending) — 나머지(힌트·탈출·수동 점수)는 approved
+  // ⏳ 보물 QR(kind='treasure')은 진행자 승인 대기(pending)
+  // 📖 성경 퀴즈(kind='quiz')는 자동 채점 결과이므로 즉시 approved — 나머지(힌트·탈출·수동 점수)도 approved
   var kindStr = String(body.kind || '');
   var status = kindStr === 'treasure' ? 'pending' : 'approved';
   var rec = {
@@ -257,6 +284,38 @@ function handleEventReview_(body) {
     lock.releaseLock();
   }
   return jsonOut_({ ok: false, error: 'not found' });
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   action = gameControl — 관리자가 15분 게임 타이머를 시작/초기화 (PIN 검증은 doPost 에서)
+   · command='start' : gameStartTs = 지금 시각, gameDurationSec = 900(15분) 을 Settings 시트에 저장
+   · command='reset' : gameStartTs = 0 으로 초기화
+   ══════════════════════════════════════════════════════════════════════════ */
+function handleGameControl_(body) {
+  var command = String(body.command || '');
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    if (command === 'start') {
+      var startTs = Date.now();
+      var durationSec = DEFAULT_GAME_DURATION_SEC;
+      setSettingValue_('gameStartTs', startTs);
+      setSettingValue_('gameDurationSec', durationSec);
+      return jsonOut_({
+        ok: true, command: 'start', gameStartTs: startTs, gameDurationSec: durationSec, ts: Date.now()
+      });
+    }
+    if (command === 'reset') {
+      setSettingValue_('gameStartTs', 0);
+      setSettingValue_('gameDurationSec', DEFAULT_GAME_DURATION_SEC);
+      return jsonOut_({
+        ok: true, command: 'reset', gameStartTs: 0, gameDurationSec: DEFAULT_GAME_DURATION_SEC, ts: Date.now()
+      });
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  return jsonOut_({ ok: false, error: 'unknown command: ' + command });
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -626,6 +685,45 @@ function getEventsSheet_() {
     sheet.getRange(1, lastCol + 1).setValue('status').setFontWeight('bold');
   }
   return sheet;
+}
+
+/* ───── Settings 시트 (게임 타이머 설정) ───── */
+function getSettingsSheet_() {
+  return getSheet_(SETTINGS_SHEET_NAME, SETTINGS_HEADERS);
+}
+
+function getSettingsMap_() {
+  var sheet = getSettingsSheet_();
+  var values = sheet.getDataRange().getValues();
+  var map = {};
+  for (var r = 1; r < values.length; r++) {
+    var k = String(values[r][0] == null ? '' : values[r][0]).trim();
+    if (k) map[k] = values[r][1];
+  }
+  return map;
+}
+
+function getGameSettings_() {
+  var map = getSettingsMap_();
+  var startTs = toNumber_(map.gameStartTs, 0);
+  if (!(startTs > 0)) startTs = 0;
+  var dur = toNumber_(map.gameDurationSec, DEFAULT_GAME_DURATION_SEC);
+  if (!(dur > 0)) dur = DEFAULT_GAME_DURATION_SEC;
+  return { gameStartTs: startTs, gameDurationSec: dur };
+}
+
+function setSettingValue_(key, value) {
+  var sheet = getSettingsSheet_();
+  var values = sheet.getDataRange().getValues();
+  var now = Date.now();
+  for (var r = 1; r < values.length; r++) {
+    if (String(values[r][0] == null ? '' : values[r][0]).trim() === key) {
+      sheet.getRange(r + 1, 2).setValue(value);
+      sheet.getRange(r + 1, 3).setValue(now);
+      return;
+    }
+  }
+  sheet.appendRow([key, value, now]);
 }
 
 function getMediaFolder_() {
