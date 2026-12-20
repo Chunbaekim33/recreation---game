@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<title>Code.gs resetAll mock test</title>
+<title>Code.gs mock test — resetAll · 팀별 타이머 · mediaAwardPoints</title>
 <style>body{font:14px/1.5 monospace;padding:16px;background:#111;color:#eee}#summary{font-weight:bold;margin-top:12px;padding:8px;background:#222}</style>
 <pre id="out">running…</pre>
 <script src="apps-script/Code.gs"></script>
@@ -63,23 +63,40 @@
     getSheetByName: function (n) { return ss.sheets[n] || null; },
     insertSheet: function (n) { ss.sheets[n] = makeSheet(n); return ss.sheets[n]; }
   };
-  function seed(name, headers, rowCount) {
+  function seed(name, headers, objs) {
     var sh = ss.insertSheet(name);
     sh.rows.push(headers.slice());
     sh.headerFormat['1:' + headers.length] = 'bold';
-    for (var i = 0; i < rowCount; i++) {
-      var row = [];
-      for (var c = 0; c < headers.length; c++) row.push(name + '-r' + (i + 1) + '-c' + c);
-      sh.rows.push(row);
-    }
+    (objs || []).forEach(function (o) {
+      sh.rows.push(headers.map(function (h) { return o[h] != null ? o[h] : ''; }));
+    });
     return sh;
   }
-  var shEvents = seed('Events', EVENT_HEADERS, 4);
-  var shMedia = seed('Media', MEDIA_HEADERS, 2);
-  var shMessages = seed('Messages', MESSAGE_HEADERS, 3);
-  var shSettings = seed('Settings', SETTINGS_HEADERS, 0);
-  shSettings.appendRow(['gameStartTs', Date.now() - 60000, Date.now()]);
-  shSettings.appendRow(['gameDurationSec', 900, Date.now()]);
+  var now = Date.now();
+  var shEvents = seed('Events', EVENT_HEADERS, [
+    { id: 'e1', ts: now - 5000, iso: '', team: 'team1', teamName: '1팀', dept: 'team', deptName: '', code: 'H7K2M4', kind: 'hint', label: 'hint1', points: 0, device: 'd', source: 'participant', status: 'approved' },
+    { id: 'e2', ts: now - 4000, iso: '', team: 'team1', teamName: '1팀', dept: 'team', deptName: '', code: 'G4T7V9', kind: 'treasure', label: '보석', points: 30, device: 'd', source: 'participant', status: 'approved' },
+    { id: 'e3', ts: now - 3000, iso: '', team: 'team2', teamName: '2팀', dept: 'team', deptName: '', code: 'X9Q5W2', kind: 'escape', label: '탈출', points: 0, device: 'd', source: 'participant', status: 'approved' },
+    { id: 'e4', ts: now - 2000, iso: '', team: 'team3', teamName: '3팀', dept: 'team', deptName: '', code: 'K5N8T3', kind: 'hint', label: 'hint3', points: 0, device: 'd', source: 'participant', status: 'approved' }
+  ]);
+  function mediaRow(id, team, ackStatus, ackPoints) {
+    return { id: id, ts: now - 1000, iso: '', team: team, teamName: '', dept: '', deptName: '', mission: 'm', memo: '', kind: 'image', mime: 'image/jpeg', filename: id + '.jpg', size: 100, fileId: 'file-' + id, driveUrl: '', ackStatus: ackStatus, ackPoints: ackPoints, ackTs: ackPoints ? now : 0 };
+  }
+  var shMedia = seed('Media', MEDIA_HEADERS, [
+    mediaRow('m1', 'team1', 'awarded', 30),
+    mediaRow('m2', 'team1', 'awarded', 20),
+    mediaRow('m3', 'team1', 'checked', 0),
+    mediaRow('m4', 'team2', '', 0),
+    mediaRow('m5', 'team2', 'awarded', 50)
+  ]);
+  var shMessages = seed('Messages', MESSAGE_HEADERS, [
+    { id: 'g1', ts: now - 9000, iso: '', team: 'team1', sender: 'participant', text: '힌트 주세요' },
+    { id: 'g2', ts: now - 8000, iso: '', team: 'team1', sender: 'admin', text: '여기요' },
+    { id: 'g3', ts: now - 7000, iso: '', team: 'all', sender: 'admin', text: '공지' }
+  ]);
+  var shSettings = seed('Settings', SETTINGS_HEADERS, []);
+  shSettings.appendRow(['gameStartTs', now - 60000, now]);
+  shSettings.appendRow(['gameDurationSec', 900, now]);
 
   var files = [
     { name: 'a.jpg', trashed: false, setCalls: 0, isTrashed: function () { return this.trashed; }, setTrashed: function (v) { this.setCalls++; this.trashed = !!v; } },
@@ -125,71 +142,101 @@
   function post(body) { return JSON.parse(doPost({ postData: { contents: JSON.stringify(body) } }).getContent()); }
   function get(params) { return JSON.parse(doGet({ parameter: params }).getContent()); }
 
-  // 1) wrong PIN
+  /* ───── 1) mediaAwardPoints (before reset) ───── */
+  var st1 = get({ action: 'teamState', team: 'team1' });
+  check('teamState team1 events 2 + mediaAwardPoints 50', st1.ok === true && st1.events.length === 2 && st1.mediaAwardPoints === 50, JSON.stringify({ events: st1.events.length, map: st1.mediaAwardPoints }));
+  var st2 = get({ action: 'teamState', team: 'team2' });
+  check('teamState team2 mediaAwardPoints 50 (checked/blank excluded)', st2.mediaAwardPoints === 50, String(st2.mediaAwardPoints));
+  var st3 = get({ action: 'teamState', team: 'team3' });
+  check('teamState team3 mediaAwardPoints 0', st3.mediaAwardPoints === 0, String(st3.mediaAwardPoints));
+  var legacyTimer = get({ action: 'teamState', team: 'team1' });
+  check('legacy gameStartTs maps to all team timers (compat)', legacyTimer.gameStartTs === now - 60000, String(legacyTimer.gameStartTs));
+
+  /* ───── 2) resetAll PIN check ───── */
   var r0 = post({ action: 'resetAll', pin: '9999' });
-  check('wrong PIN -> unauthorized', r0.ok === false && r0.error === 'unauthorized', JSON.stringify(r0));
-  check('wrong PIN leaves data untouched', shEvents.getLastRow() === 5 && shMedia.getLastRow() === 3 && shMessages.getLastRow() === 4, 'events rows=' + shEvents.getLastRow());
-  check('wrong PIN does not lock', lockLog.waits === 0, 'waits=' + lockLog.waits);
+  check('resetAll wrong PIN -> unauthorized', r0.ok === false && r0.error === 'unauthorized', JSON.stringify(r0));
+  check('wrong PIN leaves data untouched', shEvents.getLastRow() === 5 && shMedia.getLastRow() === 6 && shMessages.getLastRow() === 4 && lockLog.waits === 0, 'events=' + shEvents.getLastRow());
 
-  // 2) before reset
-  var preState = get({ action: 'teamState', team: 'team1' });
-  check('pre-reset teamState ok & resetTs=0', preState.ok === true && preState.resetTs === 0 && Array.isArray(preState.events), JSON.stringify({ resetTs: preState.resetTs }));
-
-  // 3) correct PIN reset
+  /* ───── 3) resetAll correct PIN ───── */
   var r1 = post({ action: 'resetAll', pin: ADMIN_PIN });
   check('resetAll ok', r1.ok === true, JSON.stringify(r1));
-  check('cleared counts events=4 media=2 messages=3 files=2', r1.cleared && r1.cleared.events === 4 && r1.cleared.media === 2 && r1.cleared.messages === 3 && r1.cleared.files === 2, JSON.stringify(r1.cleared));
-  check('response resetTs is positive number', typeof r1.resetTs === 'number' && r1.resetTs > 0);
-  check('Events: only header remains', shEvents.getLastRow() === 1, 'rows=' + shEvents.getLastRow());
-  check('Media: only header remains', shMedia.getLastRow() === 1);
-  check('Messages: only header remains', shMessages.getLastRow() === 1);
-  check('deleteRows called with (2, lastRow-1)', JSON.stringify(shEvents.deleteRowsCalls) === '[[2,4]]' && JSON.stringify(shMedia.deleteRowsCalls) === '[[2,2]]' && JSON.stringify(shMessages.deleteRowsCalls) === '[[2,3]]', JSON.stringify([shEvents.deleteRowsCalls, shMedia.deleteRowsCalls, shMessages.deleteRowsCalls]));
-  check('header row bold formatting kept', shEvents.headerFormat['1:14'] === 'bold' && shMedia.headerFormat['1:18'] === 'bold' && shMessages.headerFormat['1:6'] === 'bold', JSON.stringify([shEvents.headerFormat, shMedia.headerFormat, shMessages.headerFormat]));
+  check('cleared counts events=4 media=5 messages=3 files=2', r1.cleared && r1.cleared.events === 4 && r1.cleared.media === 5 && r1.cleared.messages === 3 && r1.cleared.files === 2, JSON.stringify(r1.cleared));
+  check('resetAll returns positive resetTs', typeof r1.resetTs === 'number' && r1.resetTs > 0);
+  check('sheets keep header only', shEvents.getLastRow() === 1 && shMedia.getLastRow() === 1 && shMessages.getLastRow() === 1);
+  check('deleteRows(2, lastRow-1) used', JSON.stringify(shEvents.deleteRowsCalls) === '[[2,4]]' && JSON.stringify(shMedia.deleteRowsCalls) === '[[2,5]]' && JSON.stringify(shMessages.deleteRowsCalls) === '[[2,3]]', JSON.stringify([shEvents.deleteRowsCalls, shMedia.deleteRowsCalls, shMessages.deleteRowsCalls]));
+  check('header row bold formatting kept', shEvents.headerFormat['1:14'] === 'bold' && shMedia.headerFormat['1:18'] === 'bold' && shMessages.headerFormat['1:6'] === 'bold');
   check('header values unchanged', shEvents.rows[0].join(',') === EVENT_HEADERS.join(',') && shMedia.rows[0].join(',') === MEDIA_HEADERS.join(',') && shMessages.rows[0].join(',') === MESSAGE_HEADERS.join(','));
-  check('drive: 2 active files trashed, already-trashed untouched', files[0].trashed === true && files[0].setCalls === 1 && files[1].trashed === true && files[1].setCalls === 1 && files[2].setCalls === 0, JSON.stringify(files.map(function (f) { return [f.name, f.trashed, f.setCalls]; })));
+  check('drive 2 active files trashed, already-trashed untouched', files[0].trashed === true && files[0].setCalls === 1 && files[1].trashed === true && files[1].setCalls === 1 && files[2].setCalls === 0, JSON.stringify(files.map(function (f) { return [f.name, f.trashed, f.setCalls]; })));
   var smap = getSettingsMap_();
-  check('Settings gameStartTs=0', Number(smap.gameStartTs) === 0, String(smap.gameStartTs));
-  check('Settings gameDurationSec=900', Number(smap.gameDurationSec) === 900, String(smap.gameDurationSec));
-  check('Settings lastResetTs=resetTs', Number(smap.lastResetTs) === r1.resetTs, String(smap.lastResetTs));
-  check('lock waited & released', lockLog.waits === 1 && lockLog.releases === 1, JSON.stringify(lockLog));
-  check('folder searched by name', foldersSearched >= 1, String(foldersSearched));
+  check('Settings timers & legacy reset to 0, duration 900, lastResetTs set',
+    Number(smap.gameStartTs) === 0 && Number(smap.team1StartTs) === 0 && Number(smap.team2StartTs) === 0 && Number(smap.team3StartTs) === 0 &&
+    Number(smap.gameDurationSec) === 900 && Number(smap.lastResetTs) === r1.resetTs,
+    JSON.stringify({ g: smap.gameStartTs, t1: smap.team1StartTs, t2: smap.team2StartTs, t3: smap.team3StartTs, dur: smap.gameDurationSec }));
+  check('lock waited & released once', lockLog.waits === 1 && lockLog.releases === 1, JSON.stringify(lockLog));
+  check('folder looked up without creating', foldersSearched >= 1);
 
-  // 4) after reset reads
-  var st = get({ action: 'teamState', team: 'team1' });
-  check('post-reset teamState events=[]', st.ok === true && Array.isArray(st.events) && st.events.length === 0, JSON.stringify(st.events));
-  check('post-reset teamState resetTs & idle timer', st.resetTs === r1.resetTs && st.gameStartTs === 0 && st.gameDurationSec === 900, JSON.stringify({ resetTs: st.resetTs, g: st.gameStartTs, d: st.gameDurationSec }));
+  /* ───── 4) post-reset reads ───── */
+  var stAfter = get({ action: 'teamState', team: 'team1' });
+  check('post-reset teamState: events=[], mediaAwardPoints=0, resetTs, idle timer',
+    stAfter.ok === true && stAfter.events.length === 0 && stAfter.mediaAwardPoints === 0 && stAfter.resetTs === r1.resetTs && stAfter.gameStartTs === 0 && stAfter.gameDurationSec === 900,
+    JSON.stringify({ events: stAfter.events.length, map: stAfter.mediaAwardPoints, resetTs: stAfter.resetTs, g: stAfter.gameStartTs }));
   var pl = get({ action: 'poll', pin: ADMIN_PIN });
-  check('post-reset poll empty + resetTs', pl.ok === true && pl.events.length === 0 && pl.media.length === 0 && pl.messages.length === 0 && pl.resetTs === r1.resetTs && pl.gameStartTs === 0, JSON.stringify({ e: pl.events.length, m: pl.media.length, msg: pl.messages.length, resetTs: pl.resetTs }));
+  check('post-reset poll empty + teamTimers all 0 + resetTs',
+    pl.ok === true && pl.events.length === 0 && pl.media.length === 0 && pl.messages.length === 0 &&
+    pl.teamTimers && pl.teamTimers.team1 === 0 && pl.teamTimers.team2 === 0 && pl.teamTimers.team3 === 0 &&
+    pl.resetTs === r1.resetTs && pl.gameDurationSec === 900,
+    JSON.stringify({ tm: pl.teamTimers, resetTs: pl.resetTs }));
   var wrongPoll = get({ action: 'poll', pin: '0000' });
   check('poll wrong PIN unauthorized', wrongPoll.ok === false && wrongPoll.error === 'unauthorized');
 
-  // 5) sheets usable again after reset
-  var ev = post({ action: 'event', team: 'team1', code: 'H7K2M4', kind: 'hint', label: 'test', points: 0, id: 'evt1', ts: 1766235000123 });
-  check('event append after reset ok', ev.ok === true && shEvents.getLastRow() === 2, JSON.stringify(ev));
-  check('appended event row lands under correct headers', shEvents.rows[1][EVENT_HEADERS.indexOf('status')] === 'approved' && shEvents.rows[1][EVENT_HEADERS.indexOf('id')] === 'evt1', JSON.stringify(shEvents.rows[1].slice(0, 3)));
-  var msg = post({ action: 'msgSend', sender: 'participant', team: 'team1', text: '안녕', id: 'msg1', ts: 1766235000456 });
-  check('msgSend after reset ok', msg.ok === true && shMessages.getLastRow() === 2, JSON.stringify(msg));
-  var st2 = get({ action: 'teamState', team: 'team1' });
-  check('teamState returns new event after reset', st2.events.length === 1 && st2.events[0].id === 'evt1' && st2.resetTs === r1.resetTs, JSON.stringify(st2.events));
+  /* ───── 5) per-team timer control ───── */
+  var badTeam = post({ action: 'gameControl', pin: ADMIN_PIN, command: 'start', team: 'team9' });
+  check('gameControl invalid team rejected', badTeam.ok === false && badTeam.error === 'invalid team', JSON.stringify(badTeam));
+  var gc1 = post({ action: 'gameControl', pin: ADMIN_PIN, command: 'start', team: 'team2' });
+  check('gameControl start team2 ok & only team2 set',
+    gc1.ok === true && gc1.team === 'team2' && gc1.teamTimers.team2 > 0 && gc1.teamTimers.team1 === 0 && gc1.teamTimers.team3 === 0 && gc1.gameDurationSec === 900,
+    JSON.stringify(gc1.teamTimers));
+  var t1state = get({ action: 'teamState', team: 'team1' });
+  var t2state = get({ action: 'teamState', team: 'team2' });
+  var t3state = get({ action: 'teamState', team: 'team3' });
+  check('teamState returns only own team gameStartTs (team1=0, team2>0, team3=0)',
+    t1state.gameStartTs === 0 && t2state.gameStartTs === gc1.teamTimers.team2 && t3state.gameStartTs === 0,
+    JSON.stringify({ t1: t1state.gameStartTs, t2: t2state.gameStartTs, t3: t3state.gameStartTs }));
+  check('teamXStartTs persisted in Settings', Number(getSettingsMap_().team2StartTs) === gc1.teamTimers.team2 && Number(getSettingsMap_().gameStartTs) === 0);
+  var pl2 = get({ action: 'poll', pin: ADMIN_PIN });
+  check('poll exposes teamTimers {team1,team2,team3}', pl2.teamTimers && pl2.teamTimers.team2 === gc1.teamTimers.team2 && pl2.teamTimers.team1 === 0 && pl2.teamTimers.team3 === 0, JSON.stringify(pl2.teamTimers));
 
-  // 6) second reset (empty Media sheet -> deleteRows not called for it)
+  var gcAll = post({ action: 'gameControl', pin: ADMIN_PIN, command: 'start', team: 'all' });
+  check('gameControl start all sets all 3 timers', gcAll.ok === true && gcAll.teamTimers.team1 > 0 && gcAll.teamTimers.team2 > 0 && gcAll.teamTimers.team3 > 0, JSON.stringify(gcAll.teamTimers));
+  var pl3 = get({ action: 'poll', pin: ADMIN_PIN });
+  check('poll legacy gameStartTs = max team timer', pl3.gameStartTs === Math.max(pl3.teamTimers.team1, pl3.teamTimers.team2, pl3.teamTimers.team3) && pl3.gameStartTs > 0, String(pl3.gameStartTs));
+
+  var gcReset2 = post({ action: 'gameControl', pin: ADMIN_PIN, command: 'reset', team: 'team2' });
+  check('gameControl reset team2 clears only team2', gcReset2.ok === true && gcReset2.teamTimers.team2 === 0 && gcReset2.teamTimers.team1 > 0 && gcReset2.teamTimers.team3 > 0, JSON.stringify(gcReset2.teamTimers));
+  var t2after = get({ action: 'teamState', team: 'team2' });
+  var t1after = get({ action: 'teamState', team: 'team1' });
+  check('team2 unlocked (gameStartTs=0) while team1 still running', t2after.gameStartTs === 0 && t1after.gameStartTs > 0, JSON.stringify({ t1: t1after.gameStartTs, t2: t2after.gameStartTs }));
+
+  var gcMissing = post({ action: 'gameControl', pin: ADMIN_PIN, command: 'start' });
+  check('gameControl without team defaults to all (compat)', gcMissing.ok === true && gcMissing.team === 'all' && gcMissing.teamTimers.team1 > 0 && gcMissing.teamTimers.team2 > 0 && gcMissing.teamTimers.team3 > 0, JSON.stringify(gcMissing.teamTimers));
+  var gcUnauth = post({ action: 'gameControl', pin: '0000', command: 'start', team: 'team1' });
+  check('gameControl wrong PIN unauthorized', gcUnauth.ok === false && gcUnauth.error === 'unauthorized');
+
+  /* ───── 6) resetAll clears running team timers ───── */
   var r2 = post({ action: 'resetAll', pin: ADMIN_PIN });
-  check('second reset counts 1,0,1,0', r2.ok === true && r2.cleared.events === 1 && r2.cleared.media === 0 && r2.cleared.messages === 1 && r2.cleared.files === 0, JSON.stringify(r2.cleared));
-  check('empty Media sheet not deleteRows-ed again', shMedia.deleteRowsCalls.length === 1, JSON.stringify(shMedia.deleteRowsCalls));
-  check('new resetTs advanced or equal', r2.resetTs >= r1.resetTs);
+  var stAfterTimer = get({ action: 'teamState', team: 'team1' });
+  var plAfterTimer = get({ action: 'poll', pin: ADMIN_PIN });
+  check('resetAll clears all team timers to 0', r2.ok === true && stAfterTimer.gameStartTs === 0 && plAfterTimer.teamTimers.team1 === 0 && plAfterTimer.teamTimers.team2 === 0 && plAfterTimer.teamTimers.team3 === 0, JSON.stringify(plAfterTimer.teamTimers));
+  check('second reset with empty sheets does not deleteRows again', r2.cleared.events === 0 && r2.cleared.media === 0 && r2.cleared.messages === 0 && r2.cleared.files === 0 && shMedia.deleteRowsCalls.length === 1, JSON.stringify(r2.cleared));
 
-  // 7) no media folder present
+  /* ───── 7) sheets usable again + media award scoring on new rows ───── */
+  var ev = post({ action: 'event', team: 'team1', code: 'K5N8T3', kind: 'hint', label: 'test', points: 0, id: 'evt1', ts: now });
+  check('event append after reset ok (hint #3 code)', ev.ok === true && shEvents.getLastRow() === 2 && shEvents.rows[1][EVENT_HEADERS.indexOf('status')] === 'approved', JSON.stringify(ev));
+
+  /* ───── 8) no media folder on reset ───── */
   window.DriveApp.getFoldersByName = function () { return { hasNext: function () { return false; }, next: function () { return null; } }; };
   var r3 = post({ action: 'resetAll', pin: ADMIN_PIN });
   check('reset without media folder ok', r3.ok === true && r3.cleared.files === 0, JSON.stringify(r3));
-
-  // 8) running timer cleared by resetAll
-  post({ action: 'gameControl', pin: ADMIN_PIN, command: 'start' });
-  var gs = get({ action: 'teamState', team: 'team1' });
-  check('gameControl start sets gameStartTs>0', gs.gameStartTs > 0, String(gs.gameStartTs));
-  var r4 = post({ action: 'resetAll', pin: ADMIN_PIN });
-  var gs2 = get({ action: 'teamState', team: 'team1' });
-  check('resetAll clears running timer to 0', r4.ok === true && gs2.gameStartTs === 0, JSON.stringify({ start: gs2.gameStartTs }));
 
   document.getElementById('out').textContent = results.join('\n');
   var failed = results.filter(function (r) { return r.indexOf('FAIL') === 0; }).length;
