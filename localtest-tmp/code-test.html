@@ -6,6 +6,7 @@
 <script src="apps-script/Code.gs"></script>
 <script>
 (function () {
+  try {
   var results = [];
   function check(name, cond, detail) { results.push((cond ? 'PASS' : 'FAIL') + ' · ' + name + (detail ? ' — ' + detail : '')); }
 
@@ -243,5 +244,11 @@
   document.title = failed ? ('FAIL ' + failed) : 'PASS';
   var box = document.createElement('div'); box.id = 'summary'; box.textContent = document.title + ' (' + results.length + ' checks)';
   document.body.appendChild(box);
+  } catch (e) {
+    document.getElementById('out').textContent = 'ERROR: ' + ((e && e.stack) || e);
+    document.title = 'ERROR';
+    var box2 = document.createElement('div'); box2.id = 'summary'; box2.textContent = 'ERROR ' + e;
+    document.body.appendChild(box2);
+  }
 })();
 </script>
