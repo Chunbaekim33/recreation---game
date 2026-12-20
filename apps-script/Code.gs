@@ -17,13 +17,17 @@
  *                                · kind='treasure'(보물 QR)은 status='pending'(승인 대기)으로 저장
  *                                · kind='quiz'(성경 퀴즈 스팟)는 자동 채점 결과이므로 즉시 status='approved'
  *                                · 그 외(힌트·탈출·수동 점수)는 status='approved'
- *   · doPost action='gameControl' : 관리자(PIN 확인)가 15분 게임 타이머를 제어
- *                                · command='start' → Settings 시트에 gameStartTs=지금, gameDurationSec=900(15분) 저장
- *                                · command='reset' → gameStartTs=0 으로 초기화
+ *   · doPost action='gameControl' : 관리자(PIN 확인)가 팀별 15분 게임 타이머를 제어
+ *                                · team='team1'|'team2'|'team3'|'all' (기본 all) + command='start'|'reset'
+ *                                · command='start' → Settings 시트 team1StartTs/team2StartTs/team3StartTs=지금,
+ *                                                    gameDurationSec=900(15분) 저장
+ *                                · command='reset' → 해당 팀 teamXStartTs=0 으로 초기화
+ *                                → { ok:true, team, command, teamTimers:{ team1, team2, team3 }, gameDurationSec, ... }
  *   · doPost action='resetAll'  : 관리자(PIN 확인)가 전체 초기화(점수·사진·메시지·타이머)
  *                                · Events·Media·Messages 시트의 2행 이하 데이터 삭제 (1행 헤더·서식 유지)
  *                                · 드라이브 '레크레이션_인증미디어' 폴더의 모든 파일을 휴지통으로 이동
- *                                · Settings 시트 gameStartTs=0 · lastResetTs=지금 으로 초기화
+ *                                · Settings 시트 team1StartTs·team2StartTs·team3StartTs·gameStartTs=0,
+ *                                  lastResetTs=지금 으로 초기화
  *                                → { ok:true, cleared:{ events, media, messages, files }, resetTs }
  *   · doPost action='eventReview' : 관리자(PIN 확인)가 보물 이벤트를 승인/거절
  *                                (id + decision 'approved'|'rejected' → Events 시트의 status 갱신)
@@ -47,9 +51,10 @@
  *          다른 팀 메시지·이벤트·미디어는 절대 반환하지 않습니다.
  *   · doGet  action=teamState&team=team1|team2|team3 : (참가자용 · PIN 불필요)
  *        → 그 팀 이벤트의 최소 상태 [{ id, code, status, points, label, ts }]와
- *          게임 타이머 { gameStartTs, gameDurationSec, resetTs } 만 반환
+ *          그 팀의 게임 타이머 { gameStartTs(=teamXStartTs), gameDurationSec, resetTs },
+ *          인증 미디어 인정 점수 합계 mediaAwardPoints 만 반환
  *          (보물 승인/거절 여부·우리 팀 점수·남은 시간 실시간 확인용 · 다른 팀 것은 절대 반환하지 않음)
- *        · action=poll(관리자) 응답에도 { gameStartTs, gameDurationSec } 포함
+ *        · action=poll(관리자) 응답에도 { teamTimers:{ team1, team2, team3 }, gameStartTs, gameDurationSec, resetTs } 포함
  *   ※ PIN 이 틀리면 어떤 데이터도 반환하지 않습니다 (ok:false, error:'unauthorized').
  *   ※ 사진·동영상은 스크립트 소유자의 구글 드라이브에만 비공개로 저장되며,
  *     참가자 페이지(index.html)는 목록을 조회할 수 없습니다.
@@ -111,7 +116,8 @@ function doGet(e) {
         ts: Date.now(),
         team: stTeam,
         events: getTeamState_(stTeam),
-        gameStartTs: stGame.gameStartTs,
+        mediaAwardPoints: getTeamMediaAwardPoints_(stTeam),
+        gameStartTs: stGame.teamTimers[stTeam] || 0,
         gameDurationSec: stGame.gameDurationSec,
         resetTs: stGame.resetTs
       });
@@ -155,7 +161,8 @@ function doGet(e) {
         events: getEvents_(),
         media: getMedia_(),
         messages: getMessages_(),
-        gameStartTs: pollGame.gameStartTs,
+        teamTimers: pollGame.teamTimers,
+        gameStartTs: Math.max(pollGame.teamTimers.team1 || 0, pollGame.teamTimers.team2 || 0, pollGame.teamTimers.team3 || 0),
         gameDurationSec: pollGame.gameDurationSec,
         resetTs: pollGame.resetTs
       });
@@ -306,29 +313,33 @@ function handleEventReview_(body) {
    ══════════════════════════════════════════════════════════════════════════ */
 function handleGameControl_(body) {
   var command = String(body.command || '');
+  var team = String(body.team || 'all');   // team 파라미터가 없으면 예전처럼 3팀 모두
+  if (team !== 'all' && MESSAGE_TEAMS.indexOf(team) < 0) {
+    return jsonOut_({ ok: false, error: 'invalid team' });
+  }
+  if (command !== 'start' && command !== 'reset') {
+    return jsonOut_({ ok: false, error: 'unknown command: ' + command });
+  }
   var lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
-    if (command === 'start') {
-      var startTs = Date.now();
-      var durationSec = DEFAULT_GAME_DURATION_SEC;
-      setSettingValue_('gameStartTs', startTs);
-      setSettingValue_('gameDurationSec', durationSec);
-      return jsonOut_({
-        ok: true, command: 'start', gameStartTs: startTs, gameDurationSec: durationSec, ts: Date.now()
-      });
+    var startTs = command === 'start' ? Date.now() : 0;
+    var durationSec = DEFAULT_GAME_DURATION_SEC;
+    var targets = team === 'all' ? MESSAGE_TEAMS : [team];
+    for (var i = 0; i < targets.length; i++) {
+      setSettingValue_(targets[i] + 'StartTs', startTs);
     }
-    if (command === 'reset') {
-      setSettingValue_('gameStartTs', 0);
-      setSettingValue_('gameDurationSec', DEFAULT_GAME_DURATION_SEC);
-      return jsonOut_({
-        ok: true, command: 'reset', gameStartTs: 0, gameDurationSec: DEFAULT_GAME_DURATION_SEC, ts: Date.now()
-      });
-    }
+    setSettingValue_('gameDurationSec', durationSec);
+    // 구버전 공통 키(gameStartTs)는 0으로 정리해 팀별 값만 쓰도록 한다
+    setSettingValue_('gameStartTs', 0);
+    var timers = getGameSettings_().teamTimers;
+    return jsonOut_({
+      ok: true, command: command, team: team,
+      teamTimers: timers, gameStartTs: startTs, gameDurationSec: durationSec, ts: Date.now()
+    });
   } finally {
     lock.releaseLock();
   }
-  return jsonOut_({ ok: false, error: 'unknown command: ' + command });
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -360,6 +371,9 @@ function handleResetAll_() {
       }
     }
 
+    for (var t = 0; t < MESSAGE_TEAMS.length; t++) {
+      setSettingValue_(MESSAGE_TEAMS[t] + 'StartTs', 0);
+    }
     setSettingValue_('gameStartTs', 0);
     setSettingValue_('gameDurationSec', DEFAULT_GAME_DURATION_SEC);
     var resetTs = Date.now();
@@ -634,6 +648,25 @@ function getTeamState_(team) {
   return out;
 }
 
+// 참가자용 — 해당 팀 인증 미디어 중 '인정(awarded)'된 점수 합계 (팀 총합 점수에 합산)
+function getTeamMediaAwardPoints_(team) {
+  var sheet = getSheet_(MEDIA_SHEET_NAME, MEDIA_HEADERS);
+  var values = sheet.getDataRange().getValues();
+  if (values.length < 2) return 0;
+  var headers = values[0].map(function (h) { return String(h); });
+  var cTeam = headers.indexOf('team');
+  var cStatus = headers.indexOf('ackStatus');
+  var cPoints = headers.indexOf('ackPoints');
+  if (cTeam < 0 || cStatus < 0 || cPoints < 0) return 0;
+  var total = 0;
+  for (var r = 1; r < values.length; r++) {
+    if (String(values[r][cTeam] || '') !== team) continue;
+    if (String(values[r][cStatus] || '').trim().toLowerCase() !== 'awarded') continue;
+    total += toNumber_(values[r][cPoints], 0);
+  }
+  return total;
+}
+
 function getMedia_() {
   var sheet = getSheet_(MEDIA_SHEET_NAME, MEDIA_HEADERS);
   var values = sheet.getDataRange().getValues();
@@ -772,13 +805,23 @@ function getSettingsMap_() {
 
 function getGameSettings_() {
   var map = getSettingsMap_();
-  var startTs = toNumber_(map.gameStartTs, 0);
-  if (!(startTs > 0)) startTs = 0;
+  var timers = {};
+  for (var i = 0; i < MESSAGE_TEAMS.length; i++) {
+    var t = MESSAGE_TEAMS[i];
+    var v = toNumber_(map[t + 'StartTs'], 0);
+    timers[t] = (v > 0) ? v : 0;
+  }
+  // 구버전 호환: 팀별 값이 하나도 없고 예전 공통 gameStartTs 만 있으면 3팀 공통 타이머로 간주
+  var legacy = toNumber_(map.gameStartTs, 0);
+  if (!(legacy > 0)) legacy = 0;
+  if (legacy > 0 && !timers.team1 && !timers.team2 && !timers.team3) {
+    timers.team1 = timers.team2 = timers.team3 = legacy;
+  }
   var dur = toNumber_(map.gameDurationSec, DEFAULT_GAME_DURATION_SEC);
   if (!(dur > 0)) dur = DEFAULT_GAME_DURATION_SEC;
   var resetTs = toNumber_(map.lastResetTs, 0);
   if (!(resetTs > 0)) resetTs = 0;
-  return { gameStartTs: startTs, gameDurationSec: dur, resetTs: resetTs };
+  return { teamTimers: timers, gameStartTs: legacy, gameDurationSec: dur, resetTs: resetTs };
 }
 
 function setSettingValue_(key, value) {

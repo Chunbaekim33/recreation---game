@@ -1707,7 +1707,7 @@ body.is-locked { overflow: hidden; }
   var TEAMS = { team1: '1팀', team2: '2팀', team3: '3팀' };
   var DEPTS = { youth: '청년부', teen: '중고등부' };   // 힌트 카드의 단서 파트 이름표로만 사용
   /* 6자리 영문+숫자 QR 코드 — 대소문자 구분 없이 인식 */
-  var HINT_CODES = ['H7K2M4', 'P3R8N6'];
+  var HINT_CODES = ['H7K2M4', 'P3R8N6', 'K5N8T3'];
   var TREASURE_CODES = ['G4T7V9', 'Z8B3L5', 'C6J9D2'];
   var ESCAPE_CODE = 'X9Q5W2';
   /* 📖 24개 성경 퀴즈 스팟 (spots.js) */
@@ -1732,7 +1732,7 @@ body.is-locked { overflow: hidden; }
     return false;
   }
 
-  /* ───── 방탈출 힌트 데이터 (코드 H7K2M4 · P3R8N6) ─────
+  /* ───── 방탈출 힌트 데이터 (코드 H7K2M4 · P3R8N6 · K5N8T3) ─────
      폰 1대를 팀원(청년부 + 중고등부)이 함께 보는 상황이라,
      한 카드 안에 청년부 파트 + 중고등부 파트를 나란히 보여 주고
      서로 읽어 주고 합쳐서 풀게 구성했어요. ───── */
@@ -1800,6 +1800,38 @@ body.is-locked { overflow: hidden; }
         { pos: 4, owner: 'youth', glyph: '④', digit: '7' }
       ],
       tip: '① → ② → ③ → ④ 순서로 네 답을 나란히 놓으면 두 번째 자물쇠가 열려요!'
+    },
+    'K5N8T3': {
+      kicker: '방탈출 힌트 · 세 번째 자물쇠',
+      title: '세대 합동 마지막 단서!',
+      tag: '청년부 + 중고등부 합동',
+      lead: '청년부 친구와 중고등부 친구가 번갈아 단서를 읽어 주고, 1 → 2 → 3 → 4 순서로 마지막 4자리 숫자를 함께 완성해 보세요!',
+      label: '🔐 방탈출 힌트 #3 · 세 번째 자물쇠',
+      parts: [
+        {
+          owner: 'youth', tag: '청년부 단서 · 홀수 자리', role: '청년부 친구가 읽어 주세요',
+          tiles: [
+            { badge: '1번째 자리', glyph: '★', digit: '7' },
+            { badge: '3번째 자리', glyph: '♣', digit: '1' }
+          ],
+          hand: '★은 1번째, ♣는 3번째!'
+        },
+        {
+          owner: 'teen', tag: '중고등부 단서 · 짝수 자리', role: '중고등부 친구가 읽어 주세요',
+          tiles: [
+            { badge: '2번째 자리', glyph: '♥', digit: '4' },
+            { badge: '4번째 자리', glyph: '♦', digit: '6' }
+          ],
+          hand: '♥는 2번째, ♦는 4번째!'
+        }
+      ],
+      slots: [
+        { pos: 1, owner: 'youth', glyph: '★', digit: '7' },
+        { pos: 2, owner: 'teen', glyph: '♥', digit: '4' },
+        { pos: 3, owner: 'youth', glyph: '♣', digit: '1' },
+        { pos: 4, owner: 'teen', glyph: '♦', digit: '6' }
+      ],
+      tip: '두 세대가 단서를 합치면 세 번째 자물쇠가 열려요! ★ → ♥ → ♣ → ♦ 순서로 숫자를 나란히 놓아 보세요.'
     }
   };
 
@@ -1842,6 +1874,7 @@ body.is-locked { overflow: hidden; }
     currentEventId: null,         // 지금 결과 화면에 보이는 이벤트 id (보물 승인 추적용)
     currentTreasureStatus: '',    // 'pending' | 'approved' | 'rejected'
     teamEvents: [],               // 팀 이벤트 상태 (action=teamState · 로컬 공유 저장소)
+    mediaAwardPoints: 0,          // 📸 인증 미디어 인정(awarded) 점수 합계 — 팀 총합에 합산
     game: { gameStartTs: 0, gameDurationSec: DEFAULT_GAME_DURATION_SEC, clockOffset: 0 }
   };
 
@@ -3126,6 +3159,35 @@ body.is-locked { overflow: hidden; }
       });
     });
   }
+  function idbGetAllMedia() {
+    return openMediaDB().then(function (db) {
+      return new Promise(function (resolve) {
+        var tx = db.transaction(MEDIA_STORE, 'readonly');
+        var req = tx.objectStore(MEDIA_STORE).getAll();
+        req.onsuccess = function () { db.close(); resolve(req.result || []); };
+        req.onerror = function () { db.close(); resolve([]); };
+      });
+    }).catch(function () { return []; });
+  }
+  // 로컬 테스트 모드 — 내 팀 인증 미디어 중 '인정(awarded)'된 점수 합계
+  function localMediaAwardPointsFor(team) {
+    return idbGetAllMedia().then(function (dbList) {
+      var list = Array.isArray(dbList) ? dbList.slice() : [];
+      var extra = readJSON(LOCAL_MEDIA_KEY, []);
+      if (Array.isArray(extra) && extra.length) {
+        var seen = {};
+        list.forEach(function (r) { if (r && r.id) seen[r.id] = true; });
+        extra.forEach(function (r) { if (r && r.id && !seen[r.id]) list.push(r); });
+      }
+      var total = 0;
+      list.forEach(function (m) {
+        if (!m || m.team !== team) return;
+        if (String(m.ackStatus || '').trim().toLowerCase() !== 'awarded') return;
+        total += Number(m.ackPoints) || 0;
+      });
+      return total;
+    });
+  }
 
   function fmtBytes(n) {
     n = Number(n) || 0;
@@ -3667,6 +3729,7 @@ body.is-locked { overflow: hidden; }
     msgState.allSeen = loadAllSeen();
     hideAllNoticePopup();
     state.teamEvents = [];
+    state.mediaAwardPoints = 0;
     if (teamScoreNum) teamScoreNum.textContent = '—';
     if (hintMsgList) hintMsgList.innerHTML = '';
     if (hintMsgEmpty) hintMsgEmpty.hidden = false;
@@ -3679,8 +3742,9 @@ body.is-locked { overflow: hidden; }
   }
 
   /* 🏆 우리 팀 점수 — 관리자 현황판과 같은 기준:
-     승인(approved)된 이벤트만 · QR 코드(힌트·탈출·보물·성경 퀴즈)는 코드당 1번 · 수동/보너스는 points 합산
-     (사진·동영상 인증 점수는 총합에 합산하지 않음) */
+     승인(approved)된 이벤트 + 📸 인증 미디어 중 인정(awarded)된 점수(mediaAwardPoints) 합산
+     · QR 코드(힌트·탈출·보물·성경 퀴즈)는 코드당 1번 · 수동/보너스는 points 합산
+     · 구버전 인증 미디어 이벤트(code/kind 'media')는 이중 합산 방지를 위해 제외 */
   function scoreForEvents(events) {
     var seenCode = {};
     var total = 0;
@@ -3689,7 +3753,7 @@ body.is-locked { overflow: hidden; }
       var st = e.status || 'approved';
       if (st !== 'approved') return;   // pending / rejected 제외
       var code = String(e.code || '').toUpperCase();
-      if (code === 'MEDIA') return;     // 인증 미디어 이벤트는 총합 미포함
+      if (code === 'MEDIA' || String(e.kind || '').toLowerCase() === 'media') return;   // 구버전 미디어 이벤트 제외 (인증함에서만 합산)
       // 📖 성경 퀴즈 스팟 — 팀당 스팟 1회만, 1차/2차/3차/참여 점수
       if (QUIZ_BY_CODE[code]) {
         if (seenCode[code]) return;
@@ -3711,9 +3775,12 @@ body.is-locked { overflow: hidden; }
     return total;
   }
 
+  function teamTotalScore() {
+    return scoreForEvents(state.teamEvents) + (Number(state.mediaAwardPoints) || 0);
+  }
   function updateTeamScore() {
     if (!teamScoreNum) return;
-    teamScoreNum.textContent = String(scoreForEvents(state.teamEvents));
+    teamScoreNum.textContent = String(teamTotalScore());
   }
 
   /* ══════════════════════════════════════════════════════════════════════
@@ -3741,27 +3808,32 @@ body.is-locked { overflow: hidden; }
     if (!(d > 0)) d = DEFAULT_GAME_DURATION_SEC;
     return { gameStartTs: s, gameDurationSec: d };
   }
-  function readLocalGameSettings() {
+  function readLocalGameSettings(team) {
     var g = readJSON(GAME_LOCAL_KEY, null);
     if (!g || typeof g !== 'object') return normalizeGameSettings(0, DEFAULT_GAME_DURATION_SEC);
-    return normalizeGameSettings(g.gameStartTs, g.gameDurationSec);
+    // 팀별 타이머 { teamTimers: { team1, team2, team3 } } 우선 · 구버전 단일 gameStartTs 호환
+    var startTs = (g.teamTimers && typeof g.teamTimers === 'object') ? g.teamTimers[team] : g.gameStartTs;
+    return normalizeGameSettings(startTs, g.gameDurationSec);
   }
 
   function fetchTeamState() {
     var team = state.team;
     if (!team || !TEAMS[team]) {
-      return Promise.resolve({ events: [], gameStartTs: 0, gameDurationSec: DEFAULT_GAME_DURATION_SEC, ts: Date.now() });
+      return Promise.resolve({ events: [], gameStartTs: 0, gameDurationSec: DEFAULT_GAME_DURATION_SEC, mediaAwardPoints: 0, ts: Date.now() });
     }
     if (!APPS_SCRIPT_URL) {
       var arr = readJSON(LOCAL_EVENTS_KEY, []);
       if (!Array.isArray(arr)) arr = [];
-      var lg = readLocalGameSettings();
-      return Promise.resolve({
-        events: arr.filter(function (e) { return e && e.team === team; }).map(toTeamStateItem),
-        gameStartTs: lg.gameStartTs,
-        gameDurationSec: lg.gameDurationSec,
-        resetTs: 0,
-        ts: Date.now()
+      var lg = readLocalGameSettings(team);
+      return localMediaAwardPointsFor(team).then(function (mediaAwardPoints) {
+        return {
+          events: arr.filter(function (e) { return e && e.team === team; }).map(toTeamStateItem),
+          gameStartTs: lg.gameStartTs,
+          gameDurationSec: lg.gameDurationSec,
+          mediaAwardPoints: mediaAwardPoints,
+          resetTs: 0,
+          ts: Date.now()
+        };
       });
     }
     var url = APPS_SCRIPT_URL + '?action=teamState&team=' + encodeURIComponent(team) + '&t=' + Date.now();
@@ -3776,6 +3848,7 @@ body.is-locked { overflow: hidden; }
         events: data.events.map(toTeamStateItem),
         gameStartTs: g.gameStartTs,
         gameDurationSec: g.gameDurationSec,
+        mediaAwardPoints: Number(data.mediaAwardPoints) || 0,
         resetTs: Number(data.resetTs) || 0,
         ts: Number(data.ts) || Date.now()
       };
@@ -3867,8 +3940,11 @@ body.is-locked { overflow: hidden; }
       var g = normalizeGameSettings(res.gameStartTs, res.gameDurationSec);
       state.game.gameStartTs = g.gameStartTs;
       state.game.gameDurationSec = g.gameDurationSec;
+      state.mediaAwardPoints = Number(res.mediaAwardPoints) || 0;
       if (res.ts) state.game.clockOffset = Number(res.ts) - Date.now();
       updateTimerUi();
+    } else {
+      state.mediaAwardPoints = 0;
     }
     syncDeviceReset(res && !Array.isArray(res) ? res.resetTs : 0);
     updateTeamScore();   // 🏆 우리 팀 점수 실시간 반영
@@ -4464,7 +4540,7 @@ body.is-locked { overflow: hidden; }
   }
 
   function refreshLockContent() {
-    if (lockScoreNum) lockScoreNum.textContent = String(state.team ? scoreForEvents(state.teamEvents) : 0);
+    if (lockScoreNum) lockScoreNum.textContent = String(state.team ? teamTotalScore() : 0);
     if (lockSolvedNum) lockSolvedNum.textContent = String(state.team ? countSolvedSpots() : 0);
     if (lockMsgBox && !lockMsgBox.hidden) renderLockMessages();
   }
