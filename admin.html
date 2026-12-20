@@ -174,9 +174,13 @@ h1 {
 }
 .team-card.team-2::before { background: var(--cyan); }
 .team-card.team-3::before { background: var(--magenta); }
+.team-card.team-4::before { background: var(--violet); }
+.team-card.team-5::before { background: var(--green); }
 .team-card.team-1 { border-color: rgba(255, 200, 87, .28); }
 .team-card.team-2 { border-color: rgba(89, 227, 232, .28); }
 .team-card.team-3 { border-color: rgba(255, 95, 162, .28); }
+.team-card.team-4 { border-color: rgba(143, 123, 255, .28); }
+.team-card.team-5 { border-color: rgba(107, 242, 168, .28); }
 
 .tc-head {
   display: flex;
@@ -198,6 +202,8 @@ h1 {
 .team-1 .tc-team { color: var(--amber); }
 .team-2 .tc-team { color: var(--cyan); }
 .team-3 .tc-team { color: var(--magenta); }
+.team-4 .tc-team { color: #c9bcff; }
+.team-5 .tc-team { color: var(--green); }
 .tc-rank { font-size: 12px; color: var(--muted); font-weight: 700; min-height: 18px; }
 .tc-score { display: flex; align-items: baseline; gap: 4px; }
 .tc-score-num {
@@ -373,15 +379,8 @@ h1 {
 .tl-team.team-1 { color: var(--amber); border-color: rgba(255, 200, 87, .5); background: rgba(255, 200, 87, .1); }
 .tl-team.team-2 { color: var(--cyan); border-color: rgba(89, 227, 232, .5); background: rgba(89, 227, 232, .1); }
 .tl-team.team-3 { color: var(--magenta); border-color: rgba(255, 95, 162, .5); background: rgba(255, 95, 162, .1); }
-.tl-dept {
-  font-size: 11px;
-  color: var(--muted);
-  flex: none;
-  min-width: 46px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+.tl-team.team-4 { color: #c9bcff; border-color: rgba(143, 123, 255, .5); background: rgba(143, 123, 255, .12); }
+.tl-team.team-5 { color: var(--green); border-color: rgba(107, 242, 168, .5); background: rgba(107, 242, 168, .1); }
 .tl-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tl-pts { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--amber); flex: none; }
 .tl-dup { font-size: 10px; font-weight: 700; color: var(--muted); border: 1px solid var(--line-strong); border-radius: 999px; padding: 1px 7px; flex: none; }
@@ -417,9 +416,14 @@ h1 {
 @media (min-width: 560px) {
   .stats-row { grid-template-columns: repeat(4, 1fr); }
 }
+@media (min-width: 700px) {
+  .teams-grid { grid-template-columns: repeat(2, 1fr); }
+}
 @media (min-width: 980px) {
-  .teams-grid { grid-template-columns: repeat(3, 1fr); }
   h1 { font-size: 28px; }
+}
+@media (min-width: 1100px) {
+  .teams-grid { grid-template-columns: repeat(3, 1fr); }
 }
 
 /* ───── 🔒 관리자 잠금 화면 ───── */
@@ -479,6 +483,8 @@ h1 {
 .media-card.is-team1 { border-color: rgba(255, 200, 87, .3); }
 .media-card.is-team2 { border-color: rgba(89, 227, 232, .3); }
 .media-card.is-team3 { border-color: rgba(255, 95, 162, .3); }
+.media-card.is-team4 { border-color: rgba(143, 123, 255, .32); }
+.media-card.is-team5 { border-color: rgba(107, 242, 168, .32); }
 .media-thumb {
   position: relative; background: #05030f; aspect-ratio: 4 / 3;
   display: flex; align-items: center; justify-content: center;
@@ -512,6 +518,15 @@ h1 {
 .media-empty { color: var(--muted); font-size: 13px; text-align: center; padding: 14px 6px; margin: 0; }
 .media-open-drive { font-size: 11.5px; color: var(--cyan); text-decoration: underline; text-underline-offset: 2px; }
 
+.media-delete-row { display: flex; margin-top: 6px; }
+.media-delete-row .m-btn.del {
+  flex: 1 1 auto; font-size: 12px; padding: 8px 6px;
+  background: rgba(255, 130, 147, .1); border-color: rgba(255, 130, 147, .45); color: #ffc6ce;
+}
+.media-delete-row .m-btn.del:hover { background: rgba(255, 130, 147, .2); }
+.media-delete-row .m-btn.del.armed { background: var(--danger); color: #2a0a10; border-color: var(--danger); }
+.media-del-note { margin: 6px 0 0; font-size: 11.5px; line-height: 1.45; color: #ffc6ce; }
+
 /* ───── 라이트박스 ───── */
 .lightbox {
   position: fixed; inset: 0; z-index: 120; background: rgba(3, 2, 10, .92);
@@ -525,6 +540,10 @@ h1 {
   width: 38px; height: 38px; border-radius: 999px; border: 1px solid var(--line-strong);
   background: rgba(20, 14, 44, .95); color: var(--text); font-size: 16px; cursor: pointer;
 }
+.lightbox-actions { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.lightbox-actions .btn.danger { font-size: 13px; padding: 9px 16px; }
+.lightbox-actions .btn.danger.armed { background: var(--danger); color: #2a0a10; border-color: var(--danger); }
+.lightbox-del-note { margin: 0; font-size: 11.5px; line-height: 1.45; color: #ffc6ce; text-align: center; max-width: min(92vw, 520px); }
 </style>
 </head>
 <body>
@@ -559,9 +578,9 @@ h1 {
   </header>
 
   <section class="stats-row" aria-label="전체 요약">
-    <div class="stat"><span>참여 팀</span><strong id="statTeams">0 / 3</strong></div>
+    <div class="stat"><span>참여 팀</span><strong id="statTeams">0 / 5</strong></div>
     <div class="stat"><span>찾은 보물</span><strong id="statTreasures">0개</strong></div>
-    <div class="stat"><span>탈출 성공 팀</span><strong id="statEscaped">0 / 3</strong></div>
+    <div class="stat"><span>탈출 성공 팀</span><strong id="statEscaped">0 / 5</strong></div>
     <div class="stat"><span>마지막 스캔</span><strong id="statLast">—</strong></div>
   </section>
 
@@ -580,6 +599,8 @@ h1 {
       <button type="button" class="filter-chip" data-filter="team1">1팀</button>
       <button type="button" class="filter-chip" data-filter="team2">2팀</button>
       <button type="button" class="filter-chip" data-filter="team3">3팀</button>
+      <button type="button" class="filter-chip" data-filter="team4">4팀</button>
+      <button type="button" class="filter-chip" data-filter="team5">5팀</button>
     </div>
     <div class="media-grid" id="mediaGrid" aria-live="polite"></div>
     <p class="media-empty" id="mediaEmpty">아직 전송된 인증 사진·동영상이 없어요. 참가자 페이지의 「📸 미션 사진·동영상 올리기」로 올리면 여기에 나타나요.</p>
@@ -620,6 +641,10 @@ h1 {
     <button type="button" class="lightbox-close" id="lightboxClose" aria-label="닫기">✕</button>
     <div class="lightbox-body" id="lightboxBody"></div>
     <p class="lightbox-caption" id="lightboxCaption"></p>
+    <div class="lightbox-actions">
+      <button type="button" class="btn danger" id="lightboxDeleteBtn">🗑️ 삭제</button>
+      <p class="lightbox-del-note" id="lightboxDelNote" hidden>한 번 더 누르면 삭제돼요 · 사진/영상 파일만 삭제되며, 이미 부여된 점수는 유지됩니다.</p>
+    </div>
   </div>
 </div>
 
@@ -649,9 +674,11 @@ h1 {
   var LOCAL_MEDIA_KEY = 'recreation_media_local';
   var SESSION_KEY = 'rec_admin_session';
 
-  var TEAM_IDS = ['team1', 'team2', 'team3'];
-  var TEAMS = { team1: '1팀', team2: '2팀', team3: '3팀' };
+  var TEAM_IDS = ['team1', 'team2', 'team3', 'team4', 'team5'];
+  var TEAMS = { team1: '1팀', team2: '2팀', team3: '3팀', team4: '4팀', team5: '5팀' };
   var MEDALS = ['🥇', '🥈', '🥉'];
+  function teamNum(id) { return String(id || '').replace(/^team/, '') || '1'; }
+  function teamClass(id) { return 'team-' + teamNum(id); }
 
   /* QR 코드 체계 — 기존 시안과 동일 */
   var CORE = {
@@ -673,6 +700,7 @@ h1 {
   var lockError = $('#lockError'), lockBtn = $('#lockBtn');
   var mediaFilter = $('#mediaFilter'), mediaGrid = $('#mediaGrid'), mediaEmpty = $('#mediaEmpty'), mediaCount = $('#mediaCount');
   var lightbox = $('#lightbox'), lightboxBody = $('#lightboxBody'), lightboxCaption = $('#lightboxCaption'), lightboxClose = $('#lightboxClose');
+  var lightboxDeleteBtn = $('#lightboxDeleteBtn'), lightboxDelNote = $('#lightboxDelNote');
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -789,9 +817,9 @@ h1 {
       if (t.core['9000']) escapedCount++;
       if (t.lastTs > latest) latest = t.lastTs;
     });
-    statTeams.textContent = activeCount + ' / 3';
+    statTeams.textContent = activeCount + ' / 5';
     statTreasures.textContent = treasureCount + '개';
-    statEscaped.textContent = escapedCount + ' / 3';
+    statEscaped.textContent = escapedCount + ' / 5';
     statLast.textContent = latest ? fmtClock(latest) : '—';
 
     // 팀 카드
@@ -804,8 +832,8 @@ h1 {
   }
 
   function renderTeamCard(t, rank) {
-    var teamClass = t.id === 'team1' ? 'team-1' : t.id === 'team2' ? 'team-2' : 'team-3';
-    var medal = (t.score > 0 && rank <= 3) ? MEDALS[rank - 1] + ' ' + rank + '위' : '';
+    var teamCls = teamClass(t.id);
+    var medal = (t.score > 0) ? (rank <= 3 ? MEDALS[rank - 1] + ' ' + rank + '위' : rank + '위') : '';
     if (t.score === 0 && t.items.length) medal = '참가 중';
 
     var progItems = [
@@ -842,7 +870,7 @@ h1 {
 
     var bonusNote = t.bonusTotal ? '<div class="tc-rank">수동 보정 +' + t.bonusTotal + '점 포함</div>' : '';
 
-    return '<article class="team-card ' + teamClass + '" data-team="' + t.id + '">' +
+    return '<article class="team-card ' + teamCls + '" data-team="' + t.id + '">' +
       '<div class="tc-head">' +
         '<div class="tc-title">' +
           '<span class="tc-team">' + esc(t.name) + '</span>' +
@@ -881,14 +909,13 @@ h1 {
     var shown = sorted.slice(0, 60);
     timelineList.innerHTML = shown.map(function (item) {
       var e = item.evt;
-      var teamClass = e.team === 'team1' ? 'team-1' : e.team === 'team2' ? 'team-2' : 'team-3';
+      var teamCls = teamClass(e.team);
       var label = e.label || (CORE[e.code] && CORE[e.code].label) || e.code;
       var pts = (!item.duplicate && Number(e.points) > 0) ? '<span class="tl-pts">+' + Number(e.points) + '</span>' : '';
       var dup = item.duplicate ? '<span class="tl-dup">중복</span>' : '';
       return '<li class="tl-item' + (item.duplicate ? ' is-dup' : '') + '">' +
         '<span class="tl-time">' + fmtClock(e.ts) + '</span>' +
-        '<span class="tl-team ' + teamClass + '">' + esc(e.teamName || TEAMS[e.team] || e.team) + '</span>' +
-        '<span class="tl-dept">' + esc(e.deptName || '') + '</span>' +
+        '<span class="tl-team ' + teamCls + '">' + esc(e.teamName || TEAMS[e.team] || e.team) + '</span>' +
         '<span class="tl-label">' + esc(label) + '</span>' +
         pts + dup +
         '</li>';
@@ -1004,17 +1031,22 @@ h1 {
   function makeDemoEvents() {
     var now = Date.now();
     var defs = [
-      { team: 'team1', dept: 'youth', deptName: '청년부', code: '1001', kind: 'hint', mins: 22 },
-      { team: 'team1', dept: 'youth', deptName: '청년부', code: '1002', kind: 'hint', mins: 18 },
-      { team: 'team1', dept: 'youth', deptName: '청년부', code: '9000', kind: 'escape', mins: 12 },
-      { team: 'team1', dept: 'youth', deptName: '청년부', code: '2001', kind: 'treasure', mins: 8 },
-      { team: 'team1', dept: 'teen', deptName: '중고등부', code: '2003', kind: 'treasure', mins: 3 },
-      { team: 'team2', dept: 'teen', deptName: '중고등부', code: '1001', kind: 'hint', mins: 20 },
-      { team: 'team2', dept: 'teen', deptName: '중고등부', code: '2002', kind: 'treasure', mins: 10 },
-      { team: 'team2', dept: 'teen', deptName: '중고등부', code: '2001', kind: 'treasure', mins: 4 },
-      { team: 'team3', dept: 'youth', deptName: '청년부', code: '1001', kind: 'hint', mins: 15 },
-      { team: 'team3', dept: 'youth', deptName: '청년부', code: '1002', kind: 'hint', mins: 13 },
-      { team: 'team3', dept: 'teen', deptName: '중고등부', code: '2003', kind: 'treasure', mins: 6 }
+      { team: 'team1', code: '1001', kind: 'hint', mins: 22 },
+      { team: 'team1', code: '1002', kind: 'hint', mins: 18 },
+      { team: 'team1', code: '9000', kind: 'escape', mins: 12 },
+      { team: 'team1', code: '2001', kind: 'treasure', mins: 8 },
+      { team: 'team1', code: '2003', kind: 'treasure', mins: 3 },
+      { team: 'team2', code: '1001', kind: 'hint', mins: 20 },
+      { team: 'team2', code: '2002', kind: 'treasure', mins: 10 },
+      { team: 'team2', code: '2001', kind: 'treasure', mins: 4 },
+      { team: 'team3', code: '1001', kind: 'hint', mins: 15 },
+      { team: 'team3', code: '1002', kind: 'hint', mins: 13 },
+      { team: 'team3', code: '2003', kind: 'treasure', mins: 6 },
+      { team: 'team4', code: '1001', kind: 'hint', mins: 17 },
+      { team: 'team4', code: '9000', kind: 'escape', mins: 9 },
+      { team: 'team4', code: '2002', kind: 'treasure', mins: 5 },
+      { team: 'team5', code: '1002', kind: 'hint', mins: 14 },
+      { team: 'team5', code: '2001', kind: 'treasure', mins: 7 }
     ];
     return defs.map(function (d, i) {
       var C = CORE[d.code];
@@ -1022,7 +1054,7 @@ h1 {
       return {
         id: 'd' + ts.toString(36) + '-' + i,
         team: d.team, teamName: TEAMS[d.team],
-        dept: d.dept, deptName: d.deptName,
+        dept: 'team', deptName: '',
         code: d.code, kind: d.kind,
         label: C.label,
         points: C.points || 0,
@@ -1045,7 +1077,7 @@ h1 {
     var demo = makeDemoEvents();
     writeJSON(LOCAL_KEY, list.concat(demo));
     refreshLocal();
-    toast('데모 데이터를 채웠어요 (1팀 50점 · 2팀 80점 · 3팀 20점)');
+    toast('데모 데이터를 채웠어요 (1팀 50점 · 2팀 80점 · 3팀 20점 · 4팀 50점 · 5팀 30점)');
   });
 
   var resetArmed = false, resetTimer = 0;
@@ -1135,6 +1167,17 @@ h1 {
         tx.onabort = function () { db.close(); reject(tx.error || new Error('indexedDB update aborted')); };
       });
     });
+  }
+  function idbDeleteMedia(id) {
+    return openMediaDB().then(function (db) {
+      return new Promise(function (resolve) {
+        var tx = db.transaction(MEDIA_STORE, 'readwrite');
+        tx.objectStore(MEDIA_STORE).delete(id);
+        tx.oncomplete = function () { db.close(); resolve(true); };
+        tx.onerror = function () { db.close(); resolve(false); };
+        tx.onabort = function () { db.close(); resolve(false); };
+      });
+    }).catch(function () { return false; });
   }
 
   function loadLocalMedia() {
@@ -1233,9 +1276,10 @@ h1 {
   }
 
   function renderMediaCard(m) {
-    var teamNum = m.team === 'team1' ? '1' : m.team === 'team2' ? '2' : '3';
-    var teamClass = 'team-' + teamNum;
+    var teamNo = teamNum(m.team);
+    var teamCls = 'team-' + teamNo;
     var acked = !!m.ackStatus;
+    var armedDel = deleteArmedId === m.id;
 
     var thumbInner = '';
     if (m.kind === 'image') {
@@ -1270,20 +1314,26 @@ h1 {
       ? '<p class="media-file"><a class="media-open-drive" href="' + esc(m.driveUrl) + '" target="_blank" rel="noopener">↗ 드라이브에서 원본 열기</a></p>'
       : '';
 
-    return '<article class="media-card is-team' + teamNum + '" data-media-id="' + esc(m.id) + '" data-team="' + esc(m.team) + '" data-kind="' + esc(m.kind) + '">' +
+    var deleteHtml = '<div class="media-delete-row">' +
+      '<button type="button" class="m-btn del' + (armedDel ? ' armed' : '') + '" data-mact="delete">' +
+        (armedDel ? '⚠️ 한 번 더 누르면 삭제' : '🗑️ 삭제') + '</button>' +
+    '</div>' +
+    (armedDel ? '<p class="media-del-note">한 번 더 누르면 삭제돼요 · 사진/영상 파일만 삭제되며, 이미 부여된 점수는 유지됩니다.</p>' : '');
+
+    return '<article class="media-card is-team' + teamNo + '" data-media-id="' + esc(m.id) + '" data-team="' + esc(m.team) + '" data-kind="' + esc(m.kind) + '">' +
       '<button type="button" class="media-thumb" data-mact="view" aria-label="' + (m.kind === 'video' ? '동영상 재생' : '사진 크게 보기') + '">' +
         thumbInner +
       '</button>' +
       '<div class="media-body">' +
         '<div class="media-top">' +
-          '<span class="tl-team ' + teamClass + '">' + esc(m.teamName || TEAMS[m.team]) + '</span>' +
-          (m.deptName ? '<span>' + esc(m.deptName) + '</span>' : '') +
+          '<span class="tl-team ' + teamCls + '">' + esc(m.teamName || TEAMS[m.team]) + '</span>' +
           '<span class="media-time">' + fmtShort(m.ts) + '</span>' +
         '</div>' +
         '<p class="media-mission">' + esc(m.mission) + '</p>' +
         (m.memo ? '<p class="media-memo">' + esc(m.memo) + '</p>' : '') +
         '<p class="media-file">' + esc(m.kind === 'video' ? '🎬 ' : '📷 ') + esc(m.filename || '') + (m.size ? ' · ' + fmtBytes(m.size) : '') + '</p>' +
         actionsHtml +
+        deleteHtml +
         driveHtml +
       '</div>' +
     '</article>';
@@ -1351,15 +1401,100 @@ h1 {
     lightboxOpenId = id;
     lightbox.hidden = false;
     lightboxCaption.textContent = (item.teamName || TEAMS[item.team] || '') +
-      (item.deptName ? ' · ' + item.deptName : '') + ' · ' + (item.mission || '') +
+      (item.mission ? ' · ' + item.mission : '') +
       (item.memo ? ' — ' + item.memo : '') + (item.filename ? ' · ' + item.filename : '');
     fillLightbox(item);
+    syncLightboxDeleteBtn();
   }
 
   function closeLightbox() {
     lightboxOpenId = null;
     lightbox.hidden = true;
     lightboxBody.innerHTML = '';
+    syncLightboxDeleteBtn();
+  }
+
+  /* ── 🗑️ 인증 미디어 삭제 — 첫 클릭: “한 번 더 누르면 삭제”, 두 번째 클릭: 실행 ── */
+  var deleteArmedId = null, deleteArmTimer = 0;
+
+  function syncLightboxDeleteBtn() {
+    if (!lightboxDeleteBtn) return;
+    var armed = !!(lightboxOpenId && deleteArmedId === lightboxOpenId);
+    lightboxDeleteBtn.classList.toggle('armed', armed);
+    lightboxDeleteBtn.textContent = armed ? '⚠️ 한 번 더 누르면 삭제' : '🗑️ 삭제';
+    if (lightboxDelNote) lightboxDelNote.hidden = !armed;
+  }
+
+  function disarmDelete(rerender) {
+    deleteArmedId = null;
+    clearTimeout(deleteArmTimer);
+    deleteArmTimer = 0;
+    if (rerender !== false) { mediaRenderKey = ''; renderMedia(); }
+    syncLightboxDeleteBtn();
+  }
+
+  function armDelete(id) {
+    deleteArmedId = id;
+    clearTimeout(deleteArmTimer);
+    deleteArmTimer = setTimeout(function () { disarmDelete(true); }, 3500);
+    mediaRenderKey = '';
+    renderMedia();
+    syncLightboxDeleteBtn();
+  }
+
+  function handleDeleteClick(id) {
+    var item = findMediaItem(id);
+    if (!item) return;
+    if (deleteArmedId !== id) {
+      armDelete(id);
+      return;
+    }
+    disarmDelete(false);
+    deleteMedia(item);
+  }
+
+  function deleteMedia(item) {
+    if (!item) return;
+    var teamLabel = item.teamName || TEAMS[item.team] || '';
+    var keepNote = item.ackStatus === 'awarded' ? ' 사진/영상 파일만 삭제되며, 이미 부여된 점수는 유지됩니다.' : '';
+
+    var finishLocal = function () {
+      mediaItems = mediaItems.filter(function (m) { return m.id !== item.id; });
+      delete mediaBlobCache[item.id];
+      delete mediaBlobLoading[item.id];
+      delete mediaBlobFailed[item.id];
+      if (item.objectUrl) { try { URL.revokeObjectURL(item.objectUrl); } catch (e) {} item.objectUrl = ''; }
+      if (lightboxOpenId === item.id) closeLightbox();
+      mediaRenderKey = '';
+      renderMedia();
+      toast('🗑️ ' + teamLabel + ' 인증 미디어를 삭제했어요.' + keepNote);
+    };
+
+    if (item.source === 'local') {
+      idbDeleteMedia(item.id).then(function () {
+        var extra = readJSON(LOCAL_MEDIA_KEY, []);
+        if (Array.isArray(extra) && extra.length) {
+          var rest = extra.filter(function (r) { return !(r && r.id === item.id); });
+          if (rest.length !== extra.length) writeJSON(LOCAL_MEDIA_KEY, rest);
+        }
+        finishLocal();
+      });
+      return;
+    }
+
+    if (HAS_SCRIPT) {
+      sendScriptPost({ action: 'mediaDelete', pin: ADMIN_PIN, id: item.id })
+        .then(function () {
+          finishLocal();
+          setTimeout(refreshScript, 300);
+        })
+        .catch(function (err) {
+          toast('⚠️ 삭제 실패 — ' + (err && err.message ? err.message : '네트워크'));
+        });
+      return;
+    }
+
+    finishLocal();
   }
 
   /* ── 인정 버튼: +20 / +30 / +50점 또는 확인됨 ── */
@@ -1439,7 +1574,13 @@ h1 {
       ackMedia(item, 'awarded', Number(actEl.getAttribute('data-pts')) || 0);
     } else if (act === 'check') {
       ackMedia(item, 'checked', 0);
+    } else if (act === 'delete') {
+      handleDeleteClick(item.id);
     }
+  });
+
+  lightboxDeleteBtn.addEventListener('click', function () {
+    if (lightboxOpenId) handleDeleteClick(lightboxOpenId);
   });
 
   lightboxClose.addEventListener('click', closeLightbox);

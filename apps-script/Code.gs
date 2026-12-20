@@ -17,6 +17,8 @@
  *   · doPost action='media'    : 사진·동영상을 내 드라이브의 비공개 폴더
  *                                '레크레이션_인증미디어'에 저장하고 시트(Media)에 기록
  *   · doPost action='mediaAck' : 관리자(PIN 확인)가 인증 미디어에 점수 인정/확인됨 표시
+ *   · doPost action='mediaDelete' : 관리자(PIN 확인)가 인증 미디어 1건 삭제
+ *                                (드라이브 파일은 휴지통으로 + Media 시트 행 삭제)
  *   · doGet  pin=...           : PIN 이 맞을 때만 이벤트·미디어 목록 반환
  *        · action=poll(기본)  → { events, media }
  *        · action=events      → { events }
@@ -116,6 +118,12 @@ function doPost(e) {
         return jsonOut_({ ok: false, error: 'unauthorized' });
       }
       return handleMediaAck_(body);
+    }
+    if (action === 'mediaDelete') {
+      if (String(body.pin || '') !== ADMIN_PIN) {
+        return jsonOut_({ ok: false, error: 'unauthorized' });
+      }
+      return handleMediaDelete_(body);
     }
     return jsonOut_({ ok: false, error: 'unknown action: ' + action });
   } catch (err) {
@@ -259,6 +267,46 @@ function handleMediaAck_(body) {
         sheet.getRange(r + 1, colPoints + 1).setValue(points);
         sheet.getRange(r + 1, colTs + 1).setValue(ackTs);
         return jsonOut_({ ok: true, id: id, status: status, points: points, ackTs: ackTs });
+      }
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  return jsonOut_({ ok: false, error: 'not found' });
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   action = mediaDelete — 관리자가 인증 미디어 1건을 삭제
+   · Media 시트에서 id 행을 찾아 드라이브 파일을 휴지통(setTrashed)으로 보내고
+     시트 행을 삭제합니다. (드라이브 파일 삭제가 실패해도 시트 행은 삭제)
+   · 이미 부여된 점수 이벤트(Events 시트)는 그대로 유지됩니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+function handleMediaDelete_(body) {
+  var id = String(body.id || '');
+  if (!id) return jsonOut_({ ok: false, error: 'missing id' });
+
+  var sheet = getSheet_(MEDIA_SHEET_NAME, MEDIA_HEADERS);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    var values = sheet.getDataRange().getValues();
+    var colId = MEDIA_HEADERS.indexOf('id');
+    var colFileId = MEDIA_HEADERS.indexOf('fileId');
+    for (var r = 1; r < values.length; r++) {
+      if (String(values[r][colId]) === id) {
+        var fileId = String(values[r][colFileId] || '');
+        var fileTrashed = false;
+        var fileError = '';
+        if (fileId) {
+          try {
+            DriveApp.getFileById(fileId).setTrashed(true);
+            fileTrashed = true;
+          } catch (err) {
+            fileError = String(err && err.message ? err.message : err);
+          }
+        }
+        sheet.deleteRow(r + 1);
+        return jsonOut_({ ok: true, id: id, fileTrashed: fileTrashed, fileError: fileError });
       }
     }
   } finally {
