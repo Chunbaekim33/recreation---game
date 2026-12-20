@@ -1095,6 +1095,68 @@ h1 {
 .spot-state.is-done { color: var(--green); border-color: rgba(107, 242, 168, .55); background: rgba(107, 242, 168, .12); }
 .spot-card.is-done { border-color: rgba(107, 242, 168, .45); background: rgba(107, 242, 168, .07); }
 .map-note { margin: 12px 2px 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; text-align: center; }
+/* 🗺️ 교회 보물찾기 지도 일러스트 카드 + 크게 보기 라이트박스 */
+.treasure-map-card {
+  appearance: none; position: relative; display: block; width: 100%;
+  margin: 0 0 14px; padding: 0; cursor: zoom-in; overflow: hidden;
+  border-radius: 16px; border: 1.5px solid rgba(255, 200, 87, .5);
+  background: #f7edd7;
+  box-shadow: 0 14px 30px -16px rgba(0, 0, 0, .8);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .08s;
+}
+.treasure-map-card:active { transform: scale(.99); }
+.treasure-map-card img { display: block; width: 100%; height: auto; }
+.treasure-map-zoom {
+  position: absolute; right: 10px; bottom: 10px;
+  padding: 5px 10px; border-radius: 999px;
+  background: rgba(11, 8, 25, .84); border: 1px solid rgba(255, 200, 87, .55);
+  color: var(--amber); font-size: 11.5px; font-weight: 800;
+  font-family: var(--font-read); pointer-events: none;
+}
+body.is-map-lightbox { overflow: hidden; }
+.map-lightbox {
+  position: fixed; inset: 0; z-index: 90;
+  display: flex; flex-direction: column;
+  background: rgba(6, 4, 16, .96);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.map-lightbox[hidden] { display: none; }
+.map-lightbox-scroll {
+  flex: 1; min-height: 0; overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: calc(58px + env(safe-area-inset-top)) 8px 12px;
+}
+.map-lightbox-scroll img {
+  display: block; margin: 0 auto;
+  width: max(100%, 720px); max-width: none; height: auto;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 200, 87, .55);
+  box-shadow: 0 20px 60px -20px rgba(0, 0, 0, .9);
+}
+.map-lightbox.is-zoomed .map-lightbox-scroll img { width: max(190%, 1400px); }
+.map-lightbox-close {
+  position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 12px;
+  z-index: 2; width: 40px; height: 40px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 999px; border: 1.5px solid var(--line-strong);
+  background: rgba(20, 14, 44, .92); color: var(--text);
+  font-size: 18px; font-weight: 800; cursor: pointer;
+}
+.map-lightbox-tool {
+  position: absolute; top: calc(12px + env(safe-area-inset-top)); left: 12px;
+  z-index: 2; appearance: none; cursor: pointer;
+  padding: 10px 14px; border-radius: 999px;
+  border: 1.5px solid var(--line-strong);
+  background: rgba(20, 14, 44, .92); color: var(--text);
+  font-family: var(--font-read); font-size: 12.5px; font-weight: 800;
+}
+.map-lightbox-tool.is-active { border-color: var(--amber); color: var(--amber); background: rgba(255, 200, 87, .14); }
+.map-lightbox-note {
+  margin: 0; padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  text-align: center; font-size: 12px; color: var(--muted);
+  background: rgba(10, 7, 24, .92); border-top: 1px solid var(--line);
+}
 .map-locked { text-align: center; padding: 22px 12px 18px; }
 .map-locked-icon { font-size: 52px; line-height: 1.1; margin-bottom: 8px; filter: drop-shadow(0 0 16px rgba(255, 200, 87, .35)); }
 .map-locked h3 {
@@ -1379,6 +1441,11 @@ body.is-locked { overflow: hidden; }
         <p class="map-locked-sub">먼저 방탈출을 풀고 탈출 인증 QR을 찍어 비밀번호를 입력해 주세요.</p>
       </div>
       <div id="mapContent" hidden>
+        <!-- 🗺️ 교회 보물찾기 지도 일러스트 (누르면 크게 보기) -->
+        <button type="button" class="treasure-map-card" id="treasureMapBtn" aria-label="교회 보물찾기 지도 크게 보기">
+          <img src="assets/treasure-map.jpg" alt="교회 보물찾기 지도 · 총 24개 QR 스팟 (B1~5F)">
+          <span class="treasure-map-zoom" aria-hidden="true">🔍 눌러서 크게 보기</span>
+        </button>
         <div class="floor-tabs" id="floorTabs" role="tablist" aria-label="층 선택"></div>
         <p class="floor-name" id="floorName">5F · 중고등·청년·유치부</p>
         <div class="spot-list" id="spotList"></div>
@@ -1493,6 +1560,16 @@ body.is-locked { overflow: hidden; }
 </nav>
 
 <div class="toast" id="toast" role="status"></div>
+
+<!-- 🗺️ 교회 보물찾기 지도 크게 보기 라이트박스 -->
+<div class="map-lightbox" id="mapLightbox" hidden role="dialog" aria-modal="true" aria-label="교회 보물찾기 지도 크게 보기">
+  <button type="button" class="map-lightbox-close" id="mapLightboxClose" aria-label="지도 크게 보기 닫기">✕</button>
+  <button type="button" class="map-lightbox-tool" id="mapZoomBtn" aria-pressed="false">🔍 더 크게</button>
+  <div class="map-lightbox-scroll" id="mapLightboxScroll">
+    <img src="assets/treasure-map.jpg" alt="교회 보물찾기 지도 · 총 24개 QR 스팟 (B1~5F)">
+  </div>
+  <p class="map-lightbox-note">🔍 더 크게 버튼으로 확대 · 스크롤해서 볼 수 있어요 · 바깥을 누르면 닫혀요</p>
+</div>
 
 <!-- 📢 전체 공지 플로팅 알림 — 처음 보는 새 전체 공지가 도착하면 화면 상단에 약 3초간 떴다가 사라짐 -->
 <button type="button" class="all-notice-popup" id="allNoticePopup" aria-live="assertive" hidden>
@@ -1790,6 +1867,10 @@ body.is-locked { overflow: hidden; }
   var viewMap = $('#viewMap'), viewScan = $('#viewScan'), viewMsg = $('#viewMsg');
   var floorTabs = $('#floorTabs'), floorName = $('#floorName'), spotList = $('#spotList');
   var mapLocked = $('#mapLocked'), mapContent = $('#mapContent');
+  /* 🗺️ 보물지도 일러스트 카드 · 크게 보기 라이트박스 */
+  var treasureMapBtn = $('#treasureMapBtn'), mapLightbox = $('#mapLightbox');
+  var mapLightboxScroll = $('#mapLightboxScroll'), mapLightboxClose = $('#mapLightboxClose');
+  var mapZoomBtn = $('#mapZoomBtn');
   var timerPill = $('#timerPill'), toastEl = $('#toast');
   /* ⏰ 15분 종료 화면 잠금 오버레이 */
   var lockOverlay = $('#lockOverlay'), lockScoreNum = $('#lockScoreNum'), lockSolvedNum = $('#lockSolvedNum');
@@ -2171,6 +2252,7 @@ body.is-locked { overflow: hidden; }
   function switchTab(tab) {
     if (!state.team) return;
     if (tab === state.tab) { if (tab === 'map') renderMap(true); return; }
+    closeMapLightbox();
     if (state.tab === 'scan') { stopCamera(); showNotice(''); }
     setActiveTab(tab);
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
@@ -4219,6 +4301,47 @@ body.is-locked { overflow: hidden; }
     openHintChat();   // 💬 메시지 탭으로 바로 이동
   }
   if (allNoticePopup) allNoticePopup.addEventListener('click', onAllNoticePopupClick);
+
+  /* ══════════════════════════════════════════════════════════════════════
+     🗺️ 보물지도 일러스트 — 누르면 크게 보기 라이트박스 (확대 토글 · 바깥 클릭/Esc 닫기)
+     ══════════════════════════════════════════════════════════════════════ */
+  function updateMapZoomBtn() {
+    if (!mapZoomBtn || !mapLightbox) return;
+    var zoomed = mapLightbox.classList.contains('is-zoomed');
+    mapZoomBtn.textContent = zoomed ? '🔎 원래 크기' : '🔍 더 크게';
+    mapZoomBtn.classList.toggle('is-active', zoomed);
+    mapZoomBtn.setAttribute('aria-pressed', zoomed ? 'true' : 'false');
+  }
+  function openMapLightbox() {
+    if (!mapLightbox) return;
+    mapLightbox.hidden = false;
+    mapLightbox.classList.remove('is-zoomed');
+    updateMapZoomBtn();
+    if (mapLightboxScroll) { mapLightboxScroll.scrollTop = 0; mapLightboxScroll.scrollLeft = 0; }
+    document.body.classList.add('is-map-lightbox');
+  }
+  function closeMapLightbox() {
+    if (!mapLightbox || mapLightbox.hidden) return;
+    mapLightbox.hidden = true;
+    mapLightbox.classList.remove('is-zoomed');
+    updateMapZoomBtn();
+    document.body.classList.remove('is-map-lightbox');
+  }
+  if (treasureMapBtn) treasureMapBtn.addEventListener('click', openMapLightbox);
+  if (mapLightboxClose) mapLightboxClose.addEventListener('click', closeMapLightbox);
+  if (mapZoomBtn) mapZoomBtn.addEventListener('click', function () {
+    if (!mapLightbox) return;
+    mapLightbox.classList.toggle('is-zoomed');
+    updateMapZoomBtn();
+    if (mapLightboxScroll) { mapLightboxScroll.scrollTop = 0; mapLightboxScroll.scrollLeft = 0; }
+  });
+  if (mapLightboxScroll) mapLightboxScroll.addEventListener('click', function (ev) {
+    // 이미지 바깥의 여백을 눌렀을 때만 닫는다 (확대·스크롤 중 실수로 닫히지 않게)
+    if (ev.target === mapLightboxScroll) closeMapLightbox();
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && mapLightbox && !mapLightbox.hidden) closeMapLightbox();
+  });
   hintQuickRow.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-quick]');
     if (!b) return;
@@ -4284,6 +4407,7 @@ body.is-locked { overflow: hidden; }
     if (locked) {
       // 진행 중인 게임 조작(카메라 · 업로드 등)을 먼저 멈춘다
       if (upload.open) closeUploadModal();
+      closeMapLightbox();
       if (cam.stream || cam.starting) { stopCamera(); showNotice(''); }
       var wasHidden = lockOverlay.hidden;
       if (wasHidden) {
