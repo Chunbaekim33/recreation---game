@@ -7,9 +7,12 @@ GitHub Pages 로 배포되며, 참가자 폰에서 **실시간 카메라 QR 스�
 
 | 페이지 | 주소 |
 | --- | --- |
-| 참가자용 (모바일) | https://chunbaekim33.github.io/recreation-game/ |
-| 관리자용 (현황판) | https://chunbaekim33.github.io/recreation-game/admin.html |
-| 레포지토리 | https://github.com/Chunbaekim33/recreation-game |
+| 참가자용 (모바일) | https://chunbaekim33.github.io/recreation---game/ |
+| 관리자용 (현황판) | https://chunbaekim33.github.io/recreation---game/admin.html |
+| 레포지토리 | https://github.com/Chunbaekim33/recreation---game |
+
+> ※ 레포 이름이 생성 시 `recreation---game`(하이픈 3개)으로 만들어져 있어 주소도 `recreation---game` 기준입니다.
+> 원한다면 GitHub 레포 **Settings → General → Repository name** 에서 `recreation-game` 으로 바꿔도 그대로 동작합니다(주소는 `https://chunbaekim33.github.io/recreation-game/` 로 바뀜).
 
 ## 📄 파일 구성
 
@@ -33,7 +36,7 @@ GitHub Pages 로 배포되며, 참가자 폰에서 **실시간 카메라 QR 스�
 
 ### QR 만드는 법
 - **QR 내용이 그냥 숫자**: `1001`, `1002`, `9000`, `2001`, `2002`, `2003` — 참가자 페이지의 카메라 스캐너·사진 인식·번호 입력 모두 인식
-- **휴대폰 기본 카메라로 찍어 바로 열리게**: `https://chunbaekim33.github.io/recreation-game/?q=1001` 처럼 `?q=코드`를 붙인 주소
+- **휴대폰 기본 카메라로 찍어 바로 열리게**: `https://chunbaekim33.github.io/recreation---game/?q=1001` 처럼 `?q=코드`를 붙인 주소
   (예: `?q=1001`, `?q=1002`, `?q=9000`, `?q=2001`, `?q=2002`, `?q=2003`)
 
 ## 🔥 Firebase 실시간 DB 연결 (1줄이면 완료 · 무료)
