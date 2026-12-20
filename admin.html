@@ -609,9 +609,9 @@ h1 {
   </header>
 
   <section class="stats-row" aria-label="전체 요약">
-    <div class="stat"><span>참여 팀</span><strong id="statTeams">0 / 5</strong></div>
+    <div class="stat"><span>참여 팀</span><strong id="statTeams">0 / 3</strong></div>
     <div class="stat"><span>찾은 보물</span><strong id="statTreasures">0개</strong></div>
-    <div class="stat"><span>탈출 성공 팀</span><strong id="statEscaped">0 / 5</strong></div>
+    <div class="stat"><span>탈출 성공 팀</span><strong id="statEscaped">0 / 3</strong></div>
     <div class="stat"><span>마지막 스캔</span><strong id="statLast">—</strong></div>
   </section>
 
@@ -631,8 +631,6 @@ h1 {
       <button type="button" class="filter-chip" data-filter="team1">1팀</button>
       <button type="button" class="filter-chip" data-filter="team2">2팀</button>
       <button type="button" class="filter-chip" data-filter="team3">3팀</button>
-      <button type="button" class="filter-chip" data-filter="team4">4팀</button>
-      <button type="button" class="filter-chip" data-filter="team5">5팀</button>
     </div>
     <div class="media-grid" id="mediaGrid" aria-live="polite"></div>
     <p class="media-empty" id="mediaEmpty">아직 전송된 인증 사진·동영상이 없어요. 참가자 페이지의 「📸 미션 사진·동영상 올리기」로 올리면 여기에 나타나요.</p>
@@ -706,8 +704,9 @@ h1 {
   var LOCAL_MEDIA_KEY = 'recreation_media_local';
   var SESSION_KEY = 'rec_admin_session';
 
-  var TEAM_IDS = ['team1', 'team2', 'team3', 'team4', 'team5'];
-  var TEAMS = { team1: '1팀', team2: '2팀', team3: '3팀', team4: '4팀', team5: '5팀' };
+  /* 3팀(1팀~3팀) 운영 — 예전 4·5팀 기록이 시트/로컬에 남아 있어도 아래 TEAMS에 없으면 안전하게 무시한다 */
+  var TEAM_IDS = ['team1', 'team2', 'team3'];
+  var TEAMS = { team1: '1팀', team2: '2팀', team3: '3팀' };
   var MEDALS = ['🥇', '🥈', '🥉'];
   function teamNum(id) { return String(id || '').replace(/^team/, '') || '1'; }
   function teamClass(id) { return 'team-' + teamNum(id); }
@@ -895,9 +894,9 @@ h1 {
       if (t.core[ESCAPE_CODE]) escapedCount++;
       if (t.lastTs > latest) latest = t.lastTs;
     });
-    statTeams.textContent = activeCount + ' / 5';
+    statTeams.textContent = activeCount + ' / ' + TEAM_IDS.length;
     statTreasures.textContent = treasureCount + '개';
-    statEscaped.textContent = escapedCount + ' / 5';
+    statEscaped.textContent = escapedCount + ' / ' + TEAM_IDS.length;
     statLast.textContent = latest ? fmtClock(latest) : '—';
 
     // 팀 카드
@@ -1139,12 +1138,7 @@ h1 {
       { team: 'team2', code: 'G4T7V9', kind: 'treasure', mins: 4 },
       { team: 'team3', code: 'H7K2M4', kind: 'hint', mins: 15 },
       { team: 'team3', code: 'P3R8N6', kind: 'hint', mins: 13 },
-      { team: 'team3', code: 'C6J9D2', kind: 'treasure', mins: 6 },
-      { team: 'team4', code: 'H7K2M4', kind: 'hint', mins: 17 },
-      { team: 'team4', code: 'X9Q5W2', kind: 'escape', mins: 9 },
-      { team: 'team4', code: 'Z8B3L5', kind: 'treasure', mins: 5 },
-      { team: 'team5', code: 'P3R8N6', kind: 'hint', mins: 14 },
-      { team: 'team5', code: 'G4T7V9', kind: 'treasure', mins: 7 }
+      { team: 'team3', code: 'C6J9D2', kind: 'treasure', mins: 6 }
     ];
     return defs.map(function (d, i) {
       var C = CORE[d.code];
@@ -1175,7 +1169,7 @@ h1 {
     var demo = makeDemoEvents();
     writeJSON(LOCAL_KEY, list.concat(demo));
     refreshLocal();
-    toast('데모 데이터를 채웠어요 (1팀 50점 · 2팀 80점 · 3팀 20점 · 4팀 50점 · 5팀 30점)');
+    toast('데모 데이터를 채웠어요 (1팀 50점 · 2팀 80점 · 3팀 20점)');
   });
 
   var resetArmed = false, resetTimer = 0;
