@@ -1005,19 +1005,34 @@ h1 {
   box-shadow: 0 0 0 2px rgba(14, 10, 34, .95);
 }
 
-/* Tab 2 상단 요약 바 (점수 + 15분 타이머) */
+/* 전 탭 공통 상단 요약 바 (점수 + 15분 타이머) — 헤더 바로 아래 sticky */
 .summary-bar {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 40;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
-  margin-bottom: 12px;
-  padding: 9px 11px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, .05);
-  border: 1px solid var(--line);
+  margin: -4px 0 10px;
+  padding: 6px 8px;
+  border-radius: 14px;
+  background: rgba(18, 12, 44, .94);
+  border: 1px solid var(--line-strong);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 22px -12px rgba(0, 0, 0, .75);
 }
+.summary-bar .score-pill,
+.summary-bar .timer-pill {
+  flex: 1 1 auto;
+  justify-content: center;
+  min-width: 0;
+  font-size: 12.5px;
+  padding: 4px 9px;
+}
+.summary-bar .score-pill b { font-size: 13.5px; }
 .timer-pill {
   display: inline-flex; align-items: center; gap: 4px;
   font-family: var(--font-mono); font-size: 13px; font-weight: 700;
@@ -1402,6 +1417,12 @@ body.is-locked { overflow: hidden; }
     <span class="mode-chip" id="modeChip">로컬 모드</span>
   </header>
 
+  <!-- ⏱️🏆 전 탭 공통 상단 요약 바 (🗺️ 지도 · 📷 점수+QR · 💬 메시지 모두에서 표시, 스크롤 시 상단 고정) -->
+  <div class="summary-bar" id="summaryBar" hidden>
+    <span class="score-pill" id="teamScorePill" aria-live="polite">🏆 우리 팀 점수: <b id="teamScoreNum">—</b>점</span>
+    <span class="timer-pill" id="timerPill" role="timer">⏱️ 시작 대기 중</span>
+  </div>
+
   <noscript>
     <p class="panel">이 페이지는 QR 스캔을 위해 자바스크립트가 필요해요. 브라우저 설정에서 자바스크립트를 켜 주세요.</p>
   </noscript>
@@ -1456,11 +1477,6 @@ body.is-locked { overflow: hidden; }
 
   <!-- ══════════════════ Tab 2. 📷 점수+QR (기본 메인) ══════════════════ -->
   <section id="viewScan" class="tab-view" hidden>
-    <div class="summary-bar" id="summaryBar">
-      <span class="score-pill" id="teamScorePill" aria-live="polite">🏆 우리 팀 점수: <b id="teamScoreNum">—</b>점</span>
-      <span class="timer-pill" id="timerPill" role="timer">⏱️ 시작 대기 중</span>
-    </div>
-
     <!-- 2. 실시간 카메라 QR 스캐너 (반화면) -->
     <section id="scannerPanel" class="panel" hidden>
       <div class="viewfinder" id="viewfinder">
@@ -1897,8 +1913,9 @@ body.is-locked { overflow: hidden; }
   var hintMsgList = $('#hintMsgList'), hintMsgEmpty = $('#hintMsgEmpty');
   var hintQuickRow = $('#hintQuickRow'), hintForm = $('#hintForm'), hintInput = $('#hintInput');
   var hintSendBtn = $('#hintSendBtn'), hintStatus = $('#hintStatus'), hintStatusText = $('#hintStatusText'), hintCount = $('#hintCount');
-  /* 하단 3탭 · 지도 · 타이머 · 토스트 */
+  /* 하단 3탭 · 지도 · 전 탭 공통 요약 바 · 토스트 */
   var bottomNav = $('#bottomNav'), navMsgBadge = $('#navMsgBadge');
+  var summaryBar = $('#summaryBar');
   var viewMap = $('#viewMap'), viewScan = $('#viewScan'), viewMsg = $('#viewMsg');
   var floorTabs = $('#floorTabs'), floorName = $('#floorName'), spotList = $('#spotList');
   var mapLocked = $('#mapLocked'), mapContent = $('#mapContent');
@@ -2244,6 +2261,7 @@ body.is-locked { overflow: hidden; }
   function updateAppVisibility() {
     var hasTeam = !!state.team;
     if (bottomNav) bottomNav.hidden = !hasTeam;
+    if (summaryBar) summaryBar.hidden = !hasTeam;   // 🏆 점수 + ⏱️ 타이머: 팀 선택 후 전 탭 공통 상단 바
     if (!hasTeam) {
       viewMap.hidden = true;
       viewScan.hidden = true;
