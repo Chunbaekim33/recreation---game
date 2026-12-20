@@ -802,10 +802,10 @@ h1 {
 
     <div class="action-row">
       <button type="button" id="startCamBtn" class="btn primary big">📷 카메라 켜고 QR 스캔</button>
-      <button type="button" id="stopCamBtn" class="btn ghost hidden">■ 카메라 끄기</button>
+      <button type="button" id="stopCamBtn" class="btn ghost" hidden>■ 카메라 끄기</button>
     </div>
 
-    <p class="notice hidden" id="camNotice"></p>
+    <p class="notice" id="camNotice" hidden></p>
 
     <div class="fallback-box">
       <p class="fallback-title">카메라가 안 되거나 권한이 거부됐다면?</p>
@@ -818,14 +818,14 @@ h1 {
           <button type="submit" class="btn soft">확인</button>
         </div>
       </form>
-      <p class="feedback hidden" id="scanFeedback" role="status"></p>
+      <p class="feedback" id="scanFeedback" role="status" hidden></p>
     </div>
   </section>
 
   <!-- 3. 결과 카드 -->
-  <section id="resultPanel" class="hidden" aria-live="polite">
+  <section id="resultPanel" aria-live="polite" hidden>
     <div id="resultCard"></div>
-    <p id="sendStatus" class="send-status hidden"></p>
+    <p id="sendStatus" class="send-status" hidden></p>
     <div class="action-row result-actions">
       <button type="button" id="scanAgainBtn" class="btn primary big">📷 다른 QR 스캔하기</button>
       <button type="button" id="resultHomeBtn" class="btn ghost">카메라 끄고 처음으로</button>
