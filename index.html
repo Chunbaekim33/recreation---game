@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 *, *::before, *::after { box-sizing: border-box; }
-[hidden] { display: none !important; }
+[hidden], .hidden { display: none !important; }
 
 :root {
   --bg0: #0b0819;
@@ -551,6 +551,7 @@ h1 {
 /* 보물 카드 */
 .treasure-card {
   text-align: center;
+  padding-bottom: 62px;
   background:
     radial-gradient(circle at 50% 20%, rgba(255, 200, 87, .26), transparent 60%),
     linear-gradient(165deg, #1e1548 0%, #120c2e 70%);
