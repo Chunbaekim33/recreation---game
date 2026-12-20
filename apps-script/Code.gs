@@ -20,6 +20,11 @@
  *   · doPost action='gameControl' : 관리자(PIN 확인)가 15분 게임 타이머를 제어
  *                                · command='start' → Settings 시트에 gameStartTs=지금, gameDurationSec=900(15분) 저장
  *                                · command='reset' → gameStartTs=0 으로 초기화
+ *   · doPost action='resetAll'  : 관리자(PIN 확인)가 전체 초기화(점수·사진·메시지·타이머)
+ *                                · Events·Media·Messages 시트의 2행 이하 데이터 삭제 (1행 헤더·서식 유지)
+ *                                · 드라이브 '레크레이션_인증미디어' 폴더의 모든 파일을 휴지통으로 이동
+ *                                · Settings 시트 gameStartTs=0 · lastResetTs=지금 으로 초기화
+ *                                → { ok:true, cleared:{ events, media, messages, files }, resetTs }
  *   · doPost action='eventReview' : 관리자(PIN 확인)가 보물 이벤트를 승인/거절
  *                                (id + decision 'approved'|'rejected' → Events 시트의 status 갱신)
  *   · doPost action='media'    : 사진·동영상을 내 드라이브의 비공개 폴더
@@ -42,7 +47,7 @@
  *          다른 팀 메시지·이벤트·미디어는 절대 반환하지 않습니다.
  *   · doGet  action=teamState&team=team1|team2|team3 : (참가자용 · PIN 불필요)
  *        → 그 팀 이벤트의 최소 상태 [{ id, code, status, points, label, ts }]와
- *          게임 타이머 { gameStartTs, gameDurationSec } 만 반환
+ *          게임 타이머 { gameStartTs, gameDurationSec, resetTs } 만 반환
  *          (보물 승인/거절 여부·우리 팀 점수·남은 시간 실시간 확인용 · 다른 팀 것은 절대 반환하지 않음)
  *        · action=poll(관리자) 응답에도 { gameStartTs, gameDurationSec } 포함
  *   ※ PIN 이 틀리면 어떤 데이터도 반환하지 않습니다 (ok:false, error:'unauthorized').
@@ -107,7 +112,8 @@ function doGet(e) {
         team: stTeam,
         events: getTeamState_(stTeam),
         gameStartTs: stGame.gameStartTs,
-        gameDurationSec: stGame.gameDurationSec
+        gameDurationSec: stGame.gameDurationSec,
+        resetTs: stGame.resetTs
       });
     }
 
@@ -150,7 +156,8 @@ function doGet(e) {
         media: getMedia_(),
         messages: getMessages_(),
         gameStartTs: pollGame.gameStartTs,
-        gameDurationSec: pollGame.gameDurationSec
+        gameDurationSec: pollGame.gameDurationSec,
+        resetTs: pollGame.resetTs
       });
     }
     return jsonOut_({ ok: false, error: 'unknown action: ' + action });
@@ -201,6 +208,12 @@ function doPost(e) {
         return jsonOut_({ ok: false, error: 'unauthorized' });
       }
       return handleGameControl_(body);
+    }
+    if (action === 'resetAll') {
+      if (String(body.pin || '') !== ADMIN_PIN) {
+        return jsonOut_({ ok: false, error: 'unauthorized' });
+      }
+      return handleResetAll_();
     }
     return jsonOut_({ ok: false, error: 'unknown action: ' + action });
   } catch (err) {
@@ -316,6 +329,60 @@ function handleGameControl_(body) {
     lock.releaseLock();
   }
   return jsonOut_({ ok: false, error: 'unknown command: ' + command });
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   action = resetAll — 관리자가 점수·사진·메시지·타이머를 전부 초기화 (PIN 검증은 doPost 에서)
+   · Events · Media · Messages 시트: 2행 이하 데이터만 deleteRows (1행 헤더·서식 유지)
+   · 드라이브 '레크레이션_인증미디어' 폴더의 모든 파일을 휴지통(setTrashed)으로 이동
+   · Settings 시트: gameStartTs=0, gameDurationSec=기본값, lastResetTs=지금
+     → 참가자 화면은 teamState 응답의 resetTs 가 바뀐 것을 보고 기기 로컬 기록·퀴즈 상태를 비웁니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+function handleResetAll_() {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    var eventsCleared = clearSheetRows_(getEventsSheet_());
+    var mediaCleared = clearSheetRows_(getSheet_(MEDIA_SHEET_NAME, MEDIA_HEADERS));
+    var messagesCleared = clearSheetRows_(getSheet_(MESSAGES_SHEET_NAME, MESSAGE_HEADERS));
+
+    var filesCleared = 0;
+    var folder = findMediaFolder_();
+    if (folder) {
+      var files = folder.getFiles();
+      while (files.hasNext()) {
+        var file = files.next();
+        try {
+          if (typeof file.isTrashed === 'function' && file.isTrashed()) continue;
+          file.setTrashed(true);
+          filesCleared++;
+        } catch (ignore) {}
+      }
+    }
+
+    setSettingValue_('gameStartTs', 0);
+    setSettingValue_('gameDurationSec', DEFAULT_GAME_DURATION_SEC);
+    var resetTs = Date.now();
+    setSettingValue_('lastResetTs', resetTs);
+    if (typeof SpreadsheetApp.flush === 'function') SpreadsheetApp.flush();
+
+    return jsonOut_({
+      ok: true,
+      cleared: { events: eventsCleared, media: mediaCleared, messages: messagesCleared, files: filesCleared },
+      resetTs: resetTs,
+      ts: resetTs
+    });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// 시트의 2행 이하 데이터를 모두 삭제하고 삭제한 행 수를 반환 (1행 헤더·서식 유지)
+function clearSheetRows_(sheet) {
+  var lastRow = sheet.getLastRow();
+  var count = Math.max(0, lastRow - 1);
+  if (count > 0) sheet.deleteRows(2, count);
+  return count;
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -709,7 +776,9 @@ function getGameSettings_() {
   if (!(startTs > 0)) startTs = 0;
   var dur = toNumber_(map.gameDurationSec, DEFAULT_GAME_DURATION_SEC);
   if (!(dur > 0)) dur = DEFAULT_GAME_DURATION_SEC;
-  return { gameStartTs: startTs, gameDurationSec: dur };
+  var resetTs = toNumber_(map.lastResetTs, 0);
+  if (!(resetTs > 0)) resetTs = 0;
+  return { gameStartTs: startTs, gameDurationSec: dur, resetTs: resetTs };
 }
 
 function setSettingValue_(key, value) {
@@ -726,13 +795,17 @@ function setSettingValue_(key, value) {
   sheet.appendRow([key, value, now]);
 }
 
-function getMediaFolder_() {
+function findMediaFolder_() {
   var it = DriveApp.getFoldersByName(MEDIA_FOLDER_NAME);
   while (it.hasNext()) {
     var f = it.next();
     if (!f.isTrashed()) return f;
   }
-  return DriveApp.createFolder(MEDIA_FOLDER_NAME);
+  return null;
+}
+
+function getMediaFolder_() {
+  return findMediaFolder_() || DriveApp.createFolder(MEDIA_FOLDER_NAME);
 }
 
 /* ══════════════════════════════════════════════════════════════════════════

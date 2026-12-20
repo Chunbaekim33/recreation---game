@@ -829,11 +829,14 @@ h1 {
     </div>
     <div class="tools-row" id="localTools">
       <button type="button" class="btn primary" id="demoBtn">✨ 데모 데이터 채우기</button>
-      <button type="button" class="btn danger" id="resetBtn">🧹 모든 기록 초기화</button>
       <p class="tools-note">로컬/데모 모드 — 이 브라우저에만 저장돼요. 같은 기기·브라우저에서 참가자 페이지(index.html)로 스캔하면 여기에 바로 나타나요.</p>
     </div>
     <div class="tools-row" id="dbTools" hidden>
       <p class="tools-note">🔥 Firebase DB 모드 — 참가자들이 QR을 찍는 순간 2.5초 안에 자동으로 반영돼요. 기록을 비우려면 Firebase 콘솔 → Realtime Database → 데이터에서 <code>events</code>를 삭제하세요.</p>
+    </div>
+    <div class="tools-row" id="resetTools">
+      <button type="button" class="btn danger" id="resetBtn">🗑️ 전체 초기화 (점수·사진·메시지·타이머)</button>
+      <p class="tools-note" id="resetNote">점수·인증 사진·메시지·타이머를 모두 비워요. 두 번 눌러야 실행돼요.</p>
     </div>
   </section>
 
@@ -924,6 +927,7 @@ h1 {
   var connBadge = $('#connBadge'), teamsGrid = $('#teamsGrid'), timelineList = $('#timelineList'), timelineCount = $('#timelineCount');
   var statTeams = $('#statTeams'), statTreasures = $('#statTreasures'), statEscaped = $('#statEscaped'), statLast = $('#statLast');
   var localTools = $('#localTools'), dbTools = $('#dbTools'), demoBtn = $('#demoBtn'), resetBtn = $('#resetBtn');
+  var resetTools = $('#resetTools'), resetNote = $('#resetNote');
   var toastEl = $('#toast');
   var appRoot = $('#appRoot'), lockScreen = $('#lockScreen'), lockForm = $('#lockForm'), pinInput = $('#pinInput');
   var lockError = $('#lockError'), lockBtn = $('#lockBtn');
@@ -1410,27 +1414,130 @@ h1 {
     toast('데모 데이터를 채웠어요 (1팀 50점 · 2팀 80점 · 3팀 20점)');
   });
 
-  var resetArmed = false, resetTimer = 0;
+  /* ══════════════════════════════════════════════════════════════════════
+     🗑️ 전체 초기화 — 점수(이벤트) · 인증 사진·동영상(시트+드라이브) · 메시지 · 타이머
+     · Apps Script 모드: doPost action='resetAll'(PIN) → 서버 시트·드라이브까지 삭제
+     · 로컬 테스트 모드: 이 브라우저의 localStorage·IndexedDB 데이터 전체 초기화
+     · 실수 방지를 위해 2번 눌러야 실행 (armed 상태 6초 후 자동 해제)
+     ══════════════════════════════════════════════════════════════════════ */
+  var RESET_LABEL = '🗑️ 전체 초기화 (점수·사진·메시지·타이머)';
+  var RESET_ARMED_LABEL_SCRIPT = '⚠️ 정말 전부 삭제할까요? (시트·드라이브 포함) 한 번 더 누르면 초기화';
+  var RESET_ARMED_LABEL_LOCAL = '⚠️ 정말 전부 삭제할까요? 한 번 더 누르면 초기화';
+  var resetArmed = false, resetTimer = 0, resetBusy = false;
+
+  function clearLocalMediaStore() {
+    return openMediaDB().then(function (db) {
+      return new Promise(function (resolve) {
+        var tx = db.transaction(MEDIA_STORE, 'readwrite');
+        tx.objectStore(MEDIA_STORE).clear();
+        tx.oncomplete = function () { db.close(); resolve(true); };
+        tx.onerror = function () { db.close(); resolve(false); };
+        tx.onabort = function () { db.close(); resolve(false); };
+      });
+    }).catch(function () { return false; });
+  }
+
+  function clearLocalResetCaches() {
+    var keys = [LOCAL_KEY, LOCAL_MEDIA_KEY, LOCAL_MESSAGES_KEY, LOCAL_GAME_KEY, ADMIN_MSG_SEEN_KEY,
+      'rec_history', 'rec_pending', 'rec_msg_all_seen', 'rec_last_reset_ts'];
+    try {
+      keys.forEach(function (k) { localStorage.removeItem(k); });
+      for (var i = localStorage.length - 1; i >= 0; i--) {
+        var k = localStorage.key(i);
+        if (k && (k.indexOf('rec_quiz_state_') === 0 || k.indexOf('rec_msg_seen_') === 0)) localStorage.removeItem(k);
+      }
+    } catch (e) {}
+    return clearLocalMediaStore();
+  }
+
+  function clearAdminUiAfterReset() {
+    if (HAS_SCRIPT) scriptEpoch++;   // 초기화 전에 시작된 이전 폴링 응답은 무시
+    lastRenderKey = '';
+    mediaRenderKey = '';
+    msgRenderKey = '';
+    msgLoadedOnce = true;        // 초기화 직후 빈 목록을 '새 메시지' 토스트로 띄우지 않는다
+    msgSeen = {};
+    reviewDone = {};
+    mediaBlobCache = {}; mediaBlobLoading = {}; mediaBlobFailed = {};
+    closeLightbox();
+    renderEvents([]);            // 팀 카드 0점 · 통계 · 승인 대기 · 타임라인 비우기
+    setMedia([], HAS_SCRIPT ? 'script' : 'local');   // 인증함 비우기
+    setMessages([]);             // 메시지함 비우기
+    applyGameSettings(0, DEFAULT_GAME_DURATION_SEC, Date.now());   // 타이머 시작 대기
+  }
+
+  function finishResetUi() {
+    resetBusy = false;
+    if (resetBtn) { resetBtn.disabled = false; resetBtn.textContent = RESET_LABEL; }
+  }
+
+  function runLocalResetAll() {
+    resetBusy = true;
+    if (resetBtn) { resetBtn.disabled = true; resetBtn.textContent = '⏳ 초기화 중…'; }
+    clearLocalResetCaches().then(function () {
+      finishResetUi();
+      clearAdminUiAfterReset();
+      refreshLocal();
+      toast('🗑️ 전체 초기화 완료 — 점수·사진·메시지·타이머를 모두 비웠어요.');
+    });
+  }
+
+  function runScriptResetAll() {
+    resetBusy = true;
+    if (resetBtn) { resetBtn.disabled = true; resetBtn.textContent = '⏳ 전체 초기화 중…'; }
+    sendScriptPost({ action: 'resetAll', pin: ADMIN_PIN })
+      .then(function (out) {
+        return clearLocalResetCaches().then(function () { return out; });
+      })
+      .then(function (out) {
+        finishResetUi();
+        clearAdminUiAfterReset();
+        var c = (out && out.cleared) || {};
+        var parts = [];
+        if (typeof c.events === 'number') parts.push('점수 ' + c.events + '건');
+        if (typeof c.files === 'number' || typeof c.media === 'number') {
+          parts.push('사진 ' + Math.max(Number(c.files) || 0, Number(c.media) || 0) + '개');
+        }
+        if (typeof c.messages === 'number') parts.push('메시지 ' + c.messages + '건');
+        toast('🗑️ 전체 초기화 완료' + (parts.length ? ' — ' + parts.join(' · ') : ' — 점수·사진·메시지·타이머를 모두 비웠어요.'));
+        setTimeout(refreshScript, 300);
+        setTimeout(refreshScript, 1500);
+      })
+      .catch(function (err) {
+        finishResetUi();
+        var msg = (err && err.message) ? err.message : '네트워크';
+        if (msg.indexOf('unknown action') >= 0) {
+          toast('⚠️ Apps Script(Code.gs)를 새 버전으로 다시 배포해야 전체 초기화가 동작해요');
+        } else if (msg === 'unauthorized') {
+          toast('⚠️ 관리자 비밀번호(PIN)가 Apps Script와 달라요');
+        } else {
+          toast('⚠️ 전체 초기화 실패 — ' + msg);
+        }
+      });
+  }
+
   function disarmReset() {
     resetArmed = false;
     clearTimeout(resetTimer);
     resetBtn.classList.remove('armed');
-    resetBtn.textContent = '🧹 모든 기록 초기화';
+    resetBtn.textContent = RESET_LABEL;
   }
   resetBtn.addEventListener('click', function () {
-    if (FIREBASE_DB_URL) return;
+    if (resetBusy) return;
+    if (!HAS_SCRIPT && FIREBASE_DB_URL) return;   // Firebase 모드는 지원하지 않음
     if (!resetArmed) {
       resetArmed = true;
       resetBtn.classList.add('armed');
-      resetBtn.textContent = '⚠️ 정말 초기화? 한 번 더 누르기';
-      resetTimer = setTimeout(disarmReset, 3500);
+      resetBtn.textContent = HAS_SCRIPT ? RESET_ARMED_LABEL_SCRIPT : RESET_ARMED_LABEL_LOCAL;
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(disarmReset, 6000);
       return;
     }
-    disarmReset();
-    try { localStorage.removeItem(LOCAL_KEY); } catch (e) {}
-    lastRenderKey = '';
-    refreshLocal();
-    toast('모든 기록을 초기화했어요.');
+    clearTimeout(resetTimer);
+    resetArmed = false;
+    resetBtn.classList.remove('armed');
+    if (HAS_SCRIPT) runScriptResetAll();
+    else runLocalResetAll();
   });
 
   /* ══════════════════════════════════════════════════════════════════════
@@ -2417,9 +2524,11 @@ h1 {
   }
 
   var scriptBusy = false;
+  var scriptEpoch = 0;
   function refreshScript() {
     if (!HAS_SCRIPT || appRoot.hidden || scriptBusy) return;
     scriptBusy = true;
+    var epoch = scriptEpoch;
     var url = APPS_SCRIPT_URL + '?action=poll&pin=' + encodeURIComponent(ADMIN_PIN) + '&t=' + Date.now();
     fetch(url, { cache: 'no-store' }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -2430,6 +2539,7 @@ h1 {
         throw new Error((data && data.error === 'unauthorized') ? '비밀번호 불일치' : ((data && data.error) || '서버 오류'));
       }
       scriptBusy = false;
+      if (epoch !== scriptEpoch) return;   // 그사이 전체 초기화가 실행됨 — 이전 응답으로 되돌리지 않는다
       lastDbOk = Date.now();
       setConn('live');
       renderEvents(normalizeEvents(data.events));
@@ -2438,6 +2548,7 @@ h1 {
       applyGameSettings(data.gameStartTs, data.gameDurationSec, data.ts);
     }).catch(function (err) {
       scriptBusy = false;
+      if (epoch !== scriptEpoch) return;
       var msg = (err && err.message) ? err.message : '네트워크';
       setConn('error', msg);
     });
@@ -2521,6 +2632,8 @@ h1 {
       document.body.classList.add('mode-db');
       localTools.hidden = true;
       dbTools.hidden = false;
+      if (resetTools) resetTools.hidden = false;
+      if (resetNote) resetNote.textContent = '☁️ 구글 시트(점수·메시지)와 드라이브(인증 사진·동영상)를 한 번에 비우고, 타이머를 시작 대기로 되돌려요. 2번 눌러야 실행돼요.';
       dbTools.innerHTML = '<p class="tools-note">☁️ Apps Script(구글 시트 + 구글 드라이브) 모드 — 참가자 기록과 인증 사진·동영상이 ' + (POLL_MS / 1000) + '초마다 자동 갱신돼요. 기록은 구글 시트, 사진·동영상은 내 구글 드라이브의 <code>레크레이션_인증미디어</code> 폴더에 비공개로 저장됩니다.</p>';
       setConn('live');
       refreshScript();
@@ -2530,6 +2643,7 @@ h1 {
       document.body.classList.add('mode-db');
       localTools.hidden = true;
       dbTools.hidden = false;
+      if (resetTools) resetTools.hidden = true;
       setConn('live');
       refreshDB();
       setInterval(refreshDB, POLL_MS);
@@ -2538,6 +2652,8 @@ h1 {
       document.body.classList.add('mode-local');
       localTools.hidden = false;
       dbTools.hidden = true;
+      if (resetTools) resetTools.hidden = false;
+      if (resetNote) resetNote.textContent = '이 브라우저의 점수·인증 사진·메시지·타이머를 모두 비워요. 2번 눌러야 실행돼요.';
       setConn('local');
       refreshLocal();
       window.addEventListener('storage', function (ev) {

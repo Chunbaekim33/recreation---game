@@ -1692,6 +1692,8 @@ body.is-locked { overflow: hidden; }
   var DEFAULT_GAME_DURATION_SEC = 900;   // 15분
   /* 📖 성경 퀴즈 진행 상태(시도 횟수 · 완료 결과) — 기기(팀별)에 저장 */
   var QUIZ_STATE_PREFIX = 'rec_quiz_state_';
+  /* 🔄 서버 전체 초기화(resetTs) 감지용 — 마지막으로 확인한 서버 초기화 시각 */
+  var RESET_SEEN_KEY = 'rec_last_reset_ts';
 
   /* 로컬 테스트 모드(APPS_SCRIPT_URL 비어 있을 때) 인증 미디어 저장소 — admin.html 과 공유 */
   var MEDIA_DB_NAME = 'recreation_media_db';
@@ -3758,6 +3760,7 @@ body.is-locked { overflow: hidden; }
         events: arr.filter(function (e) { return e && e.team === team; }).map(toTeamStateItem),
         gameStartTs: lg.gameStartTs,
         gameDurationSec: lg.gameDurationSec,
+        resetTs: 0,
         ts: Date.now()
       });
     }
@@ -3773,6 +3776,7 @@ body.is-locked { overflow: hidden; }
         events: data.events.map(toTeamStateItem),
         gameStartTs: g.gameStartTs,
         gameDurationSec: g.gameDurationSec,
+        resetTs: Number(data.resetTs) || 0,
         ts: Number(data.ts) || Date.now()
       };
     });
@@ -3793,6 +3797,69 @@ body.is-locked { overflow: hidden; }
     });
   }
 
+  /* ══════════════════════════════════════════════════════════════════════
+     🔄 서버 전체 초기화 동기화
+     · 관리자가 admin.html 에서 '전체 초기화'(resetAll)를 실행하면 서버 teamState 의
+       resetTs 가 새 값으로 바뀌고 events 는 [] 로 내려온다.
+     · 기기에 남아 있는 기록(rec_history) · 퀴즈 상태(rec_quiz_state_*) · 메시지 읽음 표시
+       (rec_msg_seen_* · rec_msg_all_seen) · 전송 대기(rec_pending)도 함께 비워
+       점수 0 · 지도 잠금(탈출 전) · 빈 기록/메시지 상태로 깔끔히 돌아간다.
+     ══════════════════════════════════════════════════════════════════════ */
+  function hasLocalResetData() {
+    var hist = readJSON(HISTORY_KEY, []);
+    if (Array.isArray(hist) && hist.some(function (h) { return h && h.team === state.team; })) return true;
+    var qs = readJSON(quizStatesKey(), {});
+    return !!(qs && typeof qs === 'object' && !Array.isArray(qs) && Object.keys(qs).length);
+  }
+
+  function clearDeviceDataAfterReset() {
+    try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+    try { localStorage.removeItem(PENDING_KEY); } catch (e) {}
+    try { localStorage.removeItem(MSG_SEEN_PREFIX + state.team); } catch (e) {}
+    try { localStorage.removeItem(MSG_ALL_SEEN_KEY); } catch (e) {}
+    try {
+      for (var i = localStorage.length - 1; i >= 0; i--) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(QUIZ_STATE_PREFIX) === 0) localStorage.removeItem(k);
+      }
+    } catch (e) {}
+    msgState.allSeen = {};
+    msgState.lastSeenTs = 0;
+    msgState.messages = [];
+    msgState.renderKey = '';
+    hideAllNoticePopup();
+    renderHintMessages();
+    updateUnreadUi();
+    state.escapeUnlocked = false;
+    state.endedCardShown = false;
+    state.currentCode = null;
+    state.currentSpot = null;
+    state.currentEventId = null;
+    state.currentTreasureStatus = '';
+    mapRenderKey = '';
+    renderHistory();
+    renderMap(true);
+    if (state.view === 'result') {
+      setSendStatus('', '');
+      showScannerView();
+    }
+    if (lockMsgBox && !lockMsgBox.hidden) renderLockMessages();
+  }
+
+  function syncDeviceReset(resetTs) {
+    var serverReset = Number(resetTs) || 0;
+    if (!(serverReset > 0)) return;
+    var seen = 0;
+    try { seen = Number(localStorage.getItem(RESET_SEEN_KEY)) || 0; } catch (e) { seen = 0; }
+    if (serverReset <= seen) return;
+    var hadLocalData = hasLocalResetData();
+    try { localStorage.setItem(RESET_SEEN_KEY, String(serverReset)); } catch (e) {}
+    if (seen > 0 || hadLocalData) {
+      clearDeviceDataAfterReset();
+      showToast('🔄 진행자가 게임을 전체 초기화했어요 — 점수·기록이 처음 상태로 돌아갔어요.');
+    }
+  }
+
   function applyTeamState(res) {
     var list = Array.isArray(res) ? res : (res && Array.isArray(res.events) ? res.events : []);
     state.teamEvents = list;
@@ -3803,6 +3870,7 @@ body.is-locked { overflow: hidden; }
       if (res.ts) state.game.clockOffset = Number(res.ts) - Date.now();
       updateTimerUi();
     }
+    syncDeviceReset(res && !Array.isArray(res) ? res.resetTs : 0);
     updateTeamScore();   // 🏆 우리 팀 점수 실시간 반영
 
     // 기기 기록(HISTORY_KEY)의 보물 이벤트 상태를 최신 상태로 맞춤

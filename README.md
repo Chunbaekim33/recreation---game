@@ -173,8 +173,14 @@ GitHub Pages 로 배포되며, 참가자 폰에서 **실시간 카메라 QR 스�
   사진·동영상 파일은 스크립트 소유자의 드라이브에 비공개로 남으며, 관리자 페이지에서만 PIN 으로 불러옵니다.
 - 첫 실행 때 스프레드시트 **`레크레이션_진행현황`** 이 자동 생성됩니다(시트에 바인딩된 스크립트라면 그 시트를 사용).
 - 게임 타이머는 **`Settings`** 시트(`key, value, updatedAt`)에 `gameStartTs`·`gameDurationSec`으로 저장되며, `doPost` `action='gameControl'`(PIN 필수 · `command: 'start'|'reset'`)로 제어하고 `teamState`·`poll` 응답에 함께 내려줍니다.
+- **`🗑️ 전체 초기화 (점수·사진·메시지·타이머)`** 버튼(관리자 페이지 맨 아래)을 **두 번 누르면** `doPost` `action='resetAll'`(PIN 필수)로 서버까지 한 번에 비웁니다.
+  - `Events`·`Media`·`Messages` 시트의 **2행 이하 데이터만 삭제**(1행 헤더·서식 유지)
+  - 드라이브 **`레크레이션_인증미디어`** 폴더의 모든 파일을 **휴지통으로 이동**(`setTrashed`)
+  - `Settings`의 `gameStartTs=0`(타이머 시작 대기) · `lastResetTs=지금`
+  - 응답: `{ ok:true, cleared:{ events, media, messages, files }, resetTs }`
+  - 참가자 화면은 `teamState`의 `resetTs`가 바뀐 것을 감지해 기기 기록(`rec_history`) · 퀴즈 상태(`rec_quiz_state_*`) · 메시지 읽음 표시(`rec_msg_seen_*`·`rec_msg_all_seen`) · 전송 대기(`rec_pending`)를 함께 비워 **0점 · 지도 잠금 · 빈 기록/메시지** 상태로 돌아갑니다.
 - 코드를 수정했다면 **배포 → 배포 관리 → 수정 → 새 버전** 으로 다시 배포해야 반영됩니다.
-  (예: 인증 미디어 삭제 `mediaDelete`, 힌트 요청·메시지 `msgSend`/`teamMessages`, 보물 승인제 `eventReview`/`teamState`+`status` 열, **15분 타이머 `gameControl`/`Settings` 시트/`teamState`의 `gameStartTs` 응답**이 추가된 Code.gs 는 **새 버전으로 한 번 더 배포**해야 동작합니다. 기존 `Events` 시트에는 `status` 열이 자동으로 추가돼요.)
+  (예: 인증 미디어 삭제 `mediaDelete`, 힌트 요청·메시지 `msgSend`/`teamMessages`, 보물 승인제 `eventReview`/`teamState`+`status` 열, 15분 타이머 `gameControl`/`Settings` 시트/`teamState`의 `gameStartTs` 응답, **전체 초기화 `resetAll`/`teamState`의 `resetTs` 응답**이 추가된 Code.gs 는 **새 버전으로 한 번 더 배포**해야 동작합니다. 기존 `Events` 시트에는 `status` 열이 자동으로 추가돼요.)
 
 ## 🔥 (선택) Firebase 실시간 DB — 기존 방식
 
@@ -195,7 +201,7 @@ GitHub Pages 로 배포되며, 참가자 폰에서 **실시간 카메라 QR 스�
 - `APPS_SCRIPT_URL` · `FIREBASE_DB_URL` 이 모두 비어 있으면 **로컬 모드**:
   - 같은 기기·브라우저에서 참가자 페이지로 QR을 찍거나 사진·동영상을 올리면 관리자 화면에 바로 나타납니다.
   - `✨ 데모 데이터 채우기` → 3팀(1팀~3팀) 샘플 기록 표시.
-  - `🧹 모든 기록 초기화` 는 두 번 눌러야 실행됩니다.
+  - `🗑️ 전체 초기화 (점수·사진·메시지·타이머)` 는 두 번 눌러야 실행되며, 점수·인증 사진·메시지·타이머와 이 기기의 참가자 기록·퀴즈 상태·메시지 읽음 표시까지 모두 비웁니다.
 - **수동 점수 조정**: 각 팀 카드에서 `+10`, `+20`, `+30`, `+50`, `힌트 #1 기록`(H7K2M4), `힌트 #2 기록`(P3R8N6), `탈출 인증 기록`(X9Q5W2)
 
 ## ⚠️ 참고
