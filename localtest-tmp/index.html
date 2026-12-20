@@ -1,0 +1,3194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0819">
+<title>비밀의 다락방 · 실시간 QR 힌트·보물</title>
+<meta name="description" content="청년부·중고등부 합동 레크레이션 — 실시간 카메라 QR 스캐너 (방탈출 힌트 · 탈출 인증 · 보물찾기)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=JetBrains+Mono:wght@500;700&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+[hidden], .hidden { display: none !important; }
+
+:root {
+  --bg0: #0b0819;
+  --bg1: #120c2c;
+  --bg2: #1b1440;
+  --text: #f4efff;
+  --muted: #b8acd9;
+  --line: rgba(206, 188, 255, .16);
+  --line-strong: rgba(206, 188, 255, .3);
+  --panel: rgba(255, 255, 255, .045);
+  --amber: #ffc857;
+  --amber-deep: #ff9f1c;
+  --amber-ink: #1c1303;
+  --cyan: #59e3e8;
+  --magenta: #ff5fa2;
+  --violet: #8f7bff;
+  --green: #6bf2a8;
+  --danger: #ff8293;
+  --paper: #f6e7bd;
+  --paper-2: #ecd79f;
+  --ink: #2a1c0f;
+  --radius: 18px;
+  --font-display: 'Do Hyeon', 'Pretendard Variable', 'Pretendard', sans-serif;
+  --font-read: 'Pretendard Variable', 'Pretendard', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Pretendard Variable', monospace;
+  --font-hand: 'Nanum Pen Script', 'Gaegu', 'Pretendard Variable', cursive;
+}
+
+html { background: var(--bg0); -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  color: var(--text);
+  font-family: var(--font-read);
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+  position: relative;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(1100px 620px at 82% -12%, rgba(255, 95, 162, .17), transparent 62%),
+    radial-gradient(900px 560px at -10% 22%, rgba(89, 227, 232, .13), transparent 60%),
+    radial-gradient(780px 560px at 50% 112%, rgba(255, 200, 87, .11), transparent 62%),
+    linear-gradient(180deg, #0b0819 0%, #0a0718 46%, #100b26 100%);
+}
+
+.wrap {
+  width: min(560px, 100%);
+  margin: 0 auto;
+  padding: 14px 14px 44px;
+  position: relative;
+}
+
+/* ───── 상단 헤더 ───── */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 2px 14px;
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-mark { font-size: 28px; filter: drop-shadow(0 0 12px rgba(255, 200, 87, .45)); }
+h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 22px;
+  margin: 0;
+  letter-spacing: .5px;
+  line-height: 1.15;
+}
+.brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+.mode-chip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  color: var(--muted);
+  white-space: nowrap;
+  flex: none;
+}
+.mode-chip.is-live {
+  color: var(--green);
+  border-color: rgba(107, 242, 168, .45);
+  background: rgba(107, 242, 168, .08);
+}
+
+/* ───── 패널 공통 ───── */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 14px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.panel h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 19px;
+  margin: 0 0 12px;
+  letter-spacing: .3px;
+}
+.field { margin-bottom: 14px; }
+.field-label {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 7px;
+  font-weight: 600;
+}
+.chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.pick-chip {
+  flex: 1;
+  min-width: 84px;
+  padding: 14px 10px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line-strong);
+  background: rgba(255, 255, 255, .04);
+  color: var(--text);
+  font-family: var(--font-read);
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .08s ease, background .15s, border-color .15s;
+}
+.pick-chip:active { transform: scale(.97); }
+.pick-chip.is-picked { box-shadow: 0 0 0 2px currentColor inset; }
+.pick-chip[data-team="team1"].is-picked { background: rgba(255, 200, 87, .16); border-color: var(--amber); color: var(--amber); }
+.pick-chip[data-team="team2"].is-picked { background: rgba(89, 227, 232, .14); border-color: var(--cyan); color: var(--cyan); }
+.pick-chip[data-team="team3"].is-picked { background: rgba(255, 95, 162, .15); border-color: var(--magenta); color: var(--magenta); }
+.pick-chip[data-team="team4"].is-picked { background: rgba(143, 123, 255, .18); border-color: var(--violet); color: #c9bcff; }
+.pick-chip[data-team="team5"].is-picked { background: rgba(107, 242, 168, .14); border-color: var(--green); color: var(--green); }
+
+/* 3팀 버튼 — 한 줄에 3개로 깔끔하게 */
+#teamChips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+#teamChips .pick-chip { min-width: 0; flex: none; }
+
+.hint-note { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+
+/* ───── 버튼 ───── */
+.btn {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--font-read);
+  font-weight: 700;
+  border-radius: 14px;
+  font-size: 16px;
+  padding: 13px 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  text-decoration: none;
+  color: var(--text);
+  transition: transform .08s ease, filter .15s, background .15s;
+  line-height: 1.3;
+}
+.btn:active { transform: scale(.97); }
+.btn.primary {
+  background: linear-gradient(135deg, var(--amber), var(--amber-deep));
+  color: var(--amber-ink);
+  box-shadow: 0 10px 24px -10px rgba(255, 170, 40, .65);
+}
+.btn.big { width: 100%; font-size: 18px; padding: 16px; }
+.btn.soft { background: rgba(255, 255, 255, .08); border: 1px solid var(--line-strong); }
+.btn.soft:active { background: rgba(255, 255, 255, .15); }
+.btn.ghost { background: transparent; border: 1px solid var(--line-strong); color: var(--muted); }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn.wide { width: 100%; }
+
+.action-row { display: flex; flex-direction: column; gap: 8px; }
+
+/* ───── 팀 표시줄 ───── */
+.identity-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid var(--line);
+}
+.id-chips { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.mini-chip {
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  white-space: nowrap;
+}
+.mini-chip.team-1 { color: var(--amber); border-color: rgba(255, 200, 87, .5); background: rgba(255, 200, 87, .1); }
+.mini-chip.team-2 { color: var(--cyan); border-color: rgba(89, 227, 232, .5); background: rgba(89, 227, 232, .1); }
+.mini-chip.team-3 { color: var(--magenta); border-color: rgba(255, 95, 162, .5); background: rgba(255, 95, 162, .1); }
+.mini-chip.team-4 { color: #c9bcff; border-color: rgba(143, 123, 255, .55); background: rgba(143, 123, 255, .14); }
+.mini-chip.team-5 { color: #9bffcb; border-color: rgba(107, 242, 168, .55); background: rgba(107, 242, 168, .12); }
+.score-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+  border: 1px solid rgba(255, 200, 87, .5); background: rgba(255, 200, 87, .1);
+  color: var(--amber); white-space: nowrap;
+}
+.score-pill b { font-family: var(--font-mono); font-size: 14px; }
+
+.link-btn {
+  appearance: none;
+  border: 0;
+  background: none;
+  color: var(--cyan);
+  font-family: var(--font-read);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 6px 2px;
+  white-space: nowrap;
+}
+
+/* ───── 카메라 뷰파인더 ───── */
+.viewfinder {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  max-height: 50vh;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #05030f;
+  border: 1px solid var(--line-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+.viewfinder video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+}
+.viewfinder.is-live video { display: block; }
+.vf-placeholder { color: var(--muted); text-align: center; font-size: 14px; padding: 20px; }
+.vf-placeholder-icon { font-size: 40px; margin-bottom: 8px; opacity: .85; }
+.vf-placeholder p { margin: 0; line-height: 1.5; }
+.viewfinder.is-live .vf-placeholder { display: none; }
+
+.scan-frame {
+  position: absolute;
+  width: min(62%, 260px);
+  aspect-ratio: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .2s;
+}
+.viewfinder.is-live .scan-frame { opacity: 1; }
+.corner { position: absolute; width: 30px; height: 30px; border: 3px solid var(--cyan); }
+.corner.tl { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 8px; }
+.corner.tr { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 8px; }
+.corner.bl { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 8px; }
+.corner.br { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 8px; }
+.scan-line {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  height: 2px;
+  top: 6%;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  box-shadow: 0 0 12px rgba(89, 227, 232, .9);
+  animation: scanmove 2.6s linear infinite;
+}
+@keyframes scanmove {
+  0% { top: 5%; }
+  50% { top: 94%; }
+  100% { top: 5%; }
+}
+.vf-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 9px 10px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .75));
+  font-size: 12px;
+  text-align: center;
+  color: #cfc6ef;
+  font-family: var(--font-mono);
+}
+
+.notice {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 130, 147, .1);
+  border: 1px solid rgba(255, 130, 147, .35);
+  color: #ffc6ce;
+  font-size: 13px;
+}
+
+.fallback-box {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fallback-title { margin: 0; font-size: 12px; color: var(--muted); text-align: center; }
+#codeEntryBox { width: 100%; }
+.code-toggle-btn { align-self: center; font-size: 12.5px; }
+
+.code-form { display: flex; flex-direction: column; gap: 7px; }
+.code-row { display: flex; gap: 8px; }
+.code-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line-strong);
+  background: rgba(0, 0, 0, .3);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-align: center;
+  text-transform: uppercase;
+}
+.code-row input::placeholder { color: rgba(184, 172, 217, .5); letter-spacing: 1px; font-size: 15px; }
+.code-row input:focus { outline: 2px solid var(--cyan); outline-offset: 1px; }
+.code-row .btn { flex: none; padding: 13px 22px; }
+
+.feedback {
+  margin: 0;
+  font-size: 13px;
+  color: #ffd98a;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ───── 결과 카드 ───── */
+#resultPanel { margin-bottom: 14px; }
+
+.card {
+  border-radius: 20px;
+  padding: 20px 16px 24px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.qr-chip {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .35);
+  border: 1px solid var(--line-strong);
+  letter-spacing: .5px;
+}
+.dept-tag, .mission-tag {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  white-space: nowrap;
+}
+.dept-tag { color: #ffd98a; border-color: rgba(255, 200, 87, .45); background: rgba(255, 200, 87, .1); }
+.mission-tag { color: #ffb8d5; border-color: rgba(255, 95, 162, .5); background: rgba(255, 95, 162, .14); }
+
+.kicker {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .4px;
+  opacity: .9;
+}
+.card h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 25px;
+  line-height: 1.25;
+  margin: 0 0 10px;
+  letter-spacing: .3px;
+}
+.card .lead { margin: 0 0 14px; font-size: 15px; line-height: 1.55; }
+.card .note { margin: 14px 0 0; font-size: 14px; line-height: 1.55; opacity: .92; }
+.big-emoji { font-size: 54px; text-align: center; margin: 6px 0 8px; filter: drop-shadow(0 0 18px rgba(255, 200, 87, .45)); }
+
+/* 방탈출 힌트 카드 — 크림색 쪽지 */
+.hint-card {
+  background: linear-gradient(165deg, #f9edc8 0%, #f3e0ab 55%, #e8d094 100%);
+  color: var(--ink);
+  border-color: #c9a94f;
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(255, 255, 255, .35);
+}
+.hint-card::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1.5px dashed rgba(138, 90, 18, .35);
+  border-radius: 14px;
+  pointer-events: none;
+}
+.hint-card .qr-chip { background: rgba(255, 255, 255, .55); border-color: rgba(138, 90, 18, .4); color: #6e4a10; }
+.hint-card .dept-tag { color: #6e4a10; border-color: rgba(138, 90, 18, .45); background: rgba(255, 255, 255, .45); }
+.hint-card .kicker { color: #8a5a12; }
+.hint-card .lead { color: #4a3517; }
+
+.hint-card h2 { padding-right: 68px; }
+
+/* 힌트 카드 — 청년부 파트 + 중고등부 파트를 한 화면에 나란히 */
+.hint-parts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0 12px;
+}
+.hint-part {
+  min-width: 0;
+  background: rgba(255, 255, 255, .42);
+  border: 1.5px dashed #b08a3e;
+  border-radius: 14px;
+  padding: 8px 7px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.hint-part.is-teen { border-color: #3a9ba0; background: rgba(89, 227, 232, .16); }
+.part-tag {
+  font-size: 11px;
+  font-weight: 800;
+  color: #fff8e4;
+  background: #8a5a12;
+  padding: 2px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.hint-part.is-teen .part-tag { background: #1f6f73; }
+.part-role { font-size: 10.5px; font-weight: 700; color: #6b5121; text-align: center; line-height: 1.25; }
+.part-tiles { display: flex; flex-direction: column; gap: 5px; width: 100%; }
+.hint-tile {
+  background: #fff8e4;
+  border: 1.5px dashed #b08a3e;
+  border-radius: 11px;
+  padding: 4px 4px 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  box-shadow: 0 3px 0 rgba(138, 90, 18, .12);
+}
+.tile-badge { font-size: 9.5px; font-weight: 700; color: #8a5a12; white-space: nowrap; }
+.tile-row { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.tile-glyph { font-size: 18px; line-height: 1.1; color: #8a5a12; }
+.tile-digit {
+  font-family: var(--font-display);
+  font-size: 30px;
+  line-height: 1;
+  color: #2a1c0f;
+}
+.part-hand {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 16px;
+  line-height: 1.22;
+  color: #4a2f0c;
+  text-align: center;
+  word-break: keep-all;
+}
+
+/* 두 파트를 1 → 2 → 3 → 4 순서로 합친 자물쇠 자리 */
+.slots {
+  list-style: none;
+  display: flex;
+  gap: 6px;
+  padding: 0;
+  margin: 0 0 12px;
+}
+.slot {
+  flex: 1;
+  border-radius: 12px;
+  padding: 5px 2px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  border: 1.5px dashed rgba(138, 90, 18, .3);
+  background: rgba(255, 255, 255, .35);
+  min-width: 0;
+}
+.slot.is-youth { background: #fff8e4; border-style: solid; border-color: #b08a3e; }
+.slot.is-teen { background: rgba(89, 227, 232, .22); border-style: solid; border-color: #2f8f93; }
+.slot-pos { font-size: 10px; font-weight: 700; opacity: .75; }
+.slot-glyph { font-size: 13px; line-height: 1; }
+.slot-digit { font-family: var(--font-display); font-size: 26px; line-height: 1.05; }
+.slot-owner { font-size: 9px; font-weight: 700; white-space: nowrap; }
+.slot.is-youth .slot-owner { color: #8a5a12; }
+.slot.is-teen .slot-owner { color: #1f6f73; }
+
+.hand-note {
+  font-family: var(--font-hand);
+  font-size: 21px;
+  line-height: 1.3;
+  margin: 0 0 10px;
+  color: #4a2f0c;
+}
+.tip-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #5b4218;
+  background: rgba(255, 255, 255, .4);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.stamp {
+  position: absolute;
+  top: 56px;
+  right: 14px;
+  transform: rotate(11deg);
+  font-family: var(--font-display);
+  font-size: 15px;
+  letter-spacing: 1px;
+  padding: 5px 10px;
+  border: 2.5px solid #c0392b;
+  border-radius: 8px;
+  color: #c0392b;
+  opacity: .82;
+  background: rgba(255, 255, 255, .25);
+  pointer-events: none;
+}
+.treasure-card .stamp {
+  top: auto;
+  bottom: 16px;
+  right: 16px;
+  color: var(--amber);
+  border-color: var(--amber);
+  background: rgba(0, 0, 0, .35);
+  opacity: .95;
+}
+/* 도장이 아래 문구를 가리지 않도록 보물 카드 하단 여백 확보 (미디어쿼리보다 우선) */
+.card.treasure-card { padding-bottom: 66px; }
+
+/* 보물 카드 */
+.treasure-card {
+  text-align: center;
+  padding-bottom: 62px;
+  background:
+    radial-gradient(circle at 50% 20%, rgba(255, 200, 87, .26), transparent 60%),
+    linear-gradient(165deg, #1e1548 0%, #120c2e 70%);
+  border-color: rgba(255, 200, 87, .45);
+  box-shadow: 0 18px 44px -18px rgba(255, 180, 40, .45);
+}
+.treasure-card.tier-normal {
+  background:
+    radial-gradient(circle at 50% 20%, rgba(89, 227, 232, .24), transparent 60%),
+    linear-gradient(165deg, #16224a 0%, #0f1730 70%);
+  border-color: rgba(89, 227, 232, .45);
+  box-shadow: 0 18px 44px -18px rgba(89, 227, 232, .4);
+}
+.treasure-card.tier-mission {
+  background:
+    radial-gradient(circle at 50% 20%, rgba(255, 95, 162, .24), transparent 60%),
+    linear-gradient(165deg, #2a1243 0%, #150a2b 70%);
+  border-color: rgba(255, 95, 162, .5);
+  box-shadow: 0 18px 44px -18px rgba(255, 95, 162, .45);
+}
+.treasure-card .kicker { color: var(--amber); }
+.treasure-card.tier-normal .kicker { color: var(--cyan); }
+.treasure-card.tier-mission .kicker { color: var(--magenta); }
+.treasure-emoji { font-size: 62px; line-height: 1.1; margin: 2px 0 4px; filter: drop-shadow(0 0 20px rgba(255, 200, 87, .5)); }
+.grade { margin: 0 0 2px; font-size: 13px; letter-spacing: 2px; color: var(--muted); font-weight: 700; }
+.treasure-card .points { display: flex; justify-content: center; align-items: baseline; gap: 6px; margin: 8px 0 2px; }
+.pts-num {
+  font-family: var(--font-display);
+  font-size: 68px;
+  line-height: 1;
+  color: var(--amber);
+  text-shadow: 0 0 28px rgba(255, 200, 87, .55);
+}
+.tier-normal .pts-num { color: var(--cyan); text-shadow: 0 0 28px rgba(89, 227, 232, .5); }
+.tier-mission .pts-num { color: var(--magenta); text-shadow: 0 0 28px rgba(255, 95, 162, .5); }
+.pts-unit { font-family: var(--font-mono); font-size: 16px; font-weight: 700; color: var(--muted); letter-spacing: 1px; }
+
+/* 탈출 인증 카드 */
+.escape-card {
+  background:
+    radial-gradient(circle at 50% 12%, rgba(143, 123, 255, .26), transparent 60%),
+    linear-gradient(165deg, #1b1346 0%, #100a2b 70%);
+  border-color: rgba(143, 123, 255, .5);
+  text-align: center;
+}
+.escape-card .kicker { color: #c9bcff; }
+.pw-dots { display: flex; justify-content: center; gap: 16px; margin: 18px 0 8px; }
+.pw-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+  background: transparent;
+  transition: background .12s, box-shadow .12s, border-color .12s;
+}
+.pw-dot.is-filled {
+  background: var(--amber);
+  border-color: var(--amber);
+  box-shadow: 0 0 14px rgba(255, 200, 87, .8);
+}
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  max-width: 270px;
+  margin: 16px auto 0;
+}
+.key-btn {
+  appearance: none;
+  padding: 15px 0;
+  border-radius: 14px;
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, .07);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: background .1s, transform .06s;
+}
+.key-btn:active { background: rgba(255, 255, 255, .18); transform: scale(.96); }
+.key-btn.ok {
+  background: linear-gradient(135deg, var(--amber), var(--amber-deep));
+  color: var(--amber-ink);
+  font-family: var(--font-read);
+  font-size: 16px;
+  border: 0;
+}
+.pw-feedback { min-height: 22px; margin: 12px 0 0; font-size: 14px; font-weight: 600; color: #ffb8c4; }
+.pw-feedback.is-ok { color: var(--green); }
+.shake { animation: shake .4s; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+
+.escape-success {
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 16%, rgba(255, 200, 87, .3), transparent 62%),
+    linear-gradient(165deg, #1c1448 0%, #110b2c 70%);
+  border-color: rgba(255, 200, 87, .55);
+  box-shadow: 0 18px 44px -18px rgba(255, 180, 40, .5);
+}
+.escape-success .kicker { color: var(--amber); }
+.unlock-banner {
+  display: inline-block;
+  margin: 6px 0 4px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(107, 242, 168, .14);
+  border: 1px solid rgba(107, 242, 168, .55);
+  color: var(--green);
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: .5px;
+}
+
+.unknown-card {
+  text-align: center;
+  background: linear-gradient(165deg, #1a1438 0%, #100b26 70%);
+}
+.unknown-card code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: rgba(0, 0, 0, .35);
+  padding: 2px 6px;
+  border-radius: 6px;
+  word-break: break-all;
+}
+
+.send-status {
+  margin: 10px 2px 0;
+  padding: 9px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: center;
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.send-status.is-ok { color: var(--green); border-color: rgba(107, 242, 168, .4); background: rgba(107, 242, 168, .08); }
+.send-status.is-warn { color: #ffd98a; border-color: rgba(255, 200, 87, .4); background: rgba(255, 200, 87, .08); }
+.send-status.is-dup { color: #b8acd9; }
+
+/* ⏳ 보물 점수 승인제 (관리자 승인 후 점수 획득) */
+.approval-box {
+  display: flex; align-items: flex-start; gap: 10px; text-align: left;
+  margin: 14px 0 4px; padding: 12px 13px; border-radius: 14px;
+  font-size: 13.5px; line-height: 1.5; position: relative; z-index: 1;
+}
+.approval-box .approval-icon { font-size: 24px; line-height: 1.1; flex: none; }
+.approval-box .approval-copy { flex: 1; min-width: 0; }
+.approval-box strong { display: block; font-size: 15.5px; font-weight: 800; margin-bottom: 2px; }
+.approval-box .approval-copy span { display: block; font-size: 12.5px; opacity: .9; }
+.approval-box.is-pending {
+  background: rgba(255, 200, 87, .12); border: 1.5px dashed rgba(255, 200, 87, .65); color: #ffe6b0;
+  animation: approvalPulse 1.8s ease-in-out infinite;
+}
+@keyframes approvalPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 200, 87, .3); }
+  50% { box-shadow: 0 0 0 6px rgba(255, 200, 87, 0); }
+}
+.approval-box.is-approved { background: rgba(107, 242, 168, .14); border: 1.5px solid rgba(107, 242, 168, .65); color: #c8ffe0; }
+.approval-box.is-approved strong { color: var(--green); }
+.approval-box.is-rejected { background: rgba(255, 130, 147, .12); border: 1.5px solid rgba(255, 130, 147, .6); color: #ffd0d7; }
+.approval-box.is-rejected strong { color: var(--danger); }
+.treasure-retry-btn { margin-top: 10px; position: relative; z-index: 1; }
+.treasure-card.is-pending .points .pts-num { opacity: .55; }
+.treasure-card.is-rejected .points .pts-num { opacity: .35; text-decoration: line-through; }
+.history-list .h-state {
+  font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px;
+  border: 1px solid var(--line-strong); white-space: nowrap; flex: none;
+}
+.history-list .h-state.is-pending { color: #ffd98a; border-color: rgba(255, 200, 87, .55); }
+.history-list .h-state.is-rejected { color: var(--danger); border-color: rgba(255, 130, 147, .55); }
+
+.result-actions { margin-top: 12px; }
+
+/* ───── 기록 목록 ───── */
+.history-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.history-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .035);
+  border: 1px solid var(--line);
+}
+.history-list .h-time { font-family: var(--font-mono); font-size: 11px; color: var(--muted); flex: none; }
+.history-list .h-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.history-list .h-pts { font-family: var(--font-mono); font-weight: 700; color: var(--amber); flex: none; }
+.history-empty { color: var(--muted); font-size: 13px; margin: 0; text-align: center; padding: 6px 0; }
+
+.page-foot {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 6px 0 0;
+}
+.page-foot a { color: var(--cyan); }
+
+/* ───── 📸 미션 사진·동영상 업로드 ───── */
+.home-upload-btn { margin-top: 8px; width: 100%; }
+.modal {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(5, 3, 15, .74);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+}
+.modal-card {
+  width: min(560px, 100%);
+  max-height: 92dvh; overflow-y: auto;
+  background: linear-gradient(180deg, #1b1442 0%, #110b2a 100%);
+  border: 1px solid var(--line-strong);
+  border-radius: 22px 22px 0 0;
+  padding: 18px 16px calc(22px + env(safe-area-inset-bottom));
+  box-shadow: 0 -18px 50px -12px rgba(0, 0, 0, .75);
+}
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.modal-head h2 { font-family: var(--font-display); font-weight: 400; font-size: 22px; margin: 0; letter-spacing: .3px; }
+.modal-close {
+  appearance: none; border: 1px solid var(--line-strong); background: rgba(255, 255, 255, .06);
+  color: var(--text); width: 36px; height: 36px; border-radius: 999px; font-size: 16px; cursor: pointer; flex: none;
+}
+.upload-identity { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.upload-identity-note { font-size: 11.5px; color: var(--muted); }
+.upload-field { margin-bottom: 14px; }
+.upload-field input[type="text"] {
+  width: 100%; padding: 12px 14px; border-radius: 13px;
+  border: 1.5px solid var(--line-strong); background: rgba(0, 0, 0, .3);
+  color: var(--text); font-family: var(--font-read); font-size: 15px;
+}
+.upload-field input[type="text"]:focus { outline: 2px solid var(--magenta); outline-offset: 1px; }
+.pick-chip.mission-chip { font-size: 14px; padding: 12px 8px; min-width: 96px; }
+.pick-chip.mission-chip.is-picked { background: rgba(255, 95, 162, .16); border-color: var(--magenta); color: var(--magenta); }
+.upload-file-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.upload-hint { margin: 8px 0 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+.upload-hint b { color: #ffd98a; }
+.media-preview { margin-top: 4px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line-strong); background: rgba(0, 0, 0, .35); }
+.media-preview img, .media-preview video { display: block; width: 100%; max-height: 300px; object-fit: contain; background: #05030f; }
+.media-preview-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 11px 4px; font-size: 12px; color: var(--muted); }
+.media-preview-meta strong { color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.media-preview-info { padding: 0 11px 9px; font-size: 12px; color: var(--muted); }
+.media-preview-info.is-warn { color: #ffd98a; }
+.btn.pink { background: linear-gradient(135deg, var(--magenta), #cb3a7c); color: #fff; box-shadow: 0 10px 24px -10px rgba(255, 95, 162, .6); }
+.lock-result {
+  text-align: center; padding: 26px 16px 20px;
+  background: radial-gradient(circle at 50% 18%, rgba(107, 242, 168, .2), transparent 62%), rgba(107, 242, 168, .05);
+  border: 1px solid rgba(107, 242, 168, .45); border-radius: 18px;
+}
+.lock-result .lock-emoji { font-size: 46px; line-height: 1.1; }
+.lock-result .lock-msg { margin: 8px 0 6px; color: var(--green); font-weight: 800; font-size: 17px; }
+.lock-result h3 { font-family: var(--font-display); font-weight: 400; font-size: 21px; margin: 0 0 8px; }
+.lock-result .lock-detail { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.55; }
+.treasure-card .mission-upload-btn { margin-top: 16px; width: 100%; position: relative; z-index: 1; }
+.card.treasure-card.tier-mission.has-upload { padding-bottom: 112px; }
+
+/* ───── 💬 진행자에게 힌트 요청 · 메시지 ───── */
+.hint-chat-btn { position: relative; border-color: rgba(89, 227, 232, .5); background: rgba(89, 227, 232, .1); color: #dcfcff; }
+.hint-chat-btn:active { background: rgba(89, 227, 232, .18); }
+.msg-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+  background: #ff3b5c; color: #fff; font-size: 12px; font-weight: 800;
+  font-family: var(--font-mono); line-height: 1;
+}
+.msg-banner {
+  appearance: none; width: 100%; display: flex; align-items: center; gap: 8px;
+  margin: 0 0 12px; padding: 11px 13px; border-radius: 14px; cursor: pointer;
+  background: rgba(255, 59, 92, .16); border: 1.5px solid rgba(255, 59, 92, .65);
+  color: #ffdbe2; font-family: var(--font-read); font-size: 13.5px; font-weight: 700; text-align: left;
+  animation: msgPulse 1.6s ease-in-out infinite;
+}
+@keyframes msgPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 59, 92, .35); }
+  50% { box-shadow: 0 0 0 6px rgba(255, 59, 92, 0); }
+}
+.msg-banner .msg-banner-icon { flex: none; font-size: 17px; }
+.msg-banner .msg-banner-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msg-banner .msg-banner-go { flex: none; padding: 3px 9px; border-radius: 999px; background: #ff3b5c; color: #fff; font-size: 12px; font-weight: 800; }
+.hint-msg-list {
+  display: flex; flex-direction: column; gap: 8px;
+  min-height: 150px; max-height: 42dvh; overflow-y: auto;
+  padding: 12px 10px; border-radius: 14px; border: 1px solid var(--line);
+  background: rgba(0, 0, 0, .28); margin-bottom: 10px;
+}
+.hint-msg-row { display: flex; flex-direction: column; max-width: 86%; }
+.hint-msg-row.is-participant { align-self: flex-end; align-items: flex-end; }
+.hint-msg-row.is-admin { align-self: flex-start; align-items: flex-start; }
+.hint-msg-row.is-all { align-self: stretch; max-width: 100%; }
+.hint-msg-meta { font-size: 10.5px; color: var(--muted); margin: 0 4px 2px; font-family: var(--font-mono); }
+.hint-msg-bubble {
+  padding: 9px 12px; border-radius: 14px; font-size: 14px; line-height: 1.45;
+  white-space: pre-wrap; word-break: break-word;
+}
+.hint-msg-row.is-participant .hint-msg-bubble { background: linear-gradient(135deg, var(--amber), var(--amber-deep)); color: var(--amber-ink); border-bottom-right-radius: 5px; font-weight: 600; }
+.hint-msg-row.is-admin .hint-msg-bubble { background: rgba(89, 227, 232, .14); border: 1px solid rgba(89, 227, 232, .45); color: #d8fbff; border-bottom-left-radius: 5px; }
+.hint-msg-row.is-all .hint-msg-bubble { background: rgba(255, 200, 87, .12); border: 1px dashed rgba(255, 200, 87, .55); color: #ffe6b0; }
+.hint-msg-empty { margin: 0 0 10px; text-align: center; font-size: 12.5px; color: var(--muted); }
+.hint-quick-row { display: flex; gap: 8px; margin-bottom: 10px; }
+.hint-quick-chip { flex: 1; min-width: 0; font-size: 13.5px; padding: 11px 8px; }
+.hint-quick-chip:active { transform: scale(.97); }
+.hint-quick-chip[data-quick="💡 힌트 주세요!"] { border-color: rgba(255, 200, 87, .5); background: rgba(255, 200, 87, .1); color: var(--amber); }
+.hint-quick-chip[data-quick="❓ 확인 부탁드려요"] { border-color: rgba(89, 227, 232, .5); background: rgba(89, 227, 232, .1); color: var(--cyan); }
+.hint-compose { display: flex; gap: 8px; }
+.hint-compose input {
+  flex: 1; min-width: 0; padding: 12px 14px; border-radius: 13px;
+  border: 1.5px solid var(--line-strong); background: rgba(0, 0, 0, .3);
+  color: var(--text); font-family: var(--font-read); font-size: 15px;
+}
+.hint-compose input:focus { outline: 2px solid var(--cyan); outline-offset: 1px; }
+.hint-compose .btn { flex: none; padding: 12px 16px; font-size: 15px; }
+.hint-compose-note { margin: 7px 2px 0; font-size: 11.5px; color: var(--muted); min-height: 17px; }
+.hint-compose-note.is-error { color: var(--danger); }
+.hint-compose-note.is-ok { color: var(--green); }
+.hint-compose-note .hint-count { float: right; font-family: var(--font-mono); opacity: .8; }
+
+@media (min-width: 480px) {
+  .card { padding: 24px 22px 28px; }
+  .card h2 { font-size: 28px; }
+}
+@media (min-width: 600px) {
+  .modal { align-items: center; padding: 20px; }
+  .modal-card { border-radius: 22px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🔐</span>
+      <div>
+        <h1>비밀의 다락방</h1>
+        <p>실시간 QR 힌트 · 보물</p>
+      </div>
+    </div>
+    <span class="mode-chip" id="modeChip">로컬 모드</span>
+  </header>
+
+  <!-- 💬 진행자 새 메시지 알림 배너 (안 읽은 메시지가 있을 때만 표시) -->
+  <button type="button" class="msg-banner" id="msgBanner" hidden>
+    <span class="msg-banner-icon" aria-hidden="true">💬</span>
+    <span class="msg-banner-text" id="msgBannerText">진행자 새 메시지가 도착했어요</span>
+    <span class="msg-banner-go">보기</span>
+  </button>
+
+    <p class="panel">이 페이지는 QR 스캔을 위해 자바스크립트가 필요해요. 브라우저 설정에서 자바스크립트를 켜 주세요.</p>
+  </noscript>
+
+  <!-- 1. 팀 선택 (팀 단위 — 폰 1대를 팀원이 함께 봐요) -->
+  <section id="setupPanel" class="panel" hidden>
+    <h2>먼저 우리 팀을 선택해 주세요</h2>
+    <div class="field">
+      <span class="field-label">우리 팀</span>
+      <div class="chip-row" id="teamChips" role="group" aria-label="팀 선택">
+        <button type="button" class="pick-chip" data-team="team1">1팀</button>
+        <button type="button" class="pick-chip" data-team="team2">2팀</button>
+        <button type="button" class="pick-chip" data-team="team3">3팀</button>
+      </div>
+    </div>
+    <p class="hint-note" id="setupNote">팀을 고르면 바로 시작돼요. 방탈출 힌트 카드는 청년부·중고등부 단서가 한 화면에 함께 나와요!</p>
+    <button type="button" id="confirmSetupBtn" class="btn primary big" disabled>선택 완료 · 시작하기</button>
+  </section>
+
+  <!-- 팀 표시 -->
+  <div id="identityBar" class="identity-bar" hidden>
+    <div class="id-chips">
+      <span class="mini-chip team-1" id="idTeam">—</span>
+      <span class="score-pill" id="teamScorePill" aria-live="polite">🏆 우리 팀 점수: <b id="teamScoreNum">—</b>점</span>
+    </div>
+    <button type="button" id="changeSetupBtn" class="link-btn">팀 변경</button>
+  </div>
+
+  <!-- 2. 실시간 카메라 QR 스캐너 -->
+  <section id="scannerPanel" class="panel" hidden>
+    <div class="viewfinder" id="viewfinder">
+      <video id="camVideo" playsinline muted autoplay></video>
+      <div class="vf-placeholder" id="vfPlaceholder">
+        <div class="vf-placeholder-icon" aria-hidden="true">📷</div>
+        <p>아래 버튼을 누르면 카메라가 켜지고<br>대자마자 QR을 자동으로 인식해요.</p>
+      </div>
+      <div class="scan-frame" aria-hidden="true">
+        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+        <span class="scan-line"></span>
+      </div>
+      <div class="vf-label" id="vfLabel">카메라 대기 중</div>
+    </div>
+
+    <div class="action-row">
+      <button type="button" id="startCamBtn" class="btn primary big">📷 카메라 켜고 QR 스캔</button>
+      <button type="button" id="stopCamBtn" class="btn ghost" hidden>■ 카메라 끄기</button>
+    </div>
+
+    <button type="button" id="homeUploadBtn" class="btn soft wide home-upload-btn">📸 미션 사진·동영상 올리기</button>
+    <button type="button" id="hintChatBtn" class="btn soft wide home-upload-btn hint-chat-btn">💬 진행자에게 힌트 요청 / 메시지 <span class="msg-badge" id="hintChatBadge" hidden>0</span></button>
+
+    <p class="notice" id="camNotice" hidden></p>
+
+    <div class="fallback-box">
+      <p class="fallback-title">카메라가 안 되거나 권한이 거부됐다면?</p>
+      <input type="file" id="photoInput" accept="image/*" capture="environment" class="sr-only" aria-label="QR 사진 선택 또는 촬영">
+      <button type="button" id="photoBtn" class="btn soft wide">🖼️ 사진 찍어서 QR 인식</button>
+      <div id="codeEntryBox" hidden>
+        <form id="codeForm" class="code-form" autocomplete="off">
+          <label for="codeInput" class="field-label">QR 코드 직접 입력 (영문·숫자 6자리)</label>
+          <div class="code-row">
+            <input id="codeInput" type="text" maxlength="6" placeholder="6자리 코드" aria-label="QR 코드 6자리 (영문·숫자)" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false">
+            <button type="submit" class="btn soft">확인</button>
+          </div>
+        </form>
+      </div>
+      <button type="button" id="codeToggleBtn" class="link-btn code-toggle-btn" aria-expanded="false" aria-controls="codeEntryBox">QR이 안 찍히나요? (코드 직접 입력)</button>
+      <p class="feedback" id="scanFeedback" role="status" hidden></p>
+    </div>
+  </section>
+
+  <!-- 3. 결과 카드 -->
+  <section id="resultPanel" aria-live="polite" hidden>
+    <div id="resultCard"></div>
+    <p id="sendStatus" class="send-status" hidden></p>
+    <div class="action-row result-actions">
+      <button type="button" id="scanAgainBtn" class="btn primary big">📷 다른 QR 스캔하기</button>
+      <button type="button" id="resultHomeBtn" class="btn ghost">카메라 끄고 처음으로</button>
+    </div>
+  </section>
+
+  <!-- 4. 이 기기 기록 -->
+  <section id="historyPanel" class="panel">
+    <h2>이 기기의 스캔 기록</h2>
+    <ul id="historyList" class="history-list"></ul>
+    <p class="history-empty" id="historyEmpty">아직 스캔 기록이 없어요.</p>
+  </section>
+
+  <footer class="page-foot">
+    진행자·관리자용 실시간 현황판은 <a href="admin.html">admin.html</a>
+  </footer>
+
+</div>
+
+<!-- 📸 미션 사진·동영상 업로드 모달 (진행자에게만 전송) -->
+<div class="modal" id="uploadModal" hidden role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="uploadTitle">📸 미션 사진·동영상 올리기</h2>
+      <button type="button" class="modal-close" id="uploadCloseBtn" aria-label="닫기">✕</button>
+    </div>
+
+    <div id="uploadFormWrap">
+      <div class="upload-identity">
+        <span class="mini-chip team-1" id="uploadTeamChip">—</span>
+        <span class="upload-identity-note">팀이 자동으로 함께 전송돼요</span>
+      </div>
+
+      <div class="upload-field">
+        <span class="field-label">어떤 인증인가요?</span>
+        <div class="chip-row" id="missionChips" role="group" aria-label="미션 선택">
+          <button type="button" class="pick-chip mission-chip" data-mission="합동 미션 인증">⚡ 합동 미션 인증</button>
+          <button type="button" class="pick-chip mission-chip" data-mission="예언지 인증">📜 예언지 인증</button>
+          <button type="button" class="pick-chip mission-chip" data-mission="자유 인증">✨ 자유 인증</button>
+        </div>
+      </div>
+
+      <div class="upload-field">
+        <label for="uploadMemo" class="field-label">메모 (선택)</label>
+        <input type="text" id="uploadMemo" maxlength="120" placeholder="예: 1팀 전원 함께 인증!">
+      </div>
+
+      <div class="upload-field">
+        <span class="field-label">사진 또는 동영상 첨부</span>
+        <div class="upload-file-row">
+          <input type="file" id="mediaCaptureInput" accept="image/*" capture="environment" class="sr-only" aria-label="카메라로 사진 찍기">
+          <button type="button" id="mediaCaptureBtn" class="btn soft">📷 카메라로 찍기</button>
+          <input type="file" id="mediaPickInput" accept="image/*,video/*" class="sr-only" aria-label="사진 또는 동영상 선택">
+          <button type="button" id="mediaPickBtn" class="btn soft">🖼️ 앨범·동영상 선택</button>
+        </div>
+        <p class="upload-hint">사진은 자동으로 가볍게(최대 1280px · JPEG) 줄여서 올라가요. 동영상은 <b>25MB 이하</b>를 권장해요.</p>
+      </div>
+
+      <div class="media-preview" id="mediaPreview" hidden>
+        <div id="mediaPreviewBody"></div>
+        <div class="media-preview-meta">
+          <strong id="mediaFileName">—</strong>
+          <button type="button" class="link-btn" id="mediaRemoveBtn">빼기</button>
+        </div>
+        <div class="media-preview-info" id="mediaFileInfo"></div>
+      </div>
+
+      <p class="feedback" id="uploadFeedback" role="status" hidden></p>
+
+      <button type="button" id="mediaSubmitBtn" class="btn primary big" disabled style="margin-top:12px">🔒 진행자에게 전송하기</button>
+    </div>
+
+    <div id="uploadDone" hidden></div>
+  </div>
+</div>
+
+<!-- 💬 진행자에게 힌트 요청 · 메시지 모달 (팀별 1:1 대화) -->
+<div class="modal" id="hintModal" hidden role="dialog" aria-modal="true" aria-labelledby="hintTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="hintTitle">💬 진행자에게 힌트 요청</h2>
+      <button type="button" class="modal-close" id="hintCloseBtn" aria-label="닫기">✕</button>
+    </div>
+    <div class="upload-identity">
+      <span class="mini-chip team-1" id="hintTeamChip">—</span>
+      <span class="upload-identity-note" id="hintModeNote">우리 팀 ↔ 진행자 1:1 대화</span>
+    </div>
+
+    <div class="hint-msg-list" id="hintMsgList" aria-live="polite"></div>
+    <p class="hint-msg-empty" id="hintMsgEmpty">아직 대화가 없어요. 힌트가 필요하거나 확인할 게 있으면 아래에서 보내 보세요!</p>
+
+    <div class="hint-quick-row" id="hintQuickRow" role="group" aria-label="빠른 메시지">
+      <button type="button" class="pick-chip hint-quick-chip" data-quick="💡 힌트 주세요!">💡 힌트 주세요!</button>
+      <button type="button" class="pick-chip hint-quick-chip" data-quick="❓ 확인 부탁드려요">❓ 확인 부탁드려요</button>
+    </div>
+
+    <form class="hint-compose" id="hintForm" autocomplete="off">
+      <input type="text" id="hintInput" maxlength="500" placeholder="진행자에게 보낼 메시지 (최대 500자)" aria-label="진행자에게 보낼 메시지">
+      <button type="submit" class="btn primary" id="hintSendBtn">전송</button>
+    </form>
+    <p class="hint-compose-note" id="hintStatus" role="status"><span id="hintStatusText"></span><span class="hint-count" id="hintCount">0/500</span></p>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ══════════════════════════════════════════════════════════════════════
+     ⚙️ 상단 설정 객체 — FIREBASE_DB_URL
+     - config.js 의  window.FIREBASE_DB_URL  한 줄만 채우면 실시간 전송 시작!
+       예) window.FIREBASE_DB_URL = 'https://recreation-game-default-rtdb.firebaseio.com';
+     - URL 파라미터로 임시 지정도 가능:  ?db=https://...  (config.js 가 비어 있을 때)
+     - 비어 있으면 '로컬/시뮬레이션 모드' — 이 기기에만 저장되고
+       같은 기기에서 admin.html 을 열면 로컬 기록을 그대로 보여 줍니다.
+     ══════════════════════════════════════════════════════════════════════ */
+  var PARAMS = new URLSearchParams(window.location.search);
+  var APPS_SCRIPT_URL = String(window.APPS_SCRIPT_URL || PARAMS.get('script') || '').trim();
+  var FIREBASE_DB_URL = String(window.FIREBASE_DB_URL || PARAMS.get('db') || '').trim().replace(/\/+$/, '');
+  var HAS_BACKEND = !!(APPS_SCRIPT_URL || FIREBASE_DB_URL);
+
+  var LOCAL_EVENTS_KEY = 'recreation_events_local';
+  var HISTORY_KEY = 'rec_history';
+  var PENDING_KEY = 'rec_pending';
+  var TEAM_KEY = 'rec_team';
+  var DEVICE_KEY = 'rec_device';
+  /* 💬 진행자 힌트 요청·메시지 — 로컬 테스트 모드에서는 admin.html 과 이 키를 공유 */
+  var LOCAL_MESSAGES_KEY = 'recreation_messages_local';
+  var MSG_SEEN_PREFIX = 'rec_msg_seen_';
+  var MSG_POLL_MS = 4000;
+  var MSG_MAX_LEN = 500;
+
+  /* 로컬 테스트 모드(APPS_SCRIPT_URL 비어 있을 때) 인증 미디어 저장소 — admin.html 과 공유 */
+  var MEDIA_DB_NAME = 'recreation_media_db';
+  var MEDIA_STORE = 'media';
+  var LOCAL_MEDIA_KEY = 'recreation_media_local';
+  var MAX_VIDEO_BYTES = 25 * 1024 * 1024;   // 동영상 25MB 이하 권장(최대)
+  var VIDEO_WARN_BYTES = 15 * 1024 * 1024;
+  var IMAGE_MAX_SIDE = 1280;
+  var IMAGE_JPEG_QUALITY = 0.75;
+
+  var TEAMS = { team1: '1팀', team2: '2팀', team3: '3팀' };
+  var DEPTS = { youth: '청년부', teen: '중고등부' };   // 힌트 카드의 단서 파트 이름표로만 사용
+  /* 6자리 영문+숫자 QR 코드 — 대소문자 구분 없이 인식 */
+  var HINT_CODES = ['H7K2M4', 'P3R8N6'];
+  var TREASURE_CODES = ['G4T7V9', 'Z8B3L5', 'C6J9D2'];
+  var ESCAPE_CODE = 'X9Q5W2';
+  var KNOWN_CODES = HINT_CODES.concat([ESCAPE_CODE], TREASURE_CODES);
+  var ESCAPE_PASSWORD = '5271';   // QR이 아니라 탈출 인증 화면에서 직접 누르는 4자리 숫자 비밀번호 (그대로 유지)
+
+  function teamNum(id) { return String(id || '').replace(/^team/, '') || '1'; }
+
+  /* ───── 방탈출 힌트 데이터 (코드 H7K2M4 · P3R8N6) ─────
+     폰 1대를 팀원(청년부 + 중고등부)이 함께 보는 상황이라,
+     한 카드 안에 청년부 파트 + 중고등부 파트를 나란히 보여 주고
+     서로 읽어 주고 합쳐서 풀게 구성했어요. ───── */
+  var HINTS = {
+    'H7K2M4': {
+      kicker: '방탈출 힌트 · 첫 번째 자물쇠',
+      title: '두 단서 합치기!',
+      tag: '청년부 + 중고등부 단서',
+      lead: '청년부 친구는 왼쪽 단서, 중고등부 친구는 오른쪽 단서를 읽어 주고 1 → 2 → 3 → 4 순서로 숫자를 맞춰 보세요!',
+      label: '🔐 방탈출 힌트 #1 · 첫 번째 자물쇠',
+      parts: [
+        {
+          owner: 'youth', tag: '청년부 단서', role: '청년부 친구가 읽어 주세요',
+          tiles: [
+            { badge: '1번째 자리', glyph: '◆', digit: '4' },
+            { badge: '3번째 자리', glyph: '●', digit: '8' }
+          ],
+          hand: '◆은 1번째, ●는 3번째!'
+        },
+        {
+          owner: 'teen', tag: '중고등부 단서', role: '중고등부 친구가 읽어 주세요',
+          tiles: [
+            { badge: '2번째 자리', glyph: '★', digit: '1' },
+            { badge: '4번째 자리', glyph: '▲', digit: '9' }
+          ],
+          hand: '★은 2번째, ▲는 4번째!'
+        }
+      ],
+      slots: [
+        { pos: 1, owner: 'youth', glyph: '◆', digit: '4' },
+        { pos: 2, owner: 'teen', glyph: '★', digit: '1' },
+        { pos: 3, owner: 'youth', glyph: '●', digit: '8' },
+        { pos: 4, owner: 'teen', glyph: '▲', digit: '9' }
+      ],
+      tip: '두 단서를 합치면 첫 번째 자물쇠가 열려요! ◆ → ★ → ● → ▲ 순서로 숫자를 나란히 놓아 보세요.'
+    },
+    'P3R8N6': {
+      kicker: '방탈출 힌트 · 두 번째 자물쇠',
+      title: '세대 교차 퀴즈!',
+      tag: '세대 교차 퀴즈 ①~④',
+      lead: '중고등부 퀴즈 ①·②와 청년부 퀴즈 ③·④를 한 화면에서 함께 풀어요! 서로 문제를 내고 답을 맞혀 1 → 2 → 3 → 4 순서로 숫자를 모아 보세요.',
+      label: '🔐 방탈출 힌트 #2 · 두 번째 자물쇠',
+      parts: [
+        {
+          owner: 'youth', tag: '청년부 퀴즈 · ③④', role: '청년부 친구가 내는 문제',
+          tiles: [
+            { badge: '③ 청년부 퀴즈', glyph: '③', digit: '3' },
+            { badge: '④ 청년부 퀴즈', glyph: '④', digit: '7' }
+          ],
+          hand: '③ 응답하라 3편! ④ BTS 7명!'
+        },
+        {
+          owner: 'teen', tag: '중고등부 퀴즈 · ①②', role: '중고등부 친구가 내는 문제',
+          tiles: [
+            { badge: '① 중고등부 퀴즈', glyph: '①', digit: '8' },
+            { badge: '② 중고등부 퀴즈', glyph: '②', digit: '4' }
+          ],
+          hand: "① '억' 0은 8개! ② '할많하않' 4글자!"
+        }
+      ],
+      slots: [
+        { pos: 1, owner: 'teen', glyph: '①', digit: '8' },
+        { pos: 2, owner: 'teen', glyph: '②', digit: '4' },
+        { pos: 3, owner: 'youth', glyph: '③', digit: '3' },
+        { pos: 4, owner: 'youth', glyph: '④', digit: '7' }
+      ],
+      tip: '① → ② → ③ → ④ 순서로 네 답을 나란히 놓으면 두 번째 자물쇠가 열려요!'
+    }
+  };
+
+  /* ───── 보물찾기 점수 데이터 (코드 G4T7V9 · Z8B3L5 · C6J9D2) ───── */
+  var TREASURES = {
+    'G4T7V9': {
+      tier: 'normal', emoji: '💎', kicker: '보물찾기 QR 적중!',
+      grade: '보석 보물', name: '반짝이는 보석 상자', points: 30,
+      label: '💎 보석 보물 +30점',
+      note: '보물찾기 QR을 찾아냈어요! 팀원 확인용 화면이니 진행자에게 보여 주세요.'
+    },
+    'Z8B3L5': {
+      tier: 'gold', emoji: '🎁', kicker: '보물찾기 QR 적중!',
+      grade: '황금 보물', name: '황금 보물 상자', points: 50,
+      label: '🎁 황금 보물 +50점',
+      note: '가장 큰 점수가 든 황금 보물을 찾았어요! 진행자에게 이 화면을 보여 주세요.'
+    },
+    'C6J9D2': {
+      tier: 'mission', emoji: '⚡', kicker: '보너스 미션 성공!',
+      grade: '보너스 미션 보물', name: '번개 합동 미션 상자', points: 20, mission: true,
+      label: '⚡ 합동 미션 보물 +20점',
+      note: '팀원들(청년부 + 중고등부)이 함께 이 화면을 보여 주면 점수가 인정돼요!'
+    }
+  };
+
+  /* ───── 상태 ───── */
+  var state = {
+    team: null,
+    view: 'scanner',      // 'scanner' | 'result'
+    currentCode: null,
+    escapeUnlocked: false,
+    pendingCode: null,
+    lastRaw: '',
+    lastRawAt: 0,
+    currentEventId: null,         // 지금 결과 화면에 보이는 이벤트 id (보물 승인 추적용)
+    currentTreasureStatus: '',    // 'pending' | 'approved' | 'rejected'
+    teamEvents: []                // 팀 이벤트 상태 (action=teamState · 로컬 공유 저장소)
+  };
+
+  /* ───── DOM ───── */
+  function $(sel) { return document.querySelector(sel); }
+  var setupPanel = $('#setupPanel'), teamChips = $('#teamChips');
+  var confirmSetupBtn = $('#confirmSetupBtn'), setupNote = $('#setupNote');
+  var identityBar = $('#identityBar'), idTeam = $('#idTeam'), changeSetupBtn = $('#changeSetupBtn');
+  var teamScorePill = $('#teamScorePill'), teamScoreNum = $('#teamScoreNum');
+  var scannerPanel = $('#scannerPanel'), viewfinder = $('#viewfinder'), videoEl = $('#camVideo');
+  var vfLabel = $('#vfLabel'), startCamBtn = $('#startCamBtn'), stopCamBtn = $('#stopCamBtn');
+  var camNotice = $('#camNotice'), photoInput = $('#photoInput'), photoBtn = $('#photoBtn');
+  var codeForm = $('#codeForm'), codeInput = $('#codeInput'), scanFeedback = $('#scanFeedback');
+  var codeEntryBox = $('#codeEntryBox'), codeToggleBtn = $('#codeToggleBtn');
+  var resultPanel = $('#resultPanel'), resultCard = $('#resultCard'), sendStatusEl = $('#sendStatus');
+  var scanAgainBtn = $('#scanAgainBtn'), resultHomeBtn = $('#resultHomeBtn');
+  var historyList = $('#historyList'), historyEmpty = $('#historyEmpty'), modeChip = $('#modeChip');
+  var msgBanner = $('#msgBanner'), msgBannerText = $('#msgBannerText');
+  var hintChatBtn = $('#hintChatBtn'), hintChatBadge = $('#hintChatBadge');
+  var hintModal = $('#hintModal'), hintCloseBtn = $('#hintCloseBtn'), hintTeamChip = $('#hintTeamChip');
+  var hintModeNote = $('#hintModeNote'), hintMsgList = $('#hintMsgList'), hintMsgEmpty = $('#hintMsgEmpty');
+  var hintQuickRow = $('#hintQuickRow'), hintForm = $('#hintForm'), hintInput = $('#hintInput');
+  var hintSendBtn = $('#hintSendBtn'), hintStatus = $('#hintStatus'), hintStatusText = $('#hintStatusText'), hintCount = $('#hintCount');
+
+  /* ───── 작은 도우미 ───── */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function readJSON(key, fallback) {
+    try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+    catch (e) { return fallback; }
+  }
+  function writeJSON(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; }
+  }
+  function getDeviceId() {
+    var id = null;
+    try { id = localStorage.getItem(DEVICE_KEY); } catch (e) {}
+    if (!id) {
+      id = Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+      try { localStorage.setItem(DEVICE_KEY, id); } catch (e) {}
+    }
+    return id;
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function fmtTime(ts) {
+    var d = new Date(ts);
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function vibrate(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+  function showFeedback(msg) {
+    if (!msg) { scanFeedback.hidden = true; scanFeedback.textContent = ''; return; }
+    scanFeedback.hidden = false;
+    scanFeedback.textContent = msg;
+  }
+  function showNotice(msg) {
+    if (!msg) { camNotice.hidden = true; camNotice.textContent = ''; return; }
+    camNotice.hidden = false;
+    camNotice.textContent = msg;
+  }
+  function setModeChip() {
+    if (HAS_BACKEND) {
+      modeChip.textContent = '실시간 연동';
+      modeChip.classList.add('is-live');
+    } else {
+      modeChip.textContent = '로컬 모드';
+      modeChip.classList.remove('is-live');
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     QR 텍스트 → 코드 추출 (6자리 영문+숫자 · 대소문자 구분 없음)
+     · "H7K2M4" / "h7k2m4" 같은 6자리 코드 그대로
+     · "https://.../index.html?q=H7K2M4" 같은 링크 (?q= / ?code=)
+     · 텍스트 안에 코드가 들어 있는 경우도 허용 (영문·숫자 경계 기준)
+     ══════════════════════════════════════════════════════════════════════ */
+  var CODE_PATTERN = /^[A-Z0-9]{6}$/;
+
+  function parseCode(text) {
+    if (text == null) return null;
+    var s = String(text).trim();
+    if (!s) return null;
+    var q = null;
+    if (s.indexOf('?') >= 0 || s.indexOf('://') >= 0) {
+      try {
+        var u = new URL(s);
+        q = u.searchParams.get('q') || u.searchParams.get('code');
+      } catch (e) {
+        var m = s.match(/[?&#]q(?:uery)?=([A-Za-z0-9]{6})/);
+        if (m) q = m[1];
+      }
+    }
+    if (q == null && CODE_PATTERN.test(s.toUpperCase())) q = s;
+    if (q == null) {
+      var up = s.toUpperCase();
+      for (var i = 0; i < KNOWN_CODES.length; i++) {
+        var re = new RegExp('(^|[^A-Z0-9])' + KNOWN_CODES[i] + '([^A-Z0-9]|$)');
+        if (re.test(up)) { q = KNOWN_CODES[i]; break; }
+      }
+    }
+    if (q == null) return { code: null, raw: s };
+    q = String(q).trim().toUpperCase();
+    if (CODE_PATTERN.test(q)) return { code: q, raw: s };
+    return { code: null, raw: s };
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     스캔 기록 · 전송
+     ══════════════════════════════════════════════════════════════════════ */
+  function hasRecorded(code) {
+    var isTreasure = TREASURE_CODES.indexOf(code) >= 0;
+    var hist = readJSON(HISTORY_KEY, []);
+    if (Array.isArray(hist)) {
+      for (var i = hist.length - 1; i >= 0; i--) {
+        var h = hist[i];
+        if (!h || h.team !== state.team || h.code !== code) continue;
+        // 보물은 반려(rejected)된 요청이 있으면 다시 시도할 수 있다
+        if (isTreasure && h.status === 'rejected') continue;
+        return true;
+      }
+    }
+    if (isTreasure && Array.isArray(state.teamEvents)) {
+      // 다른 기기에서 이미 요청(pending)/승인(approved)된 보물도 중복 차단
+      for (var j = state.teamEvents.length - 1; j >= 0; j--) {
+        var e = state.teamEvents[j];
+        if (e && e.code === code && e.status !== 'rejected') return true;
+      }
+    }
+    return false;
+  }
+
+  // 같은 팀에서 아직 pending 이거나 approved 인 보물 이벤트 찾기 (없으면 null)
+  function findActiveTreasureEvent(code) {
+    var hist = readJSON(HISTORY_KEY, []);
+    if (Array.isArray(hist)) {
+      for (var i = hist.length - 1; i >= 0; i--) {
+        var h = hist[i];
+        if (h && h.team === state.team && h.code === code && h.status !== 'rejected') {
+          return { id: h.id, status: h.status || 'approved', ts: h.ts };
+        }
+      }
+    }
+    if (Array.isArray(state.teamEvents)) {
+      for (var j = state.teamEvents.length - 1; j >= 0; j--) {
+        var e = state.teamEvents[j];
+        if (e && e.code === code && e.id && e.status !== 'rejected') {
+          return { id: e.id, status: e.status || 'approved', ts: e.ts };
+        }
+      }
+    }
+    return null;
+  }
+
+  function buildEvent(code, kind, label, points) {
+    return {
+      id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),
+      team: state.team,
+      teamName: TEAMS[state.team] || state.team,
+      dept: 'team',
+      deptName: '',
+      code: code,
+      kind: kind,
+      label: label,
+      points: Number(points) || 0,
+      ts: Date.now(),
+      iso: new Date().toISOString(),
+      device: getDeviceId(),
+      source: 'participant',
+      status: kind === 'treasure' ? 'pending' : 'approved'
+    };
+  }
+
+  function pushLimited(key, evt, max) {
+    var list = readJSON(key, []);
+    if (!Array.isArray(list)) list = [];
+    list.push(evt);
+    if (list.length > max) list = list.slice(list.length - max);
+    writeJSON(key, list);
+  }
+
+  function setSendStatus(kind, text) {
+    if (!sendStatusEl) return;
+    if (!text) { sendStatusEl.hidden = true; sendStatusEl.textContent = ''; return; }
+    sendStatusEl.hidden = false;
+    sendStatusEl.textContent = text;
+    sendStatusEl.className = 'send-status ' + (kind ? 'is-' + kind : '');
+  }
+
+  function recordOnce(code, kind, label, points) {
+    if (hasRecorded(code)) return { duplicate: true };
+    var evt = buildEvent(code, kind, label, points);
+    pushLimited(HISTORY_KEY, evt, 200);
+    pushLimited(LOCAL_EVENTS_KEY, evt, 500);
+    renderHistory();
+    if (!HAS_BACKEND) {
+      setSendStatus('warn', '💾 로컬 시연 모드 — 이 기기에만 저장됐어요. (Apps Script 또는 Firebase를 연결하면 진행자 화면으로 실시간 전송됩니다)');
+    } else {
+      postToDB(evt);
+    }
+    return { duplicate: false, evt: evt };
+  }
+
+  /* ⏳ 보물 QR — 점수를 바로 주지 않고 진행자 승인 대기(pending)로 기록 */
+  function recordTreasure(code) {
+    if (hasRecorded(code)) return { duplicate: true };
+    var T = TREASURES[code];
+    var evt = buildEvent(code, 'treasure', T.label, T.points);
+    evt.status = 'pending';
+    pushLimited(HISTORY_KEY, evt, 200);
+    pushLimited(LOCAL_EVENTS_KEY, evt, 500);
+    renderHistory();
+    if (!HAS_BACKEND) {
+      setSendStatus('warn', '💾 로컬 시연 모드 — 진행자가 admin.html에서 ✅ 승인하면 점수가 인정돼요.');
+    } else {
+      postToDB(evt);
+    }
+    return { duplicate: false, evt: evt };
+  }
+
+  /* 이벤트 1건을 백엔드로 전송 — APPS_SCRIPT_URL 우선, 없으면 Firebase */
+  function sendEventHTTP(evt) {
+    if (APPS_SCRIPT_URL) {
+      var payload = {};
+      for (var k in evt) { if (Object.prototype.hasOwnProperty.call(evt, k)) payload[k] = evt[k]; }
+      payload.action = 'event';
+      return fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      }).then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      });
+    }
+    return fetch(FIREBASE_DB_URL + '/events.json', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(evt)
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+    });
+  }
+
+  function postToDB(evt) {
+    setSendStatus('', '📡 진행자 화면으로 전송 중…');
+    sendEventHTTP(evt).then(function () {
+      if (evt.kind === 'treasure' && evt.status === 'pending') {
+        setSendStatus('warn', '⏳ 진행자 승인 대기 중이에요! 진행자가 확인하면 점수가 올라가요.');
+      } else {
+        setSendStatus('ok', '✅ 진행자 화면으로 전송됐어요!');
+      }
+      flushPending();
+    }).catch(function () {
+      pushLimited(PENDING_KEY, evt, 100);
+      setSendStatus('warn', '⚠️ 전송 대기 중 — 인터넷이 연결되면 자동으로 다시 보냅니다.');
+    });
+  }
+
+  async function flushPending() {
+    if (!HAS_BACKEND) return;
+    var q = readJSON(PENDING_KEY, []);
+    if (!Array.isArray(q) || !q.length) return;
+    var rest = [];
+    for (var i = 0; i < q.length; i++) {
+      try {
+        await sendEventHTTP(q[i]);
+      } catch (e) { rest.push(q[i]); }
+    }
+    writeJSON(PENDING_KEY, rest);
+    if (!rest.length) setSendStatus('ok', '✅ 밀린 기록까지 모두 전송됐어요!');
+  }
+
+  function renderHistory() {
+    var hist = readJSON(HISTORY_KEY, []);
+    if (!Array.isArray(hist)) hist = [];
+    var mine = hist.filter(function (e) { return e && e.team === state.team; });
+    if (!mine.length) {
+      historyList.innerHTML = '';
+      historyEmpty.hidden = false;
+      return;
+    }
+    historyEmpty.hidden = true;
+    var items = mine.slice(-20).reverse();
+    historyList.innerHTML = items.map(function (e) {
+      var isTreasure = e.kind === 'treasure' || TREASURE_CODES.indexOf(e.code) >= 0;
+      var st = e.status || 'approved';
+      var pts = '';
+      if (Number(e.points) > 0 && (!isTreasure || st === 'approved')) {
+        pts = '<span class="h-pts">+' + e.points + '</span>';
+      }
+      var stTag = '';
+      if (isTreasure && st === 'pending') stTag = '<span class="h-state is-pending">⏳ 승인 대기</span>';
+      else if (isTreasure && st === 'rejected') stTag = '<span class="h-state is-rejected">❌ 반려</span>';
+      return '<li><span class="h-time">' + fmtTime(e.ts) + '</span>' +
+        '<span class="mini-chip team-' + teamNum(e.team) + '">' + esc(e.teamName || '') + '</span>' +
+        '<span class="h-label">' + esc(e.label || e.code) + '</span>' + stTag + pts + '</li>';
+    }).join('');
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     팀 선택 (팀 단위 — 부서 선택 없음)
+     ══════════════════════════════════════════════════════════════════════ */
+  function loadSavedSetup() {
+    try {
+      var t = localStorage.getItem(TEAM_KEY);
+      if (t && TEAMS[t]) state.team = t;
+      localStorage.removeItem('rec_dept');   // 예전 부서 선택 값 정리
+    } catch (e) {}
+    var pt = PARAMS.get('team');
+    if (pt && TEAMS[pt]) state.team = pt;
+  }
+
+  function renderSetupChips() {
+    Array.prototype.forEach.call(teamChips.querySelectorAll('.pick-chip'), function (b) {
+      b.classList.toggle('is-picked', b.getAttribute('data-team') === state.team);
+      b.setAttribute('aria-pressed', b.getAttribute('data-team') === state.team ? 'true' : 'false');
+    });
+    confirmSetupBtn.disabled = !state.team;
+    if (state.pendingCode) {
+      setupNote.textContent = '팀을 선택하면 스캔한 QR(' + state.pendingCode + ') 카드가 바로 열려요!';
+    } else {
+      setupNote.textContent = '팀을 고르면 바로 시작돼요. 방탈출 힌트 카드는 청년부·중고등부 단서가 한 화면에 함께 나와요!';
+    }
+  }
+
+  function renderIdentity() {
+    if (state.team) {
+      identityBar.hidden = false;
+      idTeam.textContent = TEAMS[state.team];
+      idTeam.className = 'mini-chip team-' + teamNum(state.team);
+      renderHistory();
+    } else {
+      identityBar.hidden = true;
+    }
+    updateUploadIdentity();
+  }
+
+  function applySetup() {
+    try {
+      localStorage.setItem(TEAM_KEY, state.team || '');
+    } catch (e) {}
+    setupPanel.hidden = true;
+    renderIdentity();
+    resetMessagesForTeam();
+    if (state.pendingCode) {
+      var c = state.pendingCode;
+      state.pendingCode = null;
+      openCode(c);
+    } else {
+      // 팀을 바꿨다면 이전 팀의 결과 카드는 닫고 스캐너로 돌아간다
+      state.currentCode = null;
+      state.escapeUnlocked = false;
+      state.view = 'scanner';
+      setSendStatus('', '');
+      updateScannerVisibility();
+    }
+  }
+
+  function updateScannerVisibility() {
+    var ready = !!state.team;
+    if (state.view === 'scanner') {
+      scannerPanel.hidden = !ready;
+      resultPanel.hidden = true;
+    } else {
+      scannerPanel.hidden = true;
+      resultPanel.hidden = false;
+    }
+  }
+
+  teamChips.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-team]');
+    if (!b) return;
+    state.team = b.getAttribute('data-team');
+    renderSetupChips();
+  });
+  confirmSetupBtn.addEventListener('click', function () {
+    if (!state.team) return;
+    applySetup();
+  });
+  changeSetupBtn.addEventListener('click', function () {
+    setupPanel.hidden = false;
+    renderSetupChips();
+    setupPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  /* ══════════════════════════════════════════════════════════════════════
+     카메라 · QR 스캐너 (BarcodeDetector 우선 → jsQR CDN 폴백)
+     ══════════════════════════════════════════════════════════════════════ */
+  var JSQR_CDN = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+  var cam = {
+    stream: null,
+    mode: null,        // 'bd' | 'jsqr' | null
+    detector: null,
+    loop: false,
+    timer: 0,
+    starting: false
+  };
+  var jsQrCanvas = document.createElement('canvas');
+  var jsQrCtx = jsQrCanvas.getContext('2d', { willReadFrequently: true });
+
+  function loadJsQR() {
+    return new Promise(function (resolve, reject) {
+      if (window.jsQR) { resolve(window.jsQR); return; }
+      var existing = document.getElementById('jsqr-cdn-script');
+      if (existing) {
+        existing.addEventListener('load', function () { window.jsQR ? resolve(window.jsQR) : reject(new Error('jsQR missing')); });
+        existing.addEventListener('error', function () { reject(new Error('jsQR load error')); });
+        return;
+      }
+      var s = document.createElement('script');
+      s.id = 'jsqr-cdn-script';
+      s.src = JSQR_CDN;
+      s.async = true;
+      s.onload = function () { window.jsQR ? resolve(window.jsQR) : reject(new Error('jsQR missing')); };
+      s.onerror = function () { reject(new Error('jsQR load error')); };
+      document.head.appendChild(s);
+      setTimeout(function () { if (!window.jsQR) reject(new Error('jsQR timeout')); }, 9000);
+    });
+  }
+
+  function setCamUi(mode) {
+    // mode: 'idle' | 'starting' | 'running'
+    startCamBtn.hidden = (mode !== 'idle');
+    stopCamBtn.hidden = (mode === 'idle');
+    viewfinder.classList.toggle('is-live', mode === 'running');
+    if (mode === 'idle') vfLabel.textContent = '카메라 대기 중';
+    else if (mode === 'starting') vfLabel.textContent = '카메라 준비 중…';
+    else if (mode === 'running') vfLabel.textContent = (cam.mode === 'bd') ? 'QR을 비춰 주세요 · 실시간 인식 중' : 'QR을 비춰 주세요 · 스캔 중';
+  }
+
+  function camErrorMessage(err) {
+    var name = (err && err.name) || '';
+    if (name === 'NotAllowedError' || name === 'SecurityError' || name === 'PermissionDeniedError') {
+      return '카메라 권한이 거부됐어요. 주소창의 🔒 설정에서 카메라를 허용하거나, 아래 「사진 찍어서 QR 인식」 또는 「QR이 안 찍히나요? (코드 직접 입력)」을 이용해 주세요.';
+    }
+    if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+      return '카메라를 찾을 수 없어요. 아래 「사진 찍어서 QR 인식」 또는 「QR이 안 찍히나요? (코드 직접 입력)」을 이용해 주세요.';
+    }
+    if (name === 'NotReadableError' || name === 'TrackStartError') {
+      return '다른 앱이 카메라를 사용 중이에요. 카메라 앱을 닫고 다시 눌러 보세요.';
+    }
+    return '카메라를 열지 못했어요. 아래 「사진 찍어서 QR 인식」 또는 「QR이 안 찍히나요? (코드 직접 입력)」을 이용해 주세요.';
+  }
+
+  async function startCamera() {
+    if (cam.starting) return;
+    if (cam.stream) { startLoop(); return; }
+    showNotice('');
+    showFeedback('');
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showNotice('이 브라우저에서는 실시간 카메라를 열 수 없어요. 아래 「사진 찍어서 QR 인식」 또는 「QR이 안 찍히나요? (코드 직접 입력)」을 이용해 주세요.');
+      return;
+    }
+
+    cam.starting = true;
+    setCamUi('starting');
+
+    try {
+      try {
+        cam.stream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
+        });
+      } catch (inner) {
+        if (inner && (inner.name === 'OverconstrainedError' || inner.name === 'ConstraintNotSatisfiedError' || inner.name === 'TypeError')) {
+          cam.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true });
+        } else {
+          throw inner;
+        }
+      }
+    } catch (err) {
+      cam.starting = false;
+      setCamUi('idle');
+      showNotice(camErrorMessage(err));
+      return;
+    }
+
+    try {
+      videoEl.srcObject = cam.stream;
+      await videoEl.play();
+    } catch (e) { /* iOS 일부는 자동재생 지연 — detect 루프에서 readyState 확인 */ }
+
+    // 인식 방식 선택: BarcodeDetector 우선 → jsQR 폴백
+    cam.mode = null;
+    cam.detector = null;
+    if ('BarcodeDetector' in window && typeof BarcodeDetector.getSupportedFormats === 'function') {
+      try {
+        var formats = await BarcodeDetector.getSupportedFormats();
+        if (formats && formats.indexOf('qr_code') >= 0) {
+          cam.detector = new BarcodeDetector({ formats: ['qr_code'] });
+          cam.mode = 'bd';
+        }
+      } catch (e) { /* 다음 폴백 시도 */ }
+    }
+    if (!cam.mode) {
+      try {
+        await loadJsQR();
+        cam.mode = 'jsqr';
+      } catch (e) {
+        cam.mode = null;
+      }
+    }
+    if (!cam.mode) {
+      cam.starting = false;
+      stopCamera();
+      showNotice('QR 자동 인식 모듈을 불러오지 못했어요. 아래 「사진 찍어서 QR 인식」 또는 「QR이 안 찍히나요? (코드 직접 입력)」을 이용해 주세요.');
+      return;
+    }
+
+    cam.starting = false;
+    setCamUi('running');
+    startLoop();
+  }
+
+  function startLoop() {
+    if (!cam.stream || !cam.mode) return;
+    if (cam.loop) return;
+    cam.loop = true;
+    setCamUi('running');
+    scheduleTick(cam.mode === 'bd' ? 150 : 240);
+  }
+
+  function stopLoop() {
+    cam.loop = false;
+    clearTimeout(cam.timer);
+    cam.timer = 0;
+  }
+
+  function stopCamera() {
+    stopLoop();
+    if (cam.stream) {
+      try { cam.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+      cam.stream = null;
+    }
+    try { videoEl.pause(); } catch (e) {}
+    videoEl.srcObject = null;
+    cam.mode = null;
+    cam.detector = null;
+    cam.starting = false;
+    setCamUi('idle');
+  }
+
+  function scheduleTick(ms) {
+    clearTimeout(cam.timer);
+    cam.timer = setTimeout(tick, ms);
+  }
+
+  async function tick() {
+    if (!cam.loop) return;
+    var raw = null;
+    try {
+      if (videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
+        if (cam.mode === 'bd' && cam.detector) {
+          var codes = await cam.detector.detect(videoEl);
+          if (codes && codes.length) raw = codes[0].rawValue || codes[0].rawData;
+        } else if (cam.mode === 'jsqr' && window.jsQR) {
+          raw = decodeVideoWithJsQR();
+        }
+      }
+    } catch (e) { /* 프레임 디코딩 오류는 무시하고 계속 스캔 */ }
+
+    if (raw) {
+      var handled = onRawDetected(String(raw));
+      if (!handled && cam.loop) scheduleTick(cam.mode === 'bd' ? 150 : 240);
+      return; // 결과 처리 시 루프 중지
+    }
+    if (cam.loop) scheduleTick(cam.mode === 'bd' ? 150 : 240);
+  }
+
+  function decodeVideoWithJsQR() {
+    var vw = videoEl.videoWidth, vh = videoEl.videoHeight;
+    if (!vw || !vh) return null;
+    // 화면 중앙 정사각형(약 84%)을 잘라 최대 640px 캔버스에 그려 빠르게 디코딩
+    var side = Math.floor(Math.min(vw, vh) * 0.84);
+    var sx = Math.floor((vw - side) / 2), sy = Math.floor((vh - side) / 2);
+    var out = Math.min(640, side);
+    if (jsQrCanvas.width !== out || jsQrCanvas.height !== out) {
+      jsQrCanvas.width = out;
+      jsQrCanvas.height = out;
+    }
+    jsQrCtx.drawImage(videoEl, sx, sy, side, side, 0, 0, out, out);
+    var img = jsQrCtx.getImageData(0, 0, out, out);
+    var res = window.jsQR(img.data, out, out, { inversionAttempts: 'attemptBoth' });
+    return (res && res.data) ? res.data : null;
+  }
+
+  /* ───── 사진 찍어서 인식 폴백 ───── */
+  photoBtn.addEventListener('click', function () { photoInput.click(); });
+
+  photoInput.addEventListener('change', function () {
+    var file = photoInput.files && photoInput.files[0];
+    if (!file) return;
+    handlePhoto(file);
+    photoInput.value = '';
+  });
+
+  function loadImageFile(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('image load error')); };
+      img.src = url;
+    });
+  }
+
+  function drawScaledToCanvas(img, maxSide, rotateDeg) {
+    var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    var scale = Math.min(1, maxSide / Math.max(iw, ih));
+    var w = Math.max(1, Math.round(iw * scale)), h = Math.max(1, Math.round(ih * scale));
+    var cv = document.createElement('canvas');
+    var ctx = cv.getContext('2d', { willReadFrequently: true });
+    if (rotateDeg) {
+      cv.width = h; cv.height = w;
+      ctx.translate(cv.width / 2, cv.height / 2);
+      ctx.rotate(rotateDeg * Math.PI / 180);
+      ctx.drawImage(img, -w / 2, -h / 2, w, h);
+    } else {
+      cv.width = w; cv.height = h;
+      ctx.drawImage(img, 0, 0, w, h);
+    }
+    return cv;
+  }
+
+  async function decodeCanvasWithJsQR(canvas) {
+    if (!window.jsQR) return null;
+    var ctx = canvas.getContext('2d', { willReadFrequently: true });
+    var data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    var res = window.jsQR(data.data, canvas.width, canvas.height, { inversionAttempts: 'attemptBoth' });
+    return (res && res.data) ? res.data : null;
+  }
+
+  async function handlePhoto(file) {
+    showFeedback('사진에서 QR을 찾고 있어요…');
+    try {
+      var img = await loadImageFile(file);
+      var raw = null;
+
+      // 1순위: BarcodeDetector (지원 기기)
+      if ('BarcodeDetector' in window && typeof BarcodeDetector.getSupportedFormats === 'function') {
+        try {
+          var formats = await BarcodeDetector.getSupportedFormats();
+          if (formats && formats.indexOf('qr_code') >= 0) {
+            var det = new BarcodeDetector({ formats: ['qr_code'] });
+            var cv0 = drawScaledToCanvas(img, 1200, 0);
+            var found = await det.detect(cv0);
+            if (found && found.length) raw = found[0].rawValue || null;
+          }
+        } catch (e) { /* jsQR 폴백으로 진행 */ }
+      }
+
+      // 2순위: jsQR (0° → 90° → 180° → 270° 회전 재시도)
+      if (!raw) {
+        try { await loadJsQR(); } catch (e) { /* CDN 실패 시 아래 실패 안내 */ }
+        if (window.jsQR) {
+          var rotations = [0, 90, 180, 270];
+          for (var i = 0; i < rotations.length && !raw; i++) {
+            var cv = drawScaledToCanvas(img, 1000, rotations[i]);
+            raw = await decodeCanvasWithJsQR(cv);
+          }
+        }
+      }
+
+      if (!raw) {
+        showFeedback('사진에서 QR을 인식하지 못했어요. 밝은 곳에서 QR을 가까이 크게 찍어 다시 시도해 주세요.');
+        return;
+      }
+      showFeedback('');
+      onRawDetected(String(raw));
+    } catch (e) {
+      showFeedback('사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요.');
+    }
+  }
+
+  /* 코드 직접 입력 — 평소엔 숨겨 두고, "QR이 안 찍히나요?" 를 눌렀을 때만 펼침 */
+  function setCodeEntryOpen(open) {
+    codeEntryBox.hidden = !open;
+    codeToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    codeToggleBtn.textContent = open ? '코드 입력 닫기' : 'QR이 안 찍히나요? (코드 직접 입력)';
+    if (open) { try { codeInput.focus(); } catch (e) {} }
+  }
+  codeToggleBtn.addEventListener('click', function () {
+    setCodeEntryOpen(codeEntryBox.hidden);
+  });
+
+  codeForm.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var v = String(codeInput.value || '').trim().toUpperCase().replace(/\s+/g, '');
+    if (!CODE_PATTERN.test(v)) {
+      showFeedback('6자리 영문·숫자 코드를 입력해 주세요. (대소문자 상관없어요)');
+      return;
+    }
+    if (KNOWN_CODES.indexOf(v) < 0) {
+      showFeedback('이 게임의 QR 코드가 아니에요. 진행자에게 문의해 주세요.');
+      return;
+    }
+    showFeedback('');
+    codeInput.value = '';
+    codeInput.blur();
+    onRawDetected(v);
+  });
+
+  startCamBtn.addEventListener('click', function () { startCamera(); });
+  stopCamBtn.addEventListener('click', function () {
+    stopCamera();
+    showNotice('');
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      stopLoop();
+    } else if (cam.stream && cam.mode && state.view === 'scanner' && !scannerPanel.hidden) {
+      startLoop();
+    }
+  });
+  window.addEventListener('pagehide', stopCamera);
+
+  /* ══════════════════════════════════════════════════════════════════════
+     스캔 결과 처리
+     ══════════════════════════════════════════════════════════════════════ */
+  function onRawDetected(raw) {
+    var now = Date.now();
+    if (raw === state.lastRaw && now - state.lastRawAt < 2200) return false; // 같은 QR 연속 감지 디바운스
+    state.lastRaw = raw;
+    state.lastRawAt = now;
+    stopLoop();
+
+    var parsed = parseCode(raw);
+    if (!parsed.code) {
+      vibrate(120);
+      showUnknown(parsed.raw || raw);
+      return true;
+    }
+    if (KNOWN_CODES.indexOf(parsed.code) < 0) {
+      vibrate(120);
+      showUnknown(parsed.raw || raw);
+      return true;
+    }
+    vibrate(60);
+    openCode(parsed.code);
+    return true;
+  }
+
+  function showResultView() {
+    state.view = 'result';
+    updateScannerVisibility();
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+  }
+
+  function showScannerView() {
+    state.view = 'scanner';
+    updateScannerVisibility();
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+  }
+
+  function openCode(code) {
+    if (!state.team) {
+      // 팀을 아직 고르지 않았다면 잠시 보관하고 선택창을 띄운다
+      state.pendingCode = code;
+      setupPanel.hidden = false;
+      renderSetupChips();
+      updateScannerVisibility();
+      scannerPanel.hidden = true;
+      resultPanel.hidden = true;
+      setupPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    state.currentCode = code;
+    state.escapeUnlocked = false;
+    state.currentEventId = null;
+    state.currentTreasureStatus = '';
+    pw = '';
+    showResultView();
+    setSendStatus('', '');
+
+    if (HINT_CODES.indexOf(code) >= 0) {
+      resultCard.innerHTML = renderHintCard(code);
+      var H = HINTS[code];
+      var rec = recordOnce(code, 'hint', H.label, 0);
+      if (rec.duplicate) setSendStatus('dup', '이 팀에서 이미 기록된 힌트예요 · 중복으로 보내지 않았어요.');
+      return;
+    }
+    if (TREASURE_CODES.indexOf(code) >= 0) {
+      // ⏳ 보물 승인제 — 이미 pending/approved 인 요청이 있으면 중복 전송하지 않고 그 상태를 보여 줌
+      var active = findActiveTreasureEvent(code);
+      if (active) {
+        state.currentEventId = active.id;
+        state.currentTreasureStatus = active.status;
+        resultCard.innerHTML = renderTreasureCard(code, active.status);
+        setSendStatus('dup', '이 팀에서 이미 ' + (active.status === 'approved' ? '승인된' : '요청한') + ' 보물이에요 · 중복으로 보내지 않았어요.');
+        return;
+      }
+      var recT = recordTreasure(code);
+      if (recT.duplicate) {
+        var act2 = findActiveTreasureEvent(code);
+        var st2 = act2 ? act2.status : 'pending';
+        state.currentEventId = act2 ? act2.id : null;
+        state.currentTreasureStatus = st2;
+        resultCard.innerHTML = renderTreasureCard(code, st2);
+        setSendStatus('dup', '이 팀에서 이미 기록된 보물이에요 · 중복으로 보내지 않았어요.');
+        return;
+      }
+      state.currentEventId = recT.evt.id;
+      state.currentTreasureStatus = 'pending';
+      resultCard.innerHTML = renderTreasureCard(code, 'pending');
+      return;
+    }
+    if (code === ESCAPE_CODE) {
+      renderEscapeCard();
+    }
+  }
+
+  function renderHintCard(code) {
+    var H = HINTS[code];
+    var parts = H.parts.map(function (P) {
+      var tiles = P.tiles.map(function (t) {
+        return '<div class="hint-tile">' +
+          '<span class="tile-badge">' + esc(t.badge) + '</span>' +
+          '<span class="tile-row"><span class="tile-glyph">' + esc(t.glyph) + '</span>' +
+          '<span class="tile-digit">' + esc(t.digit) + '</span></span>' +
+          '</div>';
+      }).join('');
+      return '<div class="hint-part is-' + esc(P.owner) + '">' +
+        '<span class="part-tag">' + esc(P.tag) + '</span>' +
+        '<span class="part-role">' + esc(P.role) + '</span>' +
+        '<div class="part-tiles">' + tiles + '</div>' +
+        '<p class="part-hand">' + esc(P.hand) + '</p>' +
+        '</div>';
+    }).join('');
+    var slots = H.slots.map(function (s) {
+      return '<li class="slot is-' + esc(s.owner) + '">' +
+        '<span class="slot-pos">' + s.pos + '</span>' +
+        '<span class="slot-glyph">' + esc(s.glyph || '') + '</span>' +
+        '<span class="slot-digit">' + esc(s.digit) + '</span>' +
+        '<span class="slot-owner">' + esc(DEPTS[s.owner] || '') + '</span></li>';
+    }).join('');
+    return '<div class="card hint-card">' +
+      '<div class="card-head"><span class="qr-chip">QR #' + esc(code) + '</span><span class="dept-tag">' + esc(H.tag) + '</span></div>' +
+      '<p class="kicker">' + esc(H.kicker) + '</p>' +
+      '<h2>' + esc(H.title) + '</h2>' +
+      '<p class="lead">' + esc(H.lead) + '</p>' +
+      '<div class="hint-parts">' + parts + '</div>' +
+      '<ol class="slots">' + slots + '</ol>' +
+      '<p class="tip-note">💡 ' + esc(H.tip) + '</p>' +
+      '<span class="stamp">힌트 획득!</span>' +
+      '</div>';
+  }
+
+  function renderTreasureCard(code, status) {
+    var T = TREASURES[code];
+    var st = (status === 'approved' || status === 'rejected') ? status : 'pending';
+    var statusHtml = '';
+    if (st === 'pending') {
+      statusHtml = '<div class="approval-box is-pending" role="status">' +
+        '<span class="approval-icon" aria-hidden="true">⏳</span>' +
+        '<div class="approval-copy"><strong>진행자 승인 대기 중이에요!</strong>' +
+        '<span>진행자가 확인하면 점수가 올라가요. 이 화면 그대로 잠시만 기다려 주세요.</span></div>' +
+        '</div>';
+    } else if (st === 'approved') {
+      statusHtml = '<div class="approval-box is-approved" role="status">' +
+        '<span class="approval-icon" aria-hidden="true">🎉</span>' +
+        '<div class="approval-copy"><strong>승인 완료! +' + T.points + '점 획득!</strong>' +
+        '<span>진행자가 승인했어요. 점수가 팀 점수에 반영됐어요!</span></div>' +
+        '</div>';
+    } else {
+      statusHtml = '<div class="approval-box is-rejected" role="status">' +
+        '<span class="approval-icon" aria-hidden="true">❌</span>' +
+        '<div class="approval-copy"><strong>이번 요청은 반려되었어요</strong>' +
+        '<span>다시 시도할 수 있어요. 진행자에게 확인한 뒤 다시 요청해 주세요.</span></div>' +
+        '</div>' +
+        '<button type="button" class="btn soft wide treasure-retry-btn" data-retry-treasure="' + esc(code) + '">🔄 다시 요청하기</button>';
+    }
+    var stamp = st === 'approved' ? '승인 완료' : (st === 'rejected' ? '반려됨' : '승인 대기');
+    return '<div class="card treasure-card tier-' + esc(T.tier) + (T.mission ? ' has-upload' : '') + ' is-' + st + '">' +
+      '<div class="card-head"><span class="qr-chip">QR #' + esc(code) + '</span>' +
+      (T.mission ? '<span class="mission-tag">🤝 합동 미션</span>' : '<span class="dept-tag">보물</span>') + '</div>' +
+      '<p class="kicker">' + esc(T.kicker) + '</p>' +
+      '<div class="treasure-emoji" aria-hidden="true">' + T.emoji + '</div>' +
+      '<p class="grade">' + esc(T.grade) + '</p>' +
+      '<h2>' + esc(T.name) + '</h2>' +
+      '<div class="points"><span class="pts-num">+' + T.points + '</span><span class="pts-unit">PTS</span></div>' +
+      statusHtml +
+      '<p class="note">' + esc(T.note) + '</p>' +
+      (T.mission ? '<button type="button" class="btn pink mission-upload-btn" data-open-upload="합동 미션 인증">📸 합동 미션 인증 사진·동영상 올리기</button>' : '') +
+      '<span class="stamp">' + stamp + '</span>' +
+      '</div>';
+  }
+
+  /* ⏳ 반려된 보물 다시 요청 — 새 pending 이벤트로 다시 전송 */
+  function retryTreasure(code) {
+    if (TREASURE_CODES.indexOf(code) < 0) return;
+    var active = findActiveTreasureEvent(code);
+    if (active) {
+      state.currentEventId = active.id;
+      state.currentTreasureStatus = active.status;
+      resultCard.innerHTML = renderTreasureCard(code, active.status);
+      setSendStatus('dup', '이 팀에서 이미 ' + (active.status === 'approved' ? '승인된' : '요청한') + ' 보물이에요 · 중복으로 보내지 않았어요.');
+      return;
+    }
+    var rec = recordTreasure(code);
+    if (rec.duplicate) { setSendStatus('dup', '이 팀에서 이미 기록된 보물이에요 · 중복으로 보내지 않았어요.'); return; }
+    state.currentEventId = rec.evt.id;
+    state.currentTreasureStatus = 'pending';
+    resultCard.innerHTML = renderTreasureCard(code, 'pending');
+    setSendStatus('', '⏳ 다시 승인을 요청했어요! 진행자가 확인하면 점수가 올라가요.');
+  }
+
+  function renderUnknownCard(raw) {
+    var shown = String(raw || '').slice(0, 80);
+    resultCard.innerHTML = '<div class="card unknown-card">' +
+      '<div class="big-emoji" aria-hidden="true">❓</div>' +
+      '<p class="kicker">QR 인식 결과</p>' +
+      '<h2>알 수 없는 QR 코드예요</h2>' +
+      '<p class="lead">인식된 내용: <code>' + esc(shown) + '</code></p>' +
+      '<p class="note">이 게임의 QR 코드가 아니에요. 진행자에게 문의해 주세요.</p>' +
+      '</div>';
+    setSendStatus('', '');
+  }
+
+  function showUnknown(raw) {
+    state.currentCode = null;
+    state.escapeUnlocked = false;
+    showResultView();
+    renderUnknownCard(raw);
+  }
+
+  /* ───── QR #X9Q5W2 탈출 인증 (화면 안에서 입력하는 최종 비밀번호는 5271 그대로) ───── */
+  var pw = '';
+  var pwChecking = false;
+
+  function renderEscapeCard() {
+    pw = '';
+    pwChecking = false;
+    resultCard.innerHTML = '<div class="card escape-card">' +
+      '<div class="card-head"><span class="qr-chip">QR #' + esc(ESCAPE_CODE) + '</span><span class="dept-tag">최종 탈출 인증</span></div>' +
+      '<p class="kicker">방탈출 최종 탈출 인증</p>' +
+      '<h2>마지막 문의 비밀번호를 입력하세요</h2>' +
+      '<p class="lead">4자리 비밀번호를 맞히면 <b>보물찾기</b>가 해금돼요!<br>비밀번호는 방탈출을 풀며 얻은 네 자리 숫자예요.</p>' +
+      '<div class="pw-dots" id="pwDots" aria-label="비밀번호 4자리">' +
+        '<span class="pw-dot"></span><span class="pw-dot"></span><span class="pw-dot"></span><span class="pw-dot"></span>' +
+      '</div>' +
+      '<p class="pw-feedback" id="pwFeedback" role="status"></p>' +
+      '<div class="keypad" id="keypad">' +
+        '<button type="button" class="key-btn" data-key="1">1</button>' +
+        '<button type="button" class="key-btn" data-key="2">2</button>' +
+        '<button type="button" class="key-btn" data-key="3">3</button>' +
+        '<button type="button" class="key-btn" data-key="4">4</button>' +
+        '<button type="button" class="key-btn" data-key="5">5</button>' +
+        '<button type="button" class="key-btn" data-key="6">6</button>' +
+        '<button type="button" class="key-btn" data-key="7">7</button>' +
+        '<button type="button" class="key-btn" data-key="8">8</button>' +
+        '<button type="button" class="key-btn" data-key="9">9</button>' +
+        '<button type="button" class="key-btn" data-key="del" aria-label="지우기">⌫</button>' +
+        '<button type="button" class="key-btn" data-key="0">0</button>' +
+        '<button type="button" class="key-btn ok" data-key="ok">확인</button>' +
+      '</div>' +
+      '</div>';
+    updatePwDots();
+  }
+
+  function updatePwDots() {
+    var dots = document.querySelectorAll('#pwDots .pw-dot');
+    Array.prototype.forEach.call(dots, function (d, i) {
+      d.classList.toggle('is-filled', i < pw.length);
+    });
+  }
+
+  function setPwFeedback(msg, ok) {
+    var el = document.getElementById('pwFeedback');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.className = 'pw-feedback' + (ok ? ' is-ok' : '');
+  }
+
+  function tryEscape() {
+    if (state.currentCode !== ESCAPE_CODE || state.escapeUnlocked || pwChecking) return;
+    var fb = document.getElementById('pwFeedback');
+    if (pw.length < 4) {
+      setPwFeedback('4자리 비밀번호를 모두 입력해 주세요.', false);
+      return;
+    }
+    if (pw === ESCAPE_PASSWORD) {
+      pwChecking = true;
+      vibrate([60, 50, 120]);
+      state.escapeUnlocked = true;
+      renderEscapeSuccess();
+      var rec = recordOnce(ESCAPE_CODE, 'escape', '🔓 방탈출 탈출 성공 → 보물찾기 해금', 0);
+      if (rec.duplicate) setSendStatus('dup', '이 팀은 이미 탈출 인증이 기록돼 있어요 · 중복으로 보내지 않았어요.');
+    } else {
+      setPwFeedback('비밀번호가 맞지 않아요. 다시 확인해 주세요.', false);
+      pw = '';
+      updatePwDots();
+      if (fb) {
+        fb.classList.remove('shake');
+        void fb.offsetWidth;
+        fb.classList.add('shake');
+      }
+      vibrate(160);
+    }
+  }
+
+  function renderEscapeSuccess() {
+    resultCard.innerHTML = '<div class="card escape-success">' +
+      '<div class="card-head"><span class="qr-chip">QR #' + esc(ESCAPE_CODE) + '</span><span class="dept-tag">탈출 인증 완료</span></div>' +
+      '<div class="big-emoji" aria-hidden="true">🏆</div>' +
+      '<p class="kicker">방탈출 최종 탈출 인증</p>' +
+      '<h2>탈출 성공!</h2>' +
+      '<p class="lead">비밀의 다락방을 빠져나왔어요!</p>' +
+      '<div class="unlock-banner">🔓 보물찾기 해금 완료</div>' +
+      '<p class="note">이제 숨겨진 보물 QR을 찾아 스캔하세요!<br>💎 보석 +30 · 🎁 황금 +50 · ⚡ 합동 미션 +20</p>' +
+      '</div>';
+  }
+
+  resultCard.addEventListener('click', function (ev) {
+    var upBtn = ev.target.closest('[data-open-upload]');
+    if (upBtn) {
+      openUploadModal(upBtn.getAttribute('data-open-upload') || '자유 인증');
+      return;
+    }
+    var retryBtn = ev.target.closest('[data-retry-treasure]');
+    if (retryBtn) {
+      retryTreasure(retryBtn.getAttribute('data-retry-treasure'));
+      return;
+    }
+    var b = ev.target.closest('.key-btn');
+    if (!b) return;
+    if (state.currentCode !== ESCAPE_CODE || state.escapeUnlocked) return;
+    var k = b.getAttribute('data-key');
+    if (k === 'del') {
+      pw = pw.slice(0, -1);
+      setPwFeedback('', false);
+    } else if (k === 'ok') {
+      tryEscape();
+      return;
+    } else if (/^[0-9]$/.test(k) && pw.length < 4) {
+      pw += k;
+      setPwFeedback('', false);
+      vibrate(20);
+      updatePwDots();
+      if (pw.length === 4) setTimeout(tryEscape, 160);
+      return;
+    }
+    updatePwDots();
+  });
+
+  document.addEventListener('keydown', function (ev) {
+    if (msgState.open || upload.open) return;
+    if (state.view !== 'result' || state.currentCode !== ESCAPE_CODE || state.escapeUnlocked) return;
+    if (ev.key >= '0' && ev.key <= '9') {
+      if (pw.length < 4) { pw += ev.key; updatePwDots(); setPwFeedback('', false); if (pw.length === 4) setTimeout(tryEscape, 120); }
+    } else if (ev.key === 'Backspace') {
+      pw = pw.slice(0, -1); updatePwDots(); setPwFeedback('', false);
+    } else if (ev.key === 'Enter') {
+      tryEscape();
+    }
+  });
+
+  /* ───── 결과 화면 버튼 ───── */
+  scanAgainBtn.addEventListener('click', function () {
+    state.currentCode = null;
+    state.escapeUnlocked = false;
+    pw = '';
+    setSendStatus('', '');
+    showScannerView();
+    if (cam.stream && cam.mode) startLoop();
+  });
+  resultHomeBtn.addEventListener('click', function () {
+    state.currentCode = null;
+    state.escapeUnlocked = false;
+    pw = '';
+    setSendStatus('', '');
+    stopCamera();
+    showNotice('');
+    showScannerView();
+  });
+
+  /* ══════════════════════════════════════════════════════════════════════
+     📸 미션 사진·동영상 업로드 (진행자에게만 전송)
+     · APPS_SCRIPT_URL 설정 시 : Apps Script → 구글 드라이브(비공개) + 구글 시트
+     · 비어 있으면 로컬 테스트 모드 : 이 브라우저 IndexedDB 에 저장
+       → 같은 기기의 admin.html '인증 사진·동영상함'에서 바로 확인 가능
+     ══════════════════════════════════════════════════════════════════════ */
+  var uploadModal = $('#uploadModal'), uploadFormWrap = $('#uploadFormWrap'), uploadDone = $('#uploadDone');
+  var uploadCloseBtn = $('#uploadCloseBtn'), uploadTeamChip = $('#uploadTeamChip');
+  var missionChips = $('#missionChips'), uploadMemo = $('#uploadMemo');
+  var mediaCaptureInput = $('#mediaCaptureInput'), mediaCaptureBtn = $('#mediaCaptureBtn');
+  var mediaPickInput = $('#mediaPickInput'), mediaPickBtn = $('#mediaPickBtn');
+  var mediaPreview = $('#mediaPreview'), mediaPreviewBody = $('#mediaPreviewBody');
+  var mediaFileName = $('#mediaFileName'), mediaFileInfo = $('#mediaFileInfo'), mediaRemoveBtn = $('#mediaRemoveBtn');
+  var uploadFeedback = $('#uploadFeedback'), mediaSubmitBtn = $('#mediaSubmitBtn'), homeUploadBtn = $('#homeUploadBtn');
+
+  var upload = {
+    mission: '자유 인증',
+    kind: '', mime: '', filename: '', size: 0,
+    dataUrl: '', blob: null, previewUrl: '',
+    busy: false, open: false
+  };
+
+  /* ── IndexedDB (로컬 테스트 모드 저장소 — admin.html 과 같은 DB/스토어) ── */
+  function openMediaDB() {
+    return new Promise(function (resolve, reject) {
+      if (!('indexedDB' in window)) { reject(new Error('indexedDB unavailable')); return; }
+      var req = indexedDB.open(MEDIA_DB_NAME, 1);
+      req.onupgradeneeded = function () {
+        var db = req.result;
+        if (!db.objectStoreNames.contains(MEDIA_STORE)) {
+          var os = db.createObjectStore(MEDIA_STORE, { keyPath: 'id' });
+          os.createIndex('ts', 'ts', { unique: false });
+        }
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error || new Error('indexedDB open error')); };
+    });
+  }
+  function idbPutMedia(rec) {
+    return openMediaDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(MEDIA_STORE, 'readwrite');
+        tx.objectStore(MEDIA_STORE).put(rec);
+        tx.oncomplete = function () { db.close(); resolve(true); };
+        tx.onerror = function () { db.close(); reject(tx.error || new Error('indexedDB put error')); };
+        tx.onabort = function () { db.close(); reject(tx.error || new Error('indexedDB put aborted')); };
+      });
+    });
+  }
+
+  function fmtBytes(n) {
+    n = Number(n) || 0;
+    if (n >= 1024 * 1024) return (Math.round(n / 1024 / 1024 * 10) / 10) + 'MB';
+    if (n >= 1024) return Math.round(n / 1024) + 'KB';
+    return n + 'B';
+  }
+
+  function blobToBase64(blob) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        var s = String(reader.result || '');
+        var i = s.indexOf(',');
+        resolve(i >= 0 ? s.slice(i + 1) : s);
+      };
+      reader.onerror = function () { reject(reader.error || new Error('file read error')); };
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  function updateUploadIdentity() {
+    if (!uploadTeamChip) return;
+    if (state.team) {
+      uploadTeamChip.textContent = TEAMS[state.team];
+      uploadTeamChip.className = 'mini-chip team-' + teamNum(state.team);
+    } else {
+      uploadTeamChip.textContent = '팀 미선택';
+      uploadTeamChip.className = 'mini-chip';
+    }
+  }
+
+  function setUploadFeedback(msg) {
+    if (!uploadFeedback) return;
+    if (!msg) { uploadFeedback.hidden = true; uploadFeedback.textContent = ''; return; }
+    uploadFeedback.hidden = false;
+    uploadFeedback.textContent = msg;
+  }
+
+  function renderMissionChips() {
+    if (!missionChips) return;
+    Array.prototype.forEach.call(missionChips.querySelectorAll('.mission-chip'), function (b) {
+      var on = b.getAttribute('data-mission') === upload.mission;
+      b.classList.toggle('is-picked', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function refreshSubmitBtn() {
+    if (!mediaSubmitBtn) return;
+    mediaSubmitBtn.disabled = upload.busy || !upload.kind;
+    mediaSubmitBtn.textContent = upload.busy ? '📤 진행자에게 전송 중…' : '🔒 진행자에게 전송하기';
+  }
+
+  function resetUploadForm(keepMission) {
+    upload.kind = ''; upload.mime = ''; upload.filename = ''; upload.size = 0;
+    upload.dataUrl = ''; upload.blob = null;
+    if (upload.previewUrl) { try { URL.revokeObjectURL(upload.previewUrl); } catch (e) {} upload.previewUrl = ''; }
+    if (mediaPreviewBody) mediaPreviewBody.innerHTML = '';
+    if (mediaPreview) mediaPreview.hidden = true;
+    if (mediaCaptureInput) mediaCaptureInput.value = '';
+    if (mediaPickInput) mediaPickInput.value = '';
+    if (uploadMemo) uploadMemo.value = '';
+    if (!keepMission) upload.mission = '자유 인증';
+    setUploadFeedback('');
+    renderMissionChips();
+    refreshSubmitBtn();
+  }
+
+  function openUploadModal(presetMission) {
+    if (!state.team) {
+      setupPanel.hidden = false;
+      renderSetupChips();
+      setupPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showFeedback('먼저 팀을 선택해 주세요.');
+      return;
+    }
+    stopCamera();
+    showNotice('');
+    upload.open = true;
+    upload.busy = false;
+    uploadFormWrap.hidden = false;
+    uploadDone.hidden = true;
+    uploadDone.innerHTML = '';
+    updateUploadIdentity();
+    resetUploadForm(true);
+    upload.mission = presetMission || '자유 인증';
+    renderMissionChips();
+    uploadModal.hidden = false;
+  }
+
+  function closeUploadModal() {
+    upload.open = false;
+    upload.busy = false;
+    uploadModal.hidden = true;
+    resetUploadForm(false);
+  }
+
+  function finishUpload(rec, mode) {
+    upload.busy = false;
+    var modeNote = mode === 'local'
+      ? '로컬 테스트 모드 — 같은 기기의 admin.html 인증함에 저장됐어요. (config.js 에 APPS_SCRIPT_URL 을 넣으면 진행자 폰으로 전송돼요)'
+      : '진행자가 admin.html 인증함에서 확인하고 점수를 인정해 줄 거예요.';
+    uploadFormWrap.hidden = true;
+    uploadDone.innerHTML =
+      '<div class="lock-result">' +
+        '<div class="lock-emoji" aria-hidden="true">🔒</div>' +
+        '<p class="lock-msg">🔒 진행자(관리자)에게만 전송되었어요!</p>' +
+        '<h3>인증이 도착했어요</h3>' +
+        '<p class="lock-detail">' + esc(rec.teamName) + ' · ' + esc(rec.mission) +
+          '<br>다른 참가자나 다른 팀은 이 사진·동영상을 볼 수 없어요.<br>' + esc(modeNote) + '</p>' +
+      '</div>' +
+      '<div class="action-row" style="margin-top:14px">' +
+        '<button type="button" class="btn soft" id="uploadAnotherBtn">📸 하나 더 올리기</button>' +
+        '<button type="button" class="btn ghost" id="uploadDoneCloseBtn">닫기</button>' +
+      '</div>';
+    uploadDone.hidden = false;
+    resetUploadForm(true);
+    var another = document.getElementById('uploadAnotherBtn');
+    var doneClose = document.getElementById('uploadDoneCloseBtn');
+    if (another) another.addEventListener('click', function () {
+      uploadFormWrap.hidden = false;
+      uploadDone.hidden = true;
+      uploadDone.innerHTML = '';
+      upload.busy = false;
+      updateUploadIdentity();
+      refreshSubmitBtn();
+      renderMissionChips();
+    });
+    if (doneClose) doneClose.addEventListener('click', closeUploadModal);
+  }
+
+  async function handleMediaFile(file) {
+    setUploadFeedback('');
+    var type = String(file.type || '').toLowerCase();
+    var name = String(file.name || '');
+    var isImage = type.indexOf('image/') === 0;
+    var isVideo = type.indexOf('video/') === 0;
+    if (!isImage && !isVideo) {
+      if (/\.(jpe?g|png|webp|gif|heic|heif|bmp)$/i.test(name)) isImage = true;
+      else if (/\.(mp4|mov|webm|3gp|m4v|avi|mkv)$/i.test(name)) isVideo = true;
+    }
+    if (!isImage && !isVideo) {
+      setUploadFeedback('사진 또는 동영상 파일만 올릴 수 있어요.');
+      return;
+    }
+    if (upload.previewUrl) { try { URL.revokeObjectURL(upload.previewUrl); } catch (e) {} upload.previewUrl = ''; }
+    upload.kind = ''; upload.mime = ''; upload.filename = ''; upload.size = 0; upload.dataUrl = ''; upload.blob = null;
+    mediaPreviewBody.innerHTML = '';
+    mediaPreview.hidden = true;
+
+    if (isImage) {
+      setUploadFeedback('사진을 준비하고 있어요…');
+      try {
+        var img = await loadImageFile(file);
+        var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+        var scale = Math.min(1, IMAGE_MAX_SIDE / Math.max(iw, ih));
+        var w = Math.max(1, Math.round(iw * scale)), h = Math.max(1, Math.round(ih * scale));
+        var cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        var ctx = cv.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        var dataUrl = cv.toDataURL('image/jpeg', IMAGE_JPEG_QUALITY);
+        var baseName = name.replace(/\.[^.\/\\]+$/, '') || 'photo';
+        upload.kind = 'image';
+        upload.mime = 'image/jpeg';
+        upload.filename = baseName + '.jpg';
+        upload.dataUrl = dataUrl;
+        var b64len = dataUrl.length - (dataUrl.indexOf(',') + 1);
+        upload.size = Math.round(b64len * 0.75);
+        mediaPreviewBody.innerHTML = '<img alt="첨부한 사진 미리보기" src="' + dataUrl + '">';
+        mediaFileName.textContent = upload.filename;
+        mediaFileInfo.className = 'media-preview-info';
+        mediaFileInfo.textContent = '사진 · ' + w + '×' + h + 'px · 약 ' + fmtBytes(upload.size) + ' (자동 압축됨)';
+        mediaPreview.hidden = false;
+        setUploadFeedback('');
+      } catch (e) {
+        upload.kind = '';
+        setUploadFeedback('사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요.');
+      }
+    } else {
+      if (file.size > MAX_VIDEO_BYTES) {
+        upload.kind = '';
+        setUploadFeedback('동영상은 25MB 이하만 올릴 수 있어요. (선택한 파일: ' + fmtBytes(file.size) + ') 더 짧거나 작은 영상으로 다시 선택해 주세요.');
+      } else {
+        upload.kind = 'video';
+        upload.mime = type || 'video/mp4';
+        upload.filename = name || ('video_' + Date.now() + '.mp4');
+        upload.size = file.size;
+        upload.blob = file;
+        upload.previewUrl = URL.createObjectURL(file);
+        mediaPreviewBody.innerHTML = '<video src="' + upload.previewUrl + '" controls playsinline preload="metadata"></video>';
+        mediaFileName.textContent = upload.filename;
+        mediaFileInfo.className = 'media-preview-info' + (file.size > VIDEO_WARN_BYTES ? ' is-warn' : '');
+        mediaFileInfo.textContent = '동영상 · ' + fmtBytes(file.size) + (file.size > VIDEO_WARN_BYTES ? ' · 용량이 커서 전송에 시간이 걸릴 수 있어요' : '');
+        mediaPreview.hidden = false;
+        setUploadFeedback('');
+      }
+    }
+    refreshSubmitBtn();
+  }
+
+  async function submitMedia() {
+    if (upload.busy) return;
+    if (!upload.kind || !state.team) {
+      setUploadFeedback('사진이나 동영상을 먼저 선택해 주세요.');
+      return;
+    }
+    upload.busy = true;
+    refreshSubmitBtn();
+    setUploadFeedback('전송 중이에요… 잠시만 기다려 주세요.');
+
+    var ts = Date.now();
+    var rec = {
+      id: 'm' + ts.toString(36) + '-' + Math.random().toString(36).slice(2, 8),
+      ts: ts, iso: new Date(ts).toISOString(),
+      team: state.team, teamName: TEAMS[state.team] || state.team,
+      dept: 'team', deptName: '',
+      mission: upload.mission || '자유 인증',
+      memo: String(uploadMemo.value || '').trim().slice(0, 120),
+      kind: upload.kind, mime: upload.mime, filename: upload.filename, size: upload.size,
+      ackStatus: '', ackPoints: 0, ackTs: 0,
+      source: 'local'
+    };
+
+    try {
+      if (APPS_SCRIPT_URL) {
+        var b64;
+        if (upload.kind === 'image') {
+          var du = upload.dataUrl || '';
+          var ci = du.indexOf(',');
+          b64 = ci >= 0 ? du.slice(ci + 1) : du;
+        } else {
+          b64 = await blobToBase64(upload.blob);
+        }
+        var payload = {};
+        for (var k in rec) { if (Object.prototype.hasOwnProperty.call(rec, k)) payload[k] = rec[k]; }
+        payload.action = 'media';
+        payload.data = b64;
+        var res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        var txt = await res.text();
+        var out = null;
+        try { out = JSON.parse(txt); } catch (e) { out = null; }
+        if (!out || !out.ok) throw new Error((out && out.error) || 'server error');
+        finishUpload(rec, 'script');
+      } else {
+        var localRec = {};
+        for (var k2 in rec) { if (Object.prototype.hasOwnProperty.call(rec, k2)) localRec[k2] = rec[k2]; }
+        if (upload.kind === 'image') localRec.dataUrl = upload.dataUrl;
+        else localRec.blob = upload.blob;
+        var saved = false;
+        try { await idbPutMedia(localRec); saved = true; } catch (e) { saved = false; }
+        if (!saved && upload.kind === 'image') {
+          var arr = readJSON(LOCAL_MEDIA_KEY, []);
+          if (!Array.isArray(arr)) arr = [];
+          arr.push(localRec);
+          if (arr.length > 40) arr = arr.slice(arr.length - 40);
+          saved = writeJSON(LOCAL_MEDIA_KEY, arr);
+        }
+        if (!saved) throw new Error('save failed');
+        finishUpload(rec, 'local');
+      }
+    } catch (err) {
+      upload.busy = false;
+      refreshSubmitBtn();
+      setUploadFeedback('전송에 실패했어요. 인터넷 연결을 확인하고 다시 한 번 시도해 주세요.');
+    }
+  }
+
+  homeUploadBtn.addEventListener('click', function () { openUploadModal('자유 인증'); });
+  uploadCloseBtn.addEventListener('click', closeUploadModal);
+  uploadModal.addEventListener('click', function (ev) { if (ev.target === uploadModal) closeUploadModal(); });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && upload.open) closeUploadModal();
+  });
+  missionChips.addEventListener('click', function (ev) {
+    var b = ev.target.closest('.mission-chip');
+    if (!b) return;
+    upload.mission = b.getAttribute('data-mission') || '자유 인증';
+    renderMissionChips();
+  });
+  mediaCaptureBtn.addEventListener('click', function () { mediaCaptureInput.click(); });
+  mediaPickBtn.addEventListener('click', function () { mediaPickInput.click(); });
+  mediaCaptureInput.addEventListener('change', function () {
+    var f = mediaCaptureInput.files && mediaCaptureInput.files[0];
+    if (f) handleMediaFile(f);
+    mediaCaptureInput.value = '';
+  });
+  mediaPickInput.addEventListener('change', function () {
+    var f = mediaPickInput.files && mediaPickInput.files[0];
+    if (f) handleMediaFile(f);
+    mediaPickInput.value = '';
+  });
+  mediaRemoveBtn.addEventListener('click', function () {
+    resetUploadForm(true);
+  });
+  mediaSubmitBtn.addEventListener('click', submitMedia);
+
+  /* ══════════════════════════════════════════════════════════════════════
+     💬 진행자에게 힌트 요청 · 메시지 (팀별 1:1 대화)
+     · APPS_SCRIPT_URL 설정 시 : doGet?action=teamMessages → 우리 팀(+전체 공지)만 4초마다 폴링
+                                doPost action=msgSend (sender:'participant')
+     · 로컬 테스트 모드 : localStorage 'recreation_messages_local' 을 admin.html 과 공유
+     ══════════════════════════════════════════════════════════════════════ */
+  var msgState = {
+    open: false,
+    sending: false,
+    polling: false,
+    messages: [],
+    renderKey: '',
+    lastSeenTs: 0
+  };
+
+  function normalizeMessages(raw) {
+    if (!Array.isArray(raw)) return [];
+    var seen = {};
+    var out = [];
+    raw.forEach(function (r) {
+      if (!r || typeof r !== 'object') return;
+      var team = String(r.team || '');
+      if (team !== 'all' && !TEAMS[team]) return;
+      var text = String(r.text == null ? '' : r.text);
+      if (!text) return;
+      var id = String(r.id || ('m' + (Number(r.ts) || 0)));
+      if (seen[id]) return;
+      seen[id] = true;
+      out.push({
+        id: id,
+        ts: Number(r.ts) || 0,
+        iso: r.iso || '',
+        team: team,
+        sender: String(r.sender || '') === 'admin' ? 'admin' : 'participant',
+        text: text
+      });
+    });
+    out.sort(function (a, b) { return a.ts - b.ts; });
+    return out;
+  }
+
+  function readAllLocalMessages() {
+    var arr = readJSON(LOCAL_MESSAGES_KEY, []);
+    return Array.isArray(arr) ? arr : [];
+  }
+  function readLocalMessages(team) {
+    return normalizeMessages(readAllLocalMessages().filter(function (m) {
+      return m && (m.team === team || m.team === 'all');
+    }));
+  }
+  function appendLocalMessage(msg) {
+    var arr = readAllLocalMessages();
+    arr.push(msg);
+    if (arr.length > 500) arr = arr.slice(arr.length - 500);
+    writeJSON(LOCAL_MESSAGES_KEY, arr);
+  }
+
+  function fetchTeamMessages() {
+    var team = state.team;
+    if (!team || !TEAMS[team]) return Promise.resolve([]);
+    if (!APPS_SCRIPT_URL) return Promise.resolve(readLocalMessages(team));
+    var url = APPS_SCRIPT_URL + '?action=teamMessages&team=' + encodeURIComponent(team) + '&t=' + Date.now();
+    return fetch(url, { cache: 'no-store' }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.text();
+    }).then(function (txt) {
+      var data = JSON.parse(txt);
+      if (!data || !data.ok || !Array.isArray(data.messages)) throw new Error('bad response');
+      // 서버가 이미 우리 팀(+전체 공지)만 골라 주지만, 한 번 더 확인
+      return normalizeMessages(data.messages.filter(function (m) {
+        return m && (m.team === team || m.team === 'all');
+      }));
+    });
+  }
+
+  function loadSeenTs(team) {
+    try { return Number(localStorage.getItem(MSG_SEEN_PREFIX + team)) || 0; } catch (e) { return 0; }
+  }
+  function saveSeenTs(team, ts) {
+    try { localStorage.setItem(MSG_SEEN_PREFIX + team, String(ts)); } catch (e) {}
+  }
+
+  function markMessagesSeen() {
+    if (!state.team) return;
+    var maxTs = msgState.lastSeenTs;
+    msgState.messages.forEach(function (m) {
+      if (m.sender === 'admin' && m.ts > maxTs) maxTs = m.ts;
+    });
+    if (maxTs > msgState.lastSeenTs) {
+      msgState.lastSeenTs = maxTs;
+      saveSeenTs(state.team, maxTs);
+    }
+    updateUnreadUi();
+  }
+
+  function updateUnreadUi() {
+    var unread = msgState.messages.filter(function (m) {
+      return m.sender === 'admin' && m.ts > msgState.lastSeenTs;
+    });
+    var n = unread.length;
+    if (n > 0) {
+      hintChatBadge.hidden = false;
+      hintChatBadge.textContent = n > 99 ? '99+' : String(n);
+      var latest = unread[unread.length - 1];
+      msgBanner.hidden = false;
+      msgBannerText.textContent = (latest.team === 'all' ? '📢 전체 공지 · ' : '💬 진행자 새 메시지 · ') + latest.text;
+    } else {
+      hintChatBadge.hidden = true;
+      hintChatBadge.textContent = '0';
+      msgBanner.hidden = true;
+    }
+  }
+
+  function renderHintMessages() {
+    if (!hintMsgList) return;
+    var list = msgState.messages;
+    if (!list.length) {
+      msgState.renderKey = '';
+      hintMsgList.innerHTML = '';
+      hintMsgEmpty.hidden = false;
+      return;
+    }
+    hintMsgEmpty.hidden = true;
+    var key = list.map(function (m) { return m.id + ':' + m.ts; }).join('|');
+    if (key === msgState.renderKey) return;
+    msgState.renderKey = key;
+    hintMsgList.innerHTML = list.map(function (m) {
+      var mine = m.sender === 'participant';
+      var cls = m.team === 'all' ? 'is-all' : (mine ? 'is-participant' : 'is-admin');
+      var who = m.team === 'all' ? '📢 전체 공지 · 진행자' : (mine ? (TEAMS[state.team] || '우리 팀') : '💬 진행자');
+      return '<div class="hint-msg-row ' + cls + '" data-msg-id="' + esc(m.id) + '">' +
+        '<span class="hint-msg-meta">' + esc(who) + ' · ' + fmtTime(m.ts) + '</span>' +
+        '<div class="hint-msg-bubble">' + esc(m.text) + '</div>' +
+        '</div>';
+    }).join('');
+    hintMsgList.scrollTop = hintMsgList.scrollHeight;
+  }
+
+  function applyMessages(list) {
+    msgState.messages = list;
+    renderHintMessages();
+    if (msgState.open) markMessagesSeen();   // 보고 있는 동안에는 바로 읽음 처리
+    else updateUnreadUi();
+  }
+
+  function pollMessages() {
+    if (!state.team || msgState.polling) return Promise.resolve();
+    if (typeof document !== 'undefined' && document.hidden) return Promise.resolve();
+    var teamAtStart = state.team;
+    msgState.polling = true;
+    return fetchTeamMessages().then(function (list) {
+      msgState.polling = false;
+      if (state.team !== teamAtStart) return;  // 그사이 팀이 바뀌었으면 버림
+      applyMessages(list);
+    }).catch(function () {
+      msgState.polling = false;   // 네트워크 오류는 조용히 넘어가고 다음 폴링에 다시 시도
+    });
+  }
+
+  function resetMessagesForTeam() {
+    msgState.messages = [];
+    msgState.renderKey = '';
+    msgState.lastSeenTs = state.team ? loadSeenTs(state.team) : 0;
+    state.teamEvents = [];
+    if (teamScoreNum) teamScoreNum.textContent = '—';
+    if (hintMsgList) hintMsgList.innerHTML = '';
+    if (hintMsgEmpty) hintMsgEmpty.hidden = false;
+    updateUnreadUi();
+    if (state.team) { pollMessages(); pollTeamState(); }
+  }
+
+  /* 🏆 우리 팀 점수 — 관리자 현황판과 같은 기준:
+     승인(approved)된 이벤트만 · QR 코드(힌트·탈출·보물)는 코드당 1번 · 수동/보너스는 points 합산
+     (사진·동영상 인증 점수는 총합에 합산하지 않음) */
+  function scoreForEvents(events) {
+    var seenCode = {};
+    var total = 0;
+    (events || []).forEach(function (e) {
+      if (!e) return;
+      var st = e.status || 'approved';
+      if (st !== 'approved') return;   // pending / rejected 제외
+      var code = String(e.code || '');
+      if (code === 'media') return;     // 인증 미디어 이벤트는 총합 미포함
+      var isCore = false, corePts = 0;
+      if (TREASURES[code]) { isCore = true; corePts = Number(TREASURES[code].points) || 0; }
+      else if (HINT_CODES.indexOf(code) >= 0 || code === ESCAPE_CODE) { isCore = true; corePts = 0; }
+      if (isCore) {
+        if (seenCode[code]) return;
+        seenCode[code] = true;
+        total += corePts;
+      } else {
+        total += Number(e.points) || 0;
+      }
+    });
+    return total;
+  }
+
+  function updateTeamScore() {
+    if (!teamScoreNum) return;
+    teamScoreNum.textContent = String(scoreForEvents(state.teamEvents));
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     ⏳ 보물 점수 승인 상태 확인 (4초 폴링)
+     · APPS_SCRIPT_URL 설정 시 : doGet?action=teamState → 우리 팀 이벤트 상태만
+     · 로컬 테스트 모드 : localStorage 'recreation_events_local' (admin.html 과 공유)
+     ══════════════════════════════════════════════════════════════════════ */
+  function toTeamStateItem(e) {
+    var st = String(e && e.status != null ? e.status : '').trim().toLowerCase();
+    if (st !== 'pending' && st !== 'rejected') st = 'approved';
+    return {
+      id: String(e && e.id || ''),
+      code: String(e && e.code || ''),
+      status: st,
+      points: Number(e && e.points) || 0,
+      label: String(e && e.label || ''),
+      ts: Number(e && e.ts) || 0
+    };
+  }
+
+  function fetchTeamState() {
+    var team = state.team;
+    if (!team || !TEAMS[team]) return Promise.resolve([]);
+    if (!APPS_SCRIPT_URL) {
+      var arr = readJSON(LOCAL_EVENTS_KEY, []);
+      if (!Array.isArray(arr)) arr = [];
+      return Promise.resolve(arr.filter(function (e) { return e && e.team === team; }).map(toTeamStateItem));
+    }
+    var url = APPS_SCRIPT_URL + '?action=teamState&team=' + encodeURIComponent(team) + '&t=' + Date.now();
+    return fetch(url, { cache: 'no-store' }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.text();
+    }).then(function (txt) {
+      var data = JSON.parse(txt);
+      if (!data || !data.ok || !Array.isArray(data.events)) throw new Error('bad response');
+      return data.events.map(toTeamStateItem);
+    });
+  }
+
+  var teamStateBusy = false;
+  function pollTeamState() {
+    if (!state.team || teamStateBusy) return Promise.resolve();
+    if (typeof document !== 'undefined' && document.hidden) return Promise.resolve();
+    var teamAtStart = state.team;
+    teamStateBusy = true;
+    return fetchTeamState().then(function (list) {
+      teamStateBusy = false;
+      if (state.team !== teamAtStart) return;
+      applyTeamState(list);
+    }).catch(function () {
+      teamStateBusy = false;   // 네트워크 오류는 조용히 넘어가고 다음 폴링에 다시 시도
+    });
+  }
+
+  function applyTeamState(list) {
+    state.teamEvents = Array.isArray(list) ? list : [];
+    updateTeamScore();   // 🏆 우리 팀 점수 실시간 반영
+
+    // 기기 기록(HISTORY_KEY)의 보물 이벤트 상태를 최신 상태로 맞춤
+    var hist = readJSON(HISTORY_KEY, []);
+    var histChanged = false;
+    if (Array.isArray(hist)) {
+      var byId = {};
+      state.teamEvents.forEach(function (e) { if (e && e.id) byId[e.id] = e; });
+      hist.forEach(function (h) {
+        if (!h || h.team !== state.team) return;
+        var e = byId[h.id];
+        if (e && e.status && h.status !== e.status) { h.status = e.status; histChanged = true; }
+      });
+      if (histChanged) { writeJSON(HISTORY_KEY, hist); renderHistory(); }
+    }
+
+    // 지금 결과 화면에 보이는 보물 카드가 있으면 상태에 맞게 자동 전환
+    if (state.view === 'result' && state.currentCode && TREASURE_CODES.indexOf(state.currentCode) >= 0 && state.currentEventId) {
+      var cur = null;
+      for (var i = 0; i < state.teamEvents.length; i++) {
+        if (state.teamEvents[i].id === state.currentEventId) { cur = state.teamEvents[i]; break; }
+      }
+      if (cur && cur.status && cur.status !== state.currentTreasureStatus) {
+        state.currentTreasureStatus = cur.status;
+        resultCard.innerHTML = renderTreasureCard(state.currentCode, cur.status);
+        if (cur.status === 'approved') {
+          vibrate([60, 50, 120]);
+          setSendStatus('ok', '🎉 승인 완료! +' + (Number(cur.points) || TREASURES[state.currentCode].points) + '점 획득!');
+        } else if (cur.status === 'rejected') {
+          vibrate(160);
+          setSendStatus('warn', '❌ 이번 요청은 반려되었어요. 다시 시도할 수 있어요.');
+        }
+      }
+    }
+  }
+
+  function setHintStatus(msg, kind) {
+    if (!hintStatus) return;
+    hintStatus.className = 'hint-compose-note' + (kind ? ' is-' + kind : '');
+    if (hintStatusText) hintStatusText.textContent = msg || '';
+  }
+
+  function updateHintCount() {
+    if (hintCount) hintCount.textContent = String((hintInput.value || '').length) + '/' + MSG_MAX_LEN;
+  }
+
+  function refreshHintSendBtn() {
+    if (!hintSendBtn) return;
+    hintSendBtn.disabled = msgState.sending;
+    hintSendBtn.textContent = msgState.sending ? '보내는 중…' : '전송';
+  }
+
+  async function sendParticipantMessage(text) {
+    if (!state.team || msgState.sending) return;
+    var t = String(text == null ? '' : text).replace(/\r\n/g, '\n').replace(/^\s+|\s+$/g, '');
+    if (!t) { setHintStatus('메시지를 입력해 주세요.', 'error'); return; }
+    if (t.length > MSG_MAX_LEN) { setHintStatus('메시지는 500자까지 보낼 수 있어요.', 'error'); return; }
+    msgState.sending = true;
+    refreshHintSendBtn();
+    setHintStatus('');
+    var ts = Date.now();
+    var msg = {
+      id: 'g' + ts.toString(36) + '-' + Math.random().toString(36).slice(2, 8),
+      ts: ts, iso: new Date(ts).toISOString(),
+      team: state.team, sender: 'participant', text: t
+    };
+    try {
+      if (APPS_SCRIPT_URL) {
+        var res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST', redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'msgSend', sender: 'participant', team: msg.team, text: msg.text, ts: msg.ts, iso: msg.iso, id: msg.id })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        var txt = await res.text();
+        var out = null;
+        try { out = JSON.parse(txt); } catch (e) { out = null; }
+        if (!out || !out.ok) {
+          var code = String((out && out.error) || 'server error');
+          throw new Error(code === 'unauthorized' || code.indexOf('unknown action') >= 0 ? '진행자 서버(Apps Script)가 아직 새 버전이 아니에요' : code);
+        }
+      } else {
+        appendLocalMessage(msg);
+      }
+      hintInput.value = '';
+      updateHintCount();
+      setHintStatus('보냈어요! 진행자가 확인하면 여기에 답장이 와요.', 'ok');
+      msgState.renderKey = '';
+      await pollMessages();
+    } catch (err) {
+      var m = (err && err.message) || '네트워크';
+      setHintStatus('전송에 실패했어요. 잠시 후 다시 시도해 주세요. (' + m + ')', 'error');
+    } finally {
+      msgState.sending = false;
+      refreshHintSendBtn();
+    }
+  }
+
+  function openHintChat() {
+    if (!state.team) {
+      setupPanel.hidden = false;
+      renderSetupChips();
+      setupPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showFeedback('먼저 팀을 선택해 주세요.');
+      return;
+    }
+    stopCamera();
+    showNotice('');
+    msgState.open = true;
+    hintTeamChip.textContent = TEAMS[state.team];
+    hintTeamChip.className = 'mini-chip team-' + teamNum(state.team);
+    hintModeNote.textContent = APPS_SCRIPT_URL ? '우리 팀 ↔ 진행자 1:1 대화 · 4초마다 자동 확인' : '로컬 테스트 모드 · 같은 기기의 admin.html 대화함과 공유돼요';
+    hintInput.value = '';
+    updateHintCount();
+    setHintStatus('');
+    msgState.renderKey = '';
+    renderHintMessages();
+    hintModal.hidden = false;
+    markMessagesSeen();
+    pollMessages();
+    setTimeout(function () { try { hintInput.focus(); } catch (e) {} }, 60);
+  }
+
+  function closeHintChat() {
+    if (!msgState.open) return;
+    msgState.open = false;
+    hintModal.hidden = true;
+  }
+
+  hintChatBtn.addEventListener('click', openHintChat);
+  msgBanner.addEventListener('click', openHintChat);
+  hintCloseBtn.addEventListener('click', closeHintChat);
+  hintModal.addEventListener('click', function (ev) { if (ev.target === hintModal) closeHintChat(); });
+  hintQuickRow.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-quick]');
+    if (!b) return;
+    sendParticipantMessage(b.getAttribute('data-quick'));
+  });
+  hintForm.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    sendParticipantMessage(hintInput.value);
+  });
+  hintInput.addEventListener('input', function () {
+    updateHintCount();
+    setHintStatus('');
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && msgState.open) closeHintChat();
+  });
+  window.addEventListener('storage', function (ev) {
+    if (ev.key === LOCAL_MESSAGES_KEY) pollMessages();
+    if (ev.key === LOCAL_EVENTS_KEY) pollTeamState();
+  });
+
+  /* ══════════════════════════════════════════════════════════════════════
+     초기화
+     ══════════════════════════════════════════════════════════════════════ */
+  function init() {
+    setModeChip();
+    loadSavedSetup();
+    renderSetupChips();
+    renderIdentity();
+
+    var qParam = PARAMS.get('q') || PARAMS.get('code');
+    if (qParam) {
+      var parsed = parseCode(String(qParam).trim());
+      if (parsed.code && KNOWN_CODES.indexOf(parsed.code) >= 0) {
+        state.pendingCode = parsed.code;
+      }
+    }
+
+    if (state.team) {
+      setupPanel.hidden = true;
+      if (state.pendingCode) {
+        var c = state.pendingCode;
+        state.pendingCode = null;
+        openCode(c);
+      } else {
+        state.view = 'scanner';
+        updateScannerVisibility();
+      }
+    } else {
+      state.view = 'scanner';
+      setupPanel.hidden = false;
+      scannerPanel.hidden = true;
+      resultPanel.hidden = true;
+      renderSetupChips();
+    }
+
+    renderHistory();
+    if (HAS_BACKEND) flushPending();
+
+    // 💬 진행자 메시지 · ⏳ 보물 승인 상태 — 팀이 정해져 있으면 4초마다 폴링 시작
+    resetMessagesForTeam();
+    setInterval(function () { pollMessages(); pollTeamState(); }, MSG_POLL_MS);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { pollMessages(); pollTeamState(); } });
+
+    // ?scan=1 이면 (팀 선택이 이미 저장된 경우) 카메라를 자동으로 켜 본다.
+    if (PARAMS.get('scan') === '1' && state.team && state.view === 'scanner') {
+      setTimeout(function () { startCamera(); }, 250);
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
