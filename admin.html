@@ -1049,7 +1049,7 @@ h1 {
   function compute(events) {
     var teams = {};
     TEAM_IDS.forEach(function (id) {
-      teams[id] = { id: id, name: TEAMS[id], score: 0, baseScore: 0, mediaAwardPoints: 0, core: {}, quiz: {}, quizCount: 0, quizPoints: 0, bonusTotal: 0, bonusCount: 0, items: [], dupCount: 0, lastTs: 0 };
+      teams[id] = { id: id, name: TEAMS[id], score: 0, baseScore: null, mediaAwardPoints: 0, core: {}, quiz: {}, quizCount: 0, quizPoints: 0, bonusTotal: 0, bonusCount: 0, items: [], dupCount: 0, lastTs: 0 };
     });
     var seen = {};
     var flagged = [];
