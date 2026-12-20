@@ -1100,6 +1100,21 @@ h1 {
   font-size: 12.5px; font-weight: 500; color: var(--muted);
 }
 .map-cta-btn { margin-top: 14px; position: relative; z-index: 1; }
+.mission-brief {
+  margin: 14px 0 0;
+  padding: 12px 13px;
+  border-radius: 14px;
+  background: rgba(255, 95, 162, .14);
+  border: 1.5px solid rgba(255, 95, 162, .6);
+  color: #ffd3e4;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.5;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+  word-break: keep-all;
+}
 
 /* 📖 성경 퀴즈 카드 */
 .level-badge {
@@ -1711,6 +1726,7 @@ body.is-locked { overflow: hidden; }
       tier: 'mission', emoji: '⚡', kicker: '보너스 미션 성공!',
       grade: '보너스 미션 보물', name: '번개 합동 미션 상자', points: 20, mission: true,
       label: '⚡ 합동 미션 보물 +20점',
+      missionText: '미션: 손바닥 사진을 찍으세요! (아래 버튼으로 인증샷을 올려 주세요)',
       note: '팀원들(청년부 + 중고등부)이 함께 이 화면을 보여 주면 점수가 인정돼요!'
     }
   };
@@ -2756,6 +2772,7 @@ body.is-locked { overflow: hidden; }
       '<h2>' + esc(T.name) + '</h2>' +
       '<div class="points"><span class="pts-num">+' + T.points + '</span><span class="pts-unit">PTS</span></div>' +
       statusHtml +
+      (T.missionText ? '<p class="mission-brief">' + esc(T.missionText) + '</p>' : '') +
       '<p class="note">' + esc(T.note) + '</p>' +
       (T.mission ? '<button type="button" class="btn pink mission-upload-btn" data-open-upload="미션 #3 · 세대 합동 미션">📸 세대 합동 미션 사진·동영상 올리기</button>' : '') +
       '<span class="stamp">' + stamp + '</span>' +
