@@ -66,6 +66,7 @@ GitHub Pages 로 배포되며, 참가자 폰에서 **실시간 카메라 QR 스�
 ## ☁️ Google Apps Script 연동 (무료 · 구글 시트 + 구글 드라이브) — 권장
 
 1. https://script.google.com → **새 프로젝트** → `apps-script/Code.gs` 내용 전체를 붙여넣기
+   (폰에서는 복사 버튼이 있는 `apps-script/copy.html` 을 열면 편해요)
 2. 코드 맨 위 `ADMIN_PIN` 을 원하는 비밀번호로 맞추기 (`config.js` 의 `ADMIN_PIN` 과 동일하게!)
 3. **배포 → 새 배포 → 유형: 웹 앱**
    - 실행 계정: **나**
