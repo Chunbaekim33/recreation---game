@@ -847,7 +847,8 @@ h1 {
   color: var(--text); font-family: var(--font-read); font-size: 15px;
 }
 .upload-field input[type="text"]:focus { outline: 2px solid var(--magenta); outline-offset: 1px; }
-.pick-chip.mission-chip { font-size: 14px; padding: 12px 8px; min-width: 96px; }
+#missionChips { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.pick-chip.mission-chip { font-size: 14px; padding: 12px 12px; min-width: 0; width: 100%; text-align: left; line-height: 1.35; }
 .pick-chip.mission-chip.is-picked { background: rgba(255, 95, 162, .16); border-color: var(--magenta); color: var(--magenta); }
 .upload-file-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .upload-hint { margin: 8px 0 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
@@ -1070,11 +1071,14 @@ h1 {
       </div>
 
       <div class="upload-field">
-        <span class="field-label">어떤 인증인가요?</span>
+        <span class="field-label">어떤 미션인가요?</span>
+        <p class="upload-hint" style="margin:0 0 8px">물건과 함께 찍은 인증샷이나 미션 사진·동영상을 올려 주세요.</p>
         <div class="chip-row" id="missionChips" role="group" aria-label="미션 선택">
-          <button type="button" class="pick-chip mission-chip" data-mission="합동 미션 인증">⚡ 합동 미션 인증</button>
-          <button type="button" class="pick-chip mission-chip" data-mission="예언지 인증">📜 예언지 인증</button>
-          <button type="button" class="pick-chip mission-chip" data-mission="자유 인증">✨ 자유 인증</button>
+          <button type="button" class="pick-chip mission-chip" data-mission="보물 물건 인증 #1 (물건과 함께 사진)">🔍 보물 물건 인증 #1 (물건과 함께 사진)</button>
+          <button type="button" class="pick-chip mission-chip" data-mission="보물 물건 인증 #2 (물건과 함께 사진)">🔍 보물 물건 인증 #2 (물건과 함께 사진)</button>
+          <button type="button" class="pick-chip mission-chip" data-mission="미션 #3 · 세대 합동 미션">🤝 미션 #3 · 세대 합동 미션</button>
+          <button type="button" class="pick-chip mission-chip" data-mission="미션 #4 · 특별 미션">⚡ 미션 #4 · 특별 미션</button>
+          <button type="button" class="pick-chip mission-chip" data-mission="미션 #5 · 자유/보너스 미션">🌟 미션 #5 · 자유/보너스 미션</button>
         </div>
       </div>
 
@@ -2180,7 +2184,7 @@ h1 {
       '<div class="points"><span class="pts-num">+' + T.points + '</span><span class="pts-unit">PTS</span></div>' +
       statusHtml +
       '<p class="note">' + esc(T.note) + '</p>' +
-      (T.mission ? '<button type="button" class="btn pink mission-upload-btn" data-open-upload="합동 미션 인증">📸 합동 미션 인증 사진·동영상 올리기</button>' : '') +
+      (T.mission ? '<button type="button" class="btn pink mission-upload-btn" data-open-upload="미션 #3 · 세대 합동 미션">📸 세대 합동 미션 사진·동영상 올리기</button>' : '') +
       '<span class="stamp">' + stamp + '</span>' +
       '</div>';
   }
@@ -2313,7 +2317,7 @@ h1 {
   resultCard.addEventListener('click', function (ev) {
     var upBtn = ev.target.closest('[data-open-upload]');
     if (upBtn) {
-      openUploadModal(upBtn.getAttribute('data-open-upload') || '자유 인증');
+      openUploadModal(upBtn.getAttribute('data-open-upload') || MISSION_DEFAULT);
       return;
     }
     var retryBtn = ev.target.closest('[data-retry-treasure]');
@@ -2388,8 +2392,9 @@ h1 {
   var mediaFileName = $('#mediaFileName'), mediaFileInfo = $('#mediaFileInfo'), mediaRemoveBtn = $('#mediaRemoveBtn');
   var uploadFeedback = $('#uploadFeedback'), mediaSubmitBtn = $('#mediaSubmitBtn'), homeUploadBtn = $('#homeUploadBtn');
 
+  var MISSION_DEFAULT = '미션 #5 · 자유/보너스 미션';
   var upload = {
-    mission: '자유 인증',
+    mission: MISSION_DEFAULT,
     kind: '', mime: '', filename: '', size: 0,
     dataUrl: '', blob: null, previewUrl: '',
     busy: false, open: false
@@ -2485,7 +2490,7 @@ h1 {
     if (mediaCaptureInput) mediaCaptureInput.value = '';
     if (mediaPickInput) mediaPickInput.value = '';
     if (uploadMemo) uploadMemo.value = '';
-    if (!keepMission) upload.mission = '자유 인증';
+    if (!keepMission) upload.mission = MISSION_DEFAULT;
     setUploadFeedback('');
     renderMissionChips();
     refreshSubmitBtn();
@@ -2508,7 +2513,7 @@ h1 {
     uploadDone.innerHTML = '';
     updateUploadIdentity();
     resetUploadForm(true);
-    upload.mission = presetMission || '자유 인증';
+    upload.mission = presetMission || MISSION_DEFAULT;
     renderMissionChips();
     uploadModal.hidden = false;
   }
@@ -2642,7 +2647,7 @@ h1 {
       ts: ts, iso: new Date(ts).toISOString(),
       team: state.team, teamName: TEAMS[state.team] || state.team,
       dept: 'team', deptName: '',
-      mission: upload.mission || '자유 인증',
+      mission: upload.mission || MISSION_DEFAULT,
       memo: String(uploadMemo.value || '').trim().slice(0, 120),
       kind: upload.kind, mime: upload.mime, filename: upload.filename, size: upload.size,
       ackStatus: '', ackPoints: 0, ackTs: 0,
@@ -2699,7 +2704,7 @@ h1 {
     }
   }
 
-  homeUploadBtn.addEventListener('click', function () { openUploadModal('자유 인증'); });
+  homeUploadBtn.addEventListener('click', function () { openUploadModal(MISSION_DEFAULT); });
   uploadCloseBtn.addEventListener('click', closeUploadModal);
   uploadModal.addEventListener('click', function (ev) { if (ev.target === uploadModal) closeUploadModal(); });
   document.addEventListener('keydown', function (ev) {
@@ -2708,7 +2713,7 @@ h1 {
   missionChips.addEventListener('click', function (ev) {
     var b = ev.target.closest('.mission-chip');
     if (!b) return;
-    upload.mission = b.getAttribute('data-mission') || '자유 인증';
+    upload.mission = b.getAttribute('data-mission') || MISSION_DEFAULT;
     renderMissionChips();
   });
   mediaCaptureBtn.addEventListener('click', function () { mediaCaptureInput.click(); });
