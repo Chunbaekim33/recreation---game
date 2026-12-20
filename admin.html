@@ -712,16 +712,23 @@ h1 {
   function teamNum(id) { return String(id || '').replace(/^team/, '') || '1'; }
   function teamClass(id) { return 'team-' + teamNum(id); }
 
-  /* QR 코드 체계 — 기존 시안과 동일 */
+  /* QR 코드 체계 — 6자리 영문+숫자 (대소문자 구분 없음) */
   var CORE = {
-    '1001': { kind: 'hint', points: 0, label: '🔐 방탈출 힌트 #1 · 첫 번째 자물쇠', short: '방탈출 힌트 #1' },
-    '1002': { kind: 'hint', points: 0, label: '🔐 방탈출 힌트 #2 · 두 번째 자물쇠', short: '방탈출 힌트 #2' },
-    '9000': { kind: 'escape', points: 0, label: '🔓 방탈출 탈출 성공 → 보물찾기 해금', short: '탈출 인증' },
-    '2001': { kind: 'treasure', points: 30, label: '💎 보석 보물 +30점', emoji: '💎', shortName: '보석 보물', tier: 'normal' },
-    '2002': { kind: 'treasure', points: 50, label: '🎁 황금 보물 +50점', emoji: '🎁', shortName: '황금 보물', tier: 'gold' },
-    '2003': { kind: 'treasure', points: 20, label: '⚡ 합동 미션 보물 +20점', emoji: '⚡', shortName: '합동 미션', tier: 'mission' }
+    'H7K2M4': { kind: 'hint', points: 0, label: '🔐 방탈출 힌트 #1 · 첫 번째 자물쇠', short: '방탈출 힌트 #1' },
+    'P3R8N6': { kind: 'hint', points: 0, label: '🔐 방탈출 힌트 #2 · 두 번째 자물쇠', short: '방탈출 힌트 #2' },
+    'X9Q5W2': { kind: 'escape', points: 0, label: '🔓 방탈출 탈출 성공 → 보물찾기 해금', short: '탈출 인증' },
+    'G4T7V9': { kind: 'treasure', points: 30, label: '💎 보석 보물 +30점', emoji: '💎', shortName: '보석 보물', tier: 'normal' },
+    'Z8B3L5': { kind: 'treasure', points: 50, label: '🎁 황금 보물 +50점', emoji: '🎁', shortName: '황금 보물', tier: 'gold' },
+    'C6J9D2': { kind: 'treasure', points: 20, label: '⚡ 합동 미션 보물 +20점', emoji: '⚡', shortName: '합동 미션', tier: 'mission' }
   };
-  var TREASURE_CODES = ['2001', '2002', '2003'];
+  var HINT_CODES = ['H7K2M4', 'P3R8N6'];
+  var TREASURE_CODES = ['G4T7V9', 'Z8B3L5', 'C6J9D2'];
+  var ESCAPE_CODE = 'X9Q5W2';
+  // 예전 4자리 코드로 시트/로컬에 저장된 기록도 새 코드로 맞춰서 인식 (호환용)
+  var LEGACY_CODE_ALIAS = {
+    '1001': 'H7K2M4', '1002': 'P3R8N6', '9000': 'X9Q5W2',
+    '2001': 'G4T7V9', '2002': 'Z8B3L5', '2003': 'C6J9D2'
+  };
 
   function $(sel) { return document.querySelector(sel); }
   var connBadge = $('#connBadge'), teamsGrid = $('#teamsGrid'), timelineList = $('#timelineList'), timelineCount = $('#timelineCount');
@@ -774,7 +781,14 @@ h1 {
     else if (typeof raw === 'object') list = Object.keys(raw).map(function (k) { return raw[k]; });
     else list = [];
     list = list.filter(function (e) { return e && typeof e === 'object' && TEAMS[e.team]; });
-    list.forEach(function (e, i) { if (!e.ts) e.ts = Date.now() - (1000 * (list.length - i)); });
+    list.forEach(function (e, i) {
+      if (e.code != null) {
+        var c = String(e.code).trim().toUpperCase();
+        if (LEGACY_CODE_ALIAS[c]) e.code = LEGACY_CODE_ALIAS[c];
+        else if (CORE[c]) e.code = c;   // 소문자로 들어온 코드도 대문자로 통일
+      }
+      if (!e.ts) e.ts = Date.now() - (1000 * (list.length - i));
+    });
     list.sort(function (a, b) { return Number(a.ts) - Number(b.ts); });
     return list;
   }
@@ -865,7 +879,7 @@ h1 {
       var t = teams[id];
       if (t.items.length) activeCount++;
       TREASURE_CODES.forEach(function (c) { if (t.core[c]) treasureCount++; });
-      if (t.core['9000']) escapedCount++;
+      if (t.core[ESCAPE_CODE]) escapedCount++;
       if (t.lastTs > latest) latest = t.lastTs;
     });
     statTeams.textContent = activeCount + ' / 5';
@@ -896,12 +910,12 @@ h1 {
     if (t.score === 0 && t.items.length) medal = '참가 중';
 
     var progItems = [
-      { code: '1001', icon: '🔐', name: '방탈출 힌트 #1 (1001)' },
-      { code: '1002', icon: '🔐', name: '방탈출 힌트 #2 (1002)' },
-      { code: '9000', icon: '🔓', name: '탈출 인증 → 보물찾기 해금' }
+      { code: 'H7K2M4', icon: '🔐', name: '방탈출 힌트 #1 (H7K2M4)' },
+      { code: 'P3R8N6', icon: '🔐', name: '방탈출 힌트 #2 (P3R8N6)' },
+      { code: 'X9Q5W2', icon: '🔓', name: '탈출 인증 (X9Q5W2) → 보물찾기 해금' }
     ].map(function (p) {
       var done = !!t.core[p.code];
-      var stateText = p.code === '9000' ? (done ? '탈출 성공' : '잠김') : (done ? '획득' : '미획득');
+      var stateText = p.code === ESCAPE_CODE ? (done ? '탈출 성공' : '잠김') : (done ? '획득' : '미획득');
       return '<div class="prog-item' + (done ? ' is-done' : '') + '">' +
         '<span class="prog-icon" aria-hidden="true">' + p.icon + '</span>' +
         '<span class="prog-name">' + p.name + '</span>' +
@@ -962,8 +976,8 @@ h1 {
           '<button type="button" class="m-btn" data-act="bonus" data-pts="50">+50</button>' +
         '</div>' +
         '<div class="m-row">' +
-          '<button type="button" class="m-btn" data-act="hint" data-code="1001">힌트 1001 기록</button>' +
-          '<button type="button" class="m-btn" data-act="hint" data-code="1002">힌트 1002 기록</button>' +
+          '<button type="button" class="m-btn" data-act="hint" data-code="H7K2M4">힌트 #1 기록</button>' +
+          '<button type="button" class="m-btn" data-act="hint" data-code="P3R8N6">힌트 #2 기록</button>' +
           '<button type="button" class="m-btn" data-act="escape">탈출 인증 기록</button>' +
         '</div>' +
       '</div>' +
@@ -1087,10 +1101,10 @@ h1 {
       pushEvent(buildAdminEvent(teamId, {
         code: code, kind: 'hint', points: 0,
         label: C.label + ' (진행자 기록)'
-      })).then(function (ok) { if (ok) toast(TEAMS[teamId] + ' 힌트 ' + code + ' 기록'); });
+      })).then(function (ok) { if (ok) toast(TEAMS[teamId] + ' ' + C.short + ' 기록'); });
     } else if (act === 'escape') {
       pushEvent(buildAdminEvent(teamId, {
-        code: '9000', kind: 'escape', points: 0,
+        code: ESCAPE_CODE, kind: 'escape', points: 0,
         label: '🔓 방탈출 탈출 인증 (진행자 기록)'
       })).then(function (ok) { if (ok) toast(TEAMS[teamId] + ' 탈출 인증 기록'); });
     }
@@ -1102,22 +1116,22 @@ h1 {
   function makeDemoEvents() {
     var now = Date.now();
     var defs = [
-      { team: 'team1', code: '1001', kind: 'hint', mins: 22 },
-      { team: 'team1', code: '1002', kind: 'hint', mins: 18 },
-      { team: 'team1', code: '9000', kind: 'escape', mins: 12 },
-      { team: 'team1', code: '2001', kind: 'treasure', mins: 8 },
-      { team: 'team1', code: '2003', kind: 'treasure', mins: 3 },
-      { team: 'team2', code: '1001', kind: 'hint', mins: 20 },
-      { team: 'team2', code: '2002', kind: 'treasure', mins: 10 },
-      { team: 'team2', code: '2001', kind: 'treasure', mins: 4 },
-      { team: 'team3', code: '1001', kind: 'hint', mins: 15 },
-      { team: 'team3', code: '1002', kind: 'hint', mins: 13 },
-      { team: 'team3', code: '2003', kind: 'treasure', mins: 6 },
-      { team: 'team4', code: '1001', kind: 'hint', mins: 17 },
-      { team: 'team4', code: '9000', kind: 'escape', mins: 9 },
-      { team: 'team4', code: '2002', kind: 'treasure', mins: 5 },
-      { team: 'team5', code: '1002', kind: 'hint', mins: 14 },
-      { team: 'team5', code: '2001', kind: 'treasure', mins: 7 }
+      { team: 'team1', code: 'H7K2M4', kind: 'hint', mins: 22 },
+      { team: 'team1', code: 'P3R8N6', kind: 'hint', mins: 18 },
+      { team: 'team1', code: 'X9Q5W2', kind: 'escape', mins: 12 },
+      { team: 'team1', code: 'G4T7V9', kind: 'treasure', mins: 8 },
+      { team: 'team1', code: 'C6J9D2', kind: 'treasure', mins: 3 },
+      { team: 'team2', code: 'H7K2M4', kind: 'hint', mins: 20 },
+      { team: 'team2', code: 'Z8B3L5', kind: 'treasure', mins: 10 },
+      { team: 'team2', code: 'G4T7V9', kind: 'treasure', mins: 4 },
+      { team: 'team3', code: 'H7K2M4', kind: 'hint', mins: 15 },
+      { team: 'team3', code: 'P3R8N6', kind: 'hint', mins: 13 },
+      { team: 'team3', code: 'C6J9D2', kind: 'treasure', mins: 6 },
+      { team: 'team4', code: 'H7K2M4', kind: 'hint', mins: 17 },
+      { team: 'team4', code: 'X9Q5W2', kind: 'escape', mins: 9 },
+      { team: 'team4', code: 'Z8B3L5', kind: 'treasure', mins: 5 },
+      { team: 'team5', code: 'P3R8N6', kind: 'hint', mins: 14 },
+      { team: 'team5', code: 'G4T7V9', kind: 'treasure', mins: 7 }
     ];
     return defs.map(function (d, i) {
       var C = CORE[d.code];

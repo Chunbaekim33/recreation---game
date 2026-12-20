@@ -337,6 +337,8 @@ h1 {
   gap: 10px;
 }
 .fallback-title { margin: 0; font-size: 12px; color: var(--muted); text-align: center; }
+#codeEntryBox { width: 100%; }
+.code-toggle-btn { align-self: center; font-size: 12.5px; }
 
 .code-form { display: flex; flex-direction: column; gap: 7px; }
 .code-row { display: flex; gap: 8px; }
@@ -353,6 +355,7 @@ h1 {
   font-weight: 700;
   letter-spacing: 3px;
   text-align: center;
+  text-transform: uppercase;
 }
 .code-row input::placeholder { color: rgba(184, 172, 217, .5); letter-spacing: 1px; font-size: 15px; }
 .code-row input:focus { outline: 2px solid var(--cyan); outline-offset: 1px; }
@@ -871,7 +874,7 @@ h1 {
         <button type="button" class="pick-chip" data-team="team5">5팀</button>
       </div>
     </div>
-    <p class="hint-note" id="setupNote">팀을 고르면 바로 시작돼요. 힌트 카드(1001 · 1002)는 청년부·중고등부 단서가 한 화면에 함께 나와요!</p>
+    <p class="hint-note" id="setupNote">팀을 고르면 바로 시작돼요. 방탈출 힌트 카드는 청년부·중고등부 단서가 한 화면에 함께 나와요!</p>
     <button type="button" id="confirmSetupBtn" class="btn primary big" disabled>선택 완료 · 시작하기</button>
   </section>
 
@@ -911,13 +914,16 @@ h1 {
       <p class="fallback-title">카메라가 안 되거나 권한이 거부됐다면?</p>
       <input type="file" id="photoInput" accept="image/*" capture="environment" class="sr-only" aria-label="QR 사진 선택 또는 촬영">
       <button type="button" id="photoBtn" class="btn soft wide">🖼️ 사진 찍어서 QR 인식</button>
-      <form id="codeForm" class="code-form" autocomplete="off">
-        <label for="codeInput" class="field-label">QR 번호 직접 입력</label>
-        <div class="code-row">
-          <input id="codeInput" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="예: 1001" aria-label="QR 번호 4자리">
-          <button type="submit" class="btn soft">확인</button>
-        </div>
-      </form>
+      <div id="codeEntryBox" hidden>
+        <form id="codeForm" class="code-form" autocomplete="off">
+          <label for="codeInput" class="field-label">QR 코드 직접 입력 (영문·숫자 6자리)</label>
+          <div class="code-row">
+            <input id="codeInput" type="text" maxlength="6" placeholder="6자리 코드" aria-label="QR 코드 6자리 (영문·숫자)" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false">
+            <button type="submit" class="btn soft">확인</button>
+          </div>
+        </form>
+      </div>
+      <button type="button" id="codeToggleBtn" class="link-btn code-toggle-btn" aria-expanded="false" aria-controls="codeEntryBox">QR이 안 찍히나요? (코드 직접 입력)</button>
       <p class="feedback" id="scanFeedback" role="status" hidden></p>
     </div>
   </section>
@@ -1037,18 +1043,21 @@ h1 {
 
   var TEAMS = { team1: '1팀', team2: '2팀', team3: '3팀', team4: '4팀', team5: '5팀' };
   var DEPTS = { youth: '청년부', teen: '중고등부' };   // 힌트 카드의 단서 파트 이름표로만 사용
-  var KNOWN_CODES = ['1001', '1002', '9000', '2001', '2002', '2003'];
-  var ESCAPE_CODE = '9000';
-  var ESCAPE_PASSWORD = '5271';
+  /* 6자리 영문+숫자 QR 코드 — 대소문자 구분 없이 인식 */
+  var HINT_CODES = ['H7K2M4', 'P3R8N6'];
+  var TREASURE_CODES = ['G4T7V9', 'Z8B3L5', 'C6J9D2'];
+  var ESCAPE_CODE = 'X9Q5W2';
+  var KNOWN_CODES = HINT_CODES.concat([ESCAPE_CODE], TREASURE_CODES);
+  var ESCAPE_PASSWORD = '5271';   // QR이 아니라 탈출 인증 화면에서 직접 누르는 4자리 숫자 비밀번호 (그대로 유지)
 
   function teamNum(id) { return String(id || '').replace(/^team/, '') || '1'; }
 
-  /* ───── 방탈출 힌트 데이터 (코드 1001 · 1002) ─────
+  /* ───── 방탈출 힌트 데이터 (코드 H7K2M4 · P3R8N6) ─────
      폰 1대를 팀원(청년부 + 중고등부)이 함께 보는 상황이라,
      한 카드 안에 청년부 파트 + 중고등부 파트를 나란히 보여 주고
      서로 읽어 주고 합쳐서 풀게 구성했어요. ───── */
   var HINTS = {
-    '1001': {
+    'H7K2M4': {
       kicker: '방탈출 힌트 · 첫 번째 자물쇠',
       title: '두 단서 합치기!',
       tag: '청년부 + 중고등부 단서',
@@ -1080,7 +1089,7 @@ h1 {
       ],
       tip: '두 단서를 합치면 첫 번째 자물쇠가 열려요! ◆ → ★ → ● → ▲ 순서로 숫자를 나란히 놓아 보세요.'
     },
-    '1002': {
+    'P3R8N6': {
       kicker: '방탈출 힌트 · 두 번째 자물쇠',
       title: '세대 교차 퀴즈!',
       tag: '세대 교차 퀴즈 ①~④',
@@ -1114,21 +1123,21 @@ h1 {
     }
   };
 
-  /* ───── 보물찾기 점수 데이터 (코드 2001 · 2002 · 2003) — 기존 시안과 동일 ───── */
+  /* ───── 보물찾기 점수 데이터 (코드 G4T7V9 · Z8B3L5 · C6J9D2) ───── */
   var TREASURES = {
-    '2001': {
+    'G4T7V9': {
       tier: 'normal', emoji: '💎', kicker: '보물찾기 QR 적중!',
       grade: '보석 보물', name: '반짝이는 보석 상자', points: 30,
       label: '💎 보석 보물 +30점',
       note: '보물찾기 QR을 찾아냈어요! 팀원 확인용 화면이니 진행자에게 보여 주세요.'
     },
-    '2002': {
+    'Z8B3L5': {
       tier: 'gold', emoji: '🎁', kicker: '보물찾기 QR 적중!',
       grade: '황금 보물', name: '황금 보물 상자', points: 50,
       label: '🎁 황금 보물 +50점',
       note: '가장 큰 점수가 든 황금 보물을 찾았어요! 진행자에게 이 화면을 보여 주세요.'
     },
-    '2003': {
+    'C6J9D2': {
       tier: 'mission', emoji: '⚡', kicker: '보너스 미션 성공!',
       grade: '보너스 미션 보물', name: '번개 합동 미션 상자', points: 20, mission: true,
       label: '⚡ 합동 미션 보물 +20점',
@@ -1156,6 +1165,7 @@ h1 {
   var vfLabel = $('#vfLabel'), startCamBtn = $('#startCamBtn'), stopCamBtn = $('#stopCamBtn');
   var camNotice = $('#camNotice'), photoInput = $('#photoInput'), photoBtn = $('#photoBtn');
   var codeForm = $('#codeForm'), codeInput = $('#codeInput'), scanFeedback = $('#scanFeedback');
+  var codeEntryBox = $('#codeEntryBox'), codeToggleBtn = $('#codeToggleBtn');
   var resultPanel = $('#resultPanel'), resultCard = $('#resultCard'), sendStatusEl = $('#sendStatus');
   var scanAgainBtn = $('#scanAgainBtn'), resultHomeBtn = $('#resultHomeBtn');
   var historyList = $('#historyList'), historyEmpty = $('#historyEmpty'), modeChip = $('#modeChip');
@@ -1209,11 +1219,13 @@ h1 {
   }
 
   /* ══════════════════════════════════════════════════════════════════════
-     QR 텍스트 → 코드 추출
-     · "1001" 같은 4자리 그대로
-     · "https://.../index.html?q=1001" 같은 링크
-     · 텍스트 안에 4자리 코드가 들어 있는 경우도 허용
+     QR 텍스트 → 코드 추출 (6자리 영문+숫자 · 대소문자 구분 없음)
+     · "H7K2M4" / "h7k2m4" 같은 6자리 코드 그대로
+     · "https://.../index.html?q=H7K2M4" 같은 링크 (?q= / ?code=)
+     · 텍스트 안에 코드가 들어 있는 경우도 허용 (영문·숫자 경계 기준)
      ══════════════════════════════════════════════════════════════════════ */
+  var CODE_PATTERN = /^[A-Z0-9]{6}$/;
+
   function parseCode(text) {
     if (text == null) return null;
     var s = String(text).trim();
@@ -1224,18 +1236,21 @@ h1 {
         var u = new URL(s);
         q = u.searchParams.get('q') || u.searchParams.get('code');
       } catch (e) {
-        var m = s.match(/[?&#]q(?:uery)?=(\d{4})/);
+        var m = s.match(/[?&#]q(?:uery)?=([A-Za-z0-9]{6})/);
         if (m) q = m[1];
       }
     }
-    if (q == null && /^\d{4}$/.test(s)) q = s;
+    if (q == null && CODE_PATTERN.test(s.toUpperCase())) q = s;
     if (q == null) {
-      var mk = s.match(/\b(1001|1002|9000|2001|2002|2003)\b/);
-      if (mk) q = mk[1];
+      var up = s.toUpperCase();
+      for (var i = 0; i < KNOWN_CODES.length; i++) {
+        var re = new RegExp('(^|[^A-Z0-9])' + KNOWN_CODES[i] + '([^A-Z0-9]|$)');
+        if (re.test(up)) { q = KNOWN_CODES[i]; break; }
+      }
     }
     if (q == null) return { code: null, raw: s };
-    q = String(q).trim();
-    if (/^\d{4}$/.test(q)) return { code: q, raw: s };
+    q = String(q).trim().toUpperCase();
+    if (CODE_PATTERN.test(q)) return { code: q, raw: s };
     return { code: null, raw: s };
   }
 
@@ -1390,7 +1405,7 @@ h1 {
     if (state.pendingCode) {
       setupNote.textContent = '팀을 선택하면 스캔한 QR(' + state.pendingCode + ') 카드가 바로 열려요!';
     } else {
-      setupNote.textContent = '팀을 고르면 바로 시작돼요. 힌트 카드(1001 · 1002)는 청년부·중고등부 단서가 한 화면에 함께 나와요!';
+      setupNote.textContent = '팀을 고르면 바로 시작돼요. 방탈출 힌트 카드는 청년부·중고등부 단서가 한 화면에 함께 나와요!';
     }
   }
 
@@ -1501,15 +1516,15 @@ h1 {
   function camErrorMessage(err) {
     var name = (err && err.name) || '';
     if (name === 'NotAllowedError' || name === 'SecurityError' || name === 'PermissionDeniedError') {
-      return '카메라 권한이 거부됐어요. 주소창의 🔒 설정에서 카메라를 허용하거나, 아래 「사진 찍어서 QR 인식」 또는 「QR 번호 직접 입력」을 이용해 주세요.';
+      return '카메라 권한이 거부됐어요. 주소창의 🔒 설정에서 카메라를 허용하거나, 아래 「사진 찍어서 QR 인식」 또는 「QR이 안 찍히나요? (코드 직접 입력)」을 이용해 주세요.';
     }
     if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-      return '카메라를 찾을 수 없어요. 아래 「사진 찍어서 QR 인식」 또는 「QR 번호 직접 입력」을 이용해 주세요.';
+      return '카메라를 찾을 수 없어요. 아래 「사진 찍어서 QR 인식」 또는 「QR이 안 찍히나요? (코드 직접 입력)」을 이용해 주세요.';
     }
     if (name === 'NotReadableError' || name === 'TrackStartError') {
       return '다른 앱이 카메라를 사용 중이에요. 카메라 앱을 닫고 다시 눌러 보세요.';
     }
-    return '카메라를 열지 못했어요. 아래 「사진 찍어서 QR 인식」 또는 「QR 번호 직접 입력」을 이용해 주세요.';
+    return '카메라를 열지 못했어요. 아래 「사진 찍어서 QR 인식」 또는 「QR이 안 찍히나요? (코드 직접 입력)」을 이용해 주세요.';
   }
 
   async function startCamera() {
@@ -1519,7 +1534,7 @@ h1 {
     showFeedback('');
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      showNotice('이 브라우저에서는 실시간 카메라를 열 수 없어요. 아래 「사진 찍어서 QR 인식」 또는 「QR 번호 직접 입력」을 이용해 주세요.');
+      showNotice('이 브라우저에서는 실시간 카메라를 열 수 없어요. 아래 「사진 찍어서 QR 인식」 또는 「QR이 안 찍히나요? (코드 직접 입력)」을 이용해 주세요.');
       return;
     }
 
@@ -1574,7 +1589,7 @@ h1 {
     if (!cam.mode) {
       cam.starting = false;
       stopCamera();
-      showNotice('QR 자동 인식 모듈을 불러오지 못했어요. 아래 「사진 찍어서 QR 인식」 또는 「QR 번호 직접 입력」을 이용해 주세요.');
+      showNotice('QR 자동 인식 모듈을 불러오지 못했어요. 아래 「사진 찍어서 QR 인식」 또는 「QR이 안 찍히나요? (코드 직접 입력)」을 이용해 주세요.');
       return;
     }
 
@@ -1743,16 +1758,26 @@ h1 {
     }
   }
 
-  /* 번호 직접 입력 */
+  /* 코드 직접 입력 — 평소엔 숨겨 두고, "QR이 안 찍히나요?" 를 눌렀을 때만 펼침 */
+  function setCodeEntryOpen(open) {
+    codeEntryBox.hidden = !open;
+    codeToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    codeToggleBtn.textContent = open ? '코드 입력 닫기' : 'QR이 안 찍히나요? (코드 직접 입력)';
+    if (open) { try { codeInput.focus(); } catch (e) {} }
+  }
+  codeToggleBtn.addEventListener('click', function () {
+    setCodeEntryOpen(codeEntryBox.hidden);
+  });
+
   codeForm.addEventListener('submit', function (ev) {
     ev.preventDefault();
-    var v = String(codeInput.value || '').trim();
-    if (!/^\d{4}$/.test(v)) {
-      showFeedback('4자리 숫자 코드를 입력해 주세요. (예: 1001)');
+    var v = String(codeInput.value || '').trim().toUpperCase().replace(/\s+/g, '');
+    if (!CODE_PATTERN.test(v)) {
+      showFeedback('6자리 영문·숫자 코드를 입력해 주세요. (대소문자 상관없어요)');
       return;
     }
     if (KNOWN_CODES.indexOf(v) < 0) {
-      showFeedback('코드 1001 · 1002 · 9000 · 2001 · 2002 · 2003 중 하나를 입력해 주세요.');
+      showFeedback('이 게임의 QR 코드가 아니에요. 진행자에게 문의해 주세요.');
       return;
     }
     showFeedback('');
@@ -1832,21 +1857,21 @@ h1 {
     showResultView();
     setSendStatus('', '');
 
-    if (code === '1001' || code === '1002') {
+    if (HINT_CODES.indexOf(code) >= 0) {
       resultCard.innerHTML = renderHintCard(code);
       var H = HINTS[code];
       var rec = recordOnce(code, 'hint', H.label, 0);
       if (rec.duplicate) setSendStatus('dup', '이 팀에서 이미 기록된 힌트예요 · 중복으로 보내지 않았어요.');
       return;
     }
-    if (code === '2001' || code === '2002' || code === '2003') {
+    if (TREASURE_CODES.indexOf(code) >= 0) {
       var T = TREASURES[code];
       resultCard.innerHTML = renderTreasureCard(code);
       var recT = recordOnce(code, 'treasure', T.label, T.points);
       if (recT.duplicate) setSendStatus('dup', '이 팀에서 이미 기록된 보물이에요 · 중복으로 보내지 않았어요.');
       return;
     }
-    if (code === '9000') {
+    if (code === ESCAPE_CODE) {
       renderEscapeCard();
     }
   }
@@ -1910,7 +1935,7 @@ h1 {
       '<p class="kicker">QR 인식 결과</p>' +
       '<h2>알 수 없는 QR 코드예요</h2>' +
       '<p class="lead">인식된 내용: <code>' + esc(shown) + '</code></p>' +
-      '<p class="note">이 게임의 QR(1001 · 1002 · 9000 · 2001 · 2002 · 2003)이 아니에요. 진행자에게 문의해 주세요.</p>' +
+      '<p class="note">이 게임의 QR 코드가 아니에요. 진행자에게 문의해 주세요.</p>' +
       '</div>';
     setSendStatus('', '');
   }
@@ -1922,7 +1947,7 @@ h1 {
     renderUnknownCard(raw);
   }
 
-  /* ───── QR #9000 탈출 인증 (비밀번호 5271) ───── */
+  /* ───── QR #X9Q5W2 탈출 인증 (화면 안에서 입력하는 최종 비밀번호는 5271 그대로) ───── */
   var pw = '';
   var pwChecking = false;
 
@@ -1930,7 +1955,7 @@ h1 {
     pw = '';
     pwChecking = false;
     resultCard.innerHTML = '<div class="card escape-card">' +
-      '<div class="card-head"><span class="qr-chip">QR #9000</span><span class="dept-tag">최종 탈출 인증</span></div>' +
+      '<div class="card-head"><span class="qr-chip">QR #' + esc(ESCAPE_CODE) + '</span><span class="dept-tag">최종 탈출 인증</span></div>' +
       '<p class="kicker">방탈출 최종 탈출 인증</p>' +
       '<h2>마지막 문의 비밀번호를 입력하세요</h2>' +
       '<p class="lead">4자리 비밀번호를 맞히면 <b>보물찾기</b>가 해금돼요!<br>비밀번호는 방탈출을 풀며 얻은 네 자리 숫자예요.</p>' +
@@ -1982,7 +2007,7 @@ h1 {
       vibrate([60, 50, 120]);
       state.escapeUnlocked = true;
       renderEscapeSuccess();
-      var rec = recordOnce('9000', 'escape', '🔓 방탈출 탈출 성공 → 보물찾기 해금', 0);
+      var rec = recordOnce(ESCAPE_CODE, 'escape', '🔓 방탈출 탈출 성공 → 보물찾기 해금', 0);
       if (rec.duplicate) setSendStatus('dup', '이 팀은 이미 탈출 인증이 기록돼 있어요 · 중복으로 보내지 않았어요.');
     } else {
       setPwFeedback('비밀번호가 맞지 않아요. 다시 확인해 주세요.', false);
@@ -1999,7 +2024,7 @@ h1 {
 
   function renderEscapeSuccess() {
     resultCard.innerHTML = '<div class="card escape-success">' +
-      '<div class="card-head"><span class="qr-chip">QR #9000</span><span class="dept-tag">탈출 인증 완료</span></div>' +
+      '<div class="card-head"><span class="qr-chip">QR #' + esc(ESCAPE_CODE) + '</span><span class="dept-tag">탈출 인증 완료</span></div>' +
       '<div class="big-emoji" aria-hidden="true">🏆</div>' +
       '<p class="kicker">방탈출 최종 탈출 인증</p>' +
       '<h2>탈출 성공!</h2>' +
@@ -2432,7 +2457,7 @@ h1 {
 
     var qParam = PARAMS.get('q') || PARAMS.get('code');
     if (qParam) {
-      var parsed = parseCode(/^\d{4}$/.test(String(qParam).trim()) ? String(qParam).trim() : ('?q=' + qParam));
+      var parsed = parseCode(String(qParam).trim());
       if (parsed.code && KNOWN_CODES.indexOf(parsed.code) >= 0) {
         state.pendingCode = parsed.code;
       }
