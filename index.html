@@ -732,9 +732,69 @@ h1 {
 }
 .page-foot a { color: var(--cyan); }
 
+/* ───── 📸 미션 사진·동영상 업로드 ───── */
+.home-upload-btn { margin-top: 8px; width: 100%; }
+.modal {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(5, 3, 15, .74);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+}
+.modal-card {
+  width: min(560px, 100%);
+  max-height: 92dvh; overflow-y: auto;
+  background: linear-gradient(180deg, #1b1442 0%, #110b2a 100%);
+  border: 1px solid var(--line-strong);
+  border-radius: 22px 22px 0 0;
+  padding: 18px 16px calc(22px + env(safe-area-inset-bottom));
+  box-shadow: 0 -18px 50px -12px rgba(0, 0, 0, .75);
+}
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.modal-head h2 { font-family: var(--font-display); font-weight: 400; font-size: 22px; margin: 0; letter-spacing: .3px; }
+.modal-close {
+  appearance: none; border: 1px solid var(--line-strong); background: rgba(255, 255, 255, .06);
+  color: var(--text); width: 36px; height: 36px; border-radius: 999px; font-size: 16px; cursor: pointer; flex: none;
+}
+.upload-identity { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.upload-identity-note { font-size: 11.5px; color: var(--muted); }
+.upload-field { margin-bottom: 14px; }
+.upload-field input[type="text"] {
+  width: 100%; padding: 12px 14px; border-radius: 13px;
+  border: 1.5px solid var(--line-strong); background: rgba(0, 0, 0, .3);
+  color: var(--text); font-family: var(--font-read); font-size: 15px;
+}
+.upload-field input[type="text"]:focus { outline: 2px solid var(--magenta); outline-offset: 1px; }
+.pick-chip.mission-chip { font-size: 14px; padding: 12px 8px; min-width: 96px; }
+.pick-chip.mission-chip.is-picked { background: rgba(255, 95, 162, .16); border-color: var(--magenta); color: var(--magenta); }
+.upload-file-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.upload-hint { margin: 8px 0 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+.upload-hint b { color: #ffd98a; }
+.media-preview { margin-top: 4px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line-strong); background: rgba(0, 0, 0, .35); }
+.media-preview img, .media-preview video { display: block; width: 100%; max-height: 300px; object-fit: contain; background: #05030f; }
+.media-preview-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 11px 4px; font-size: 12px; color: var(--muted); }
+.media-preview-meta strong { color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.media-preview-info { padding: 0 11px 9px; font-size: 12px; color: var(--muted); }
+.media-preview-info.is-warn { color: #ffd98a; }
+.btn.pink { background: linear-gradient(135deg, var(--magenta), #cb3a7c); color: #fff; box-shadow: 0 10px 24px -10px rgba(255, 95, 162, .6); }
+.lock-result {
+  text-align: center; padding: 26px 16px 20px;
+  background: radial-gradient(circle at 50% 18%, rgba(107, 242, 168, .2), transparent 62%), rgba(107, 242, 168, .05);
+  border: 1px solid rgba(107, 242, 168, .45); border-radius: 18px;
+}
+.lock-result .lock-emoji { font-size: 46px; line-height: 1.1; }
+.lock-result .lock-msg { margin: 8px 0 6px; color: var(--green); font-weight: 800; font-size: 17px; }
+.lock-result h3 { font-family: var(--font-display); font-weight: 400; font-size: 21px; margin: 0 0 8px; }
+.lock-result .lock-detail { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.55; }
+.treasure-card .mission-upload-btn { margin-top: 16px; width: 100%; position: relative; z-index: 1; }
+.card.treasure-card.tier-mission.has-upload { padding-bottom: 112px; }
+
 @media (min-width: 480px) {
   .card { padding: 24px 22px 28px; }
   .card h2 { font-size: 28px; }
+}
+@media (min-width: 600px) {
+  .modal { align-items: center; padding: 20px; }
+  .modal-card { border-radius: 22px; }
 }
 </style>
 </head>
@@ -807,6 +867,8 @@ h1 {
       <button type="button" id="stopCamBtn" class="btn ghost" hidden>■ 카메라 끄기</button>
     </div>
 
+    <button type="button" id="homeUploadBtn" class="btn soft wide home-upload-btn">📸 미션 사진·동영상 올리기</button>
+
     <p class="notice" id="camNotice" hidden></p>
 
     <div class="fallback-box">
@@ -847,6 +909,64 @@ h1 {
 
 </div>
 
+<!-- 📸 미션 사진·동영상 업로드 모달 (진행자에게만 전송) -->
+<div class="modal" id="uploadModal" hidden role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="uploadTitle">📸 미션 사진·동영상 올리기</h2>
+      <button type="button" class="modal-close" id="uploadCloseBtn" aria-label="닫기">✕</button>
+    </div>
+
+    <div id="uploadFormWrap">
+      <div class="upload-identity">
+        <span class="mini-chip team-1" id="uploadTeamChip">—</span>
+        <span class="mini-chip dept-youth" id="uploadDeptChip">—</span>
+        <span class="upload-identity-note">팀·부서는 자동으로 함께 전송돼요</span>
+      </div>
+
+      <div class="upload-field">
+        <span class="field-label">어떤 인증인가요?</span>
+        <div class="chip-row" id="missionChips" role="group" aria-label="미션 선택">
+          <button type="button" class="pick-chip mission-chip" data-mission="합동 미션 인증">⚡ 합동 미션 인증</button>
+          <button type="button" class="pick-chip mission-chip" data-mission="예언지 인증">📜 예언지 인증</button>
+          <button type="button" class="pick-chip mission-chip" data-mission="자유 인증">✨ 자유 인증</button>
+        </div>
+      </div>
+
+      <div class="upload-field">
+        <label for="uploadMemo" class="field-label">메모 (선택)</label>
+        <input type="text" id="uploadMemo" maxlength="120" placeholder="예: 청년부 1명 + 중고등부 1명 함께 인증!">
+      </div>
+
+      <div class="upload-field">
+        <span class="field-label">사진 또는 동영상 첨부</span>
+        <div class="upload-file-row">
+          <input type="file" id="mediaCaptureInput" accept="image/*" capture="environment" class="sr-only" aria-label="카메라로 사진 찍기">
+          <button type="button" id="mediaCaptureBtn" class="btn soft">📷 카메라로 찍기</button>
+          <input type="file" id="mediaPickInput" accept="image/*,video/*" class="sr-only" aria-label="사진 또는 동영상 선택">
+          <button type="button" id="mediaPickBtn" class="btn soft">🖼️ 앨범·동영상 선택</button>
+        </div>
+        <p class="upload-hint">사진은 자동으로 가볍게(최대 1280px · JPEG) 줄여서 올라가요. 동영상은 <b>25MB 이하</b>를 권장해요.</p>
+      </div>
+
+      <div class="media-preview" id="mediaPreview" hidden>
+        <div id="mediaPreviewBody"></div>
+        <div class="media-preview-meta">
+          <strong id="mediaFileName">—</strong>
+          <button type="button" class="link-btn" id="mediaRemoveBtn">빼기</button>
+        </div>
+        <div class="media-preview-info" id="mediaFileInfo"></div>
+      </div>
+
+      <p class="feedback" id="uploadFeedback" role="status" hidden></p>
+
+      <button type="button" id="mediaSubmitBtn" class="btn primary big" disabled style="margin-top:12px">🔒 진행자에게 전송하기</button>
+    </div>
+
+    <div id="uploadDone" hidden></div>
+  </div>
+</div>
+
 <script src="config.js"></script>
 <script>
 (function () {
@@ -861,7 +981,9 @@ h1 {
        같은 기기에서 admin.html 을 열면 로컬 기록을 그대로 보여 줍니다.
      ══════════════════════════════════════════════════════════════════════ */
   var PARAMS = new URLSearchParams(window.location.search);
+  var APPS_SCRIPT_URL = String(window.APPS_SCRIPT_URL || PARAMS.get('script') || '').trim();
   var FIREBASE_DB_URL = String(window.FIREBASE_DB_URL || PARAMS.get('db') || '').trim().replace(/\/+$/, '');
+  var HAS_BACKEND = !!(APPS_SCRIPT_URL || FIREBASE_DB_URL);
 
   var LOCAL_EVENTS_KEY = 'recreation_events_local';
   var HISTORY_KEY = 'rec_history';
@@ -869,6 +991,15 @@ h1 {
   var TEAM_KEY = 'rec_team';
   var DEPT_KEY = 'rec_dept';
   var DEVICE_KEY = 'rec_device';
+
+  /* 로컬 테스트 모드(APPS_SCRIPT_URL 비어 있을 때) 인증 미디어 저장소 — admin.html 과 공유 */
+  var MEDIA_DB_NAME = 'recreation_media_db';
+  var MEDIA_STORE = 'media';
+  var LOCAL_MEDIA_KEY = 'recreation_media_local';
+  var MAX_VIDEO_BYTES = 25 * 1024 * 1024;   // 동영상 25MB 이하 권장(최대)
+  var VIDEO_WARN_BYTES = 15 * 1024 * 1024;
+  var IMAGE_MAX_SIDE = 1280;
+  var IMAGE_JPEG_QUALITY = 0.75;
 
   var TEAMS = { team1: '1팀', team2: '2팀', team3: '3팀' };
   var DEPTS = { youth: '청년부', teen: '중고등부' };
@@ -1042,7 +1173,7 @@ h1 {
     camNotice.textContent = msg;
   }
   function setModeChip() {
-    if (FIREBASE_DB_URL) {
+    if (HAS_BACKEND) {
       modeChip.textContent = '실시간 연동';
       modeChip.classList.add('is-live');
     } else {
@@ -1134,22 +1265,42 @@ h1 {
     pushLimited(HISTORY_KEY, evt, 200);
     pushLimited(LOCAL_EVENTS_KEY, evt, 500);
     renderHistory();
-    if (!FIREBASE_DB_URL) {
-      setSendStatus('warn', '💾 로컬 시연 모드 — 이 기기에만 저장됐어요. (Firebase DB를 연결하면 진행자 화면으로 실시간 전송됩니다)');
+    if (!HAS_BACKEND) {
+      setSendStatus('warn', '💾 로컬 시연 모드 — 이 기기에만 저장됐어요. (Apps Script 또는 Firebase를 연결하면 진행자 화면으로 실시간 전송됩니다)');
     } else {
       postToDB(evt);
     }
     return { duplicate: false, evt: evt };
   }
 
-  function postToDB(evt) {
-    setSendStatus('', '📡 진행자 화면으로 전송 중…');
-    fetch(FIREBASE_DB_URL + '/events.json', {
+  /* 이벤트 1건을 백엔드로 전송 — APPS_SCRIPT_URL 우선, 없으면 Firebase */
+  function sendEventHTTP(evt) {
+    if (APPS_SCRIPT_URL) {
+      var payload = {};
+      for (var k in evt) { if (Object.prototype.hasOwnProperty.call(evt, k)) payload[k] = evt[k]; }
+      payload.action = 'event';
+      return fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      }).then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      });
+    }
+    return fetch(FIREBASE_DB_URL + '/events.json', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(evt)
     }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
+    });
+  }
+
+  function postToDB(evt) {
+    setSendStatus('', '📡 진행자 화면으로 전송 중…');
+    sendEventHTTP(evt).then(function () {
       setSendStatus('ok', '✅ 진행자 화면으로 전송됐어요!');
       flushPending();
     }).catch(function () {
@@ -1159,18 +1310,13 @@ h1 {
   }
 
   async function flushPending() {
-    if (!FIREBASE_DB_URL) return;
+    if (!HAS_BACKEND) return;
     var q = readJSON(PENDING_KEY, []);
     if (!Array.isArray(q) || !q.length) return;
     var rest = [];
     for (var i = 0; i < q.length; i++) {
       try {
-        var res = await fetch(FIREBASE_DB_URL + '/events.json', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(q[i])
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        await sendEventHTTP(q[i]);
       } catch (e) { rest.push(q[i]); }
     }
     writeJSON(PENDING_KEY, rest);
@@ -1238,6 +1384,7 @@ h1 {
     } else {
       identityBar.hidden = true;
     }
+    updateUploadIdentity();
   }
 
   function applySetup() {
@@ -1726,7 +1873,7 @@ h1 {
 
   function renderTreasureCard(code) {
     var T = TREASURES[code];
-    return '<div class="card treasure-card tier-' + esc(T.tier) + '">' +
+    return '<div class="card treasure-card tier-' + esc(T.tier) + (T.mission ? ' has-upload' : '') + '">' +
       '<div class="card-head"><span class="qr-chip">QR #' + esc(code) + '</span>' +
       (T.mission ? '<span class="mission-tag">🤝 합동 미션</span>' : '<span class="dept-tag">보물</span>') + '</div>' +
       '<p class="kicker">' + esc(T.kicker) + '</p>' +
@@ -1735,6 +1882,7 @@ h1 {
       '<h2>' + esc(T.name) + '</h2>' +
       '<div class="points"><span class="pts-num">+' + T.points + '</span><span class="pts-unit">PTS</span></div>' +
       '<p class="note">' + esc(T.note) + '</p>' +
+      (T.mission ? '<button type="button" class="btn pink mission-upload-btn" data-open-upload="합동 미션 인증">📸 합동 미션 인증 사진·동영상 올리기</button>' : '') +
       '<span class="stamp">획득 확인</span>' +
       '</div>';
   }
@@ -1846,6 +1994,11 @@ h1 {
   }
 
   resultCard.addEventListener('click', function (ev) {
+    var upBtn = ev.target.closest('[data-open-upload]');
+    if (upBtn) {
+      openUploadModal(upBtn.getAttribute('data-open-upload') || '자유 인증');
+      return;
+    }
     var b = ev.target.closest('.key-btn');
     if (!b) return;
     if (state.currentCode !== ESCAPE_CODE || state.escapeUnlocked) return;
@@ -1898,6 +2051,368 @@ h1 {
   });
 
   /* ══════════════════════════════════════════════════════════════════════
+     📸 미션 사진·동영상 업로드 (진행자에게만 전송)
+     · APPS_SCRIPT_URL 설정 시 : Apps Script → 구글 드라이브(비공개) + 구글 시트
+     · 비어 있으면 로컬 테스트 모드 : 이 브라우저 IndexedDB 에 저장
+       → 같은 기기의 admin.html '인증 사진·동영상함'에서 바로 확인 가능
+     ══════════════════════════════════════════════════════════════════════ */
+  var uploadModal = $('#uploadModal'), uploadFormWrap = $('#uploadFormWrap'), uploadDone = $('#uploadDone');
+  var uploadCloseBtn = $('#uploadCloseBtn'), uploadTeamChip = $('#uploadTeamChip'), uploadDeptChip = $('#uploadDeptChip');
+  var missionChips = $('#missionChips'), uploadMemo = $('#uploadMemo');
+  var mediaCaptureInput = $('#mediaCaptureInput'), mediaCaptureBtn = $('#mediaCaptureBtn');
+  var mediaPickInput = $('#mediaPickInput'), mediaPickBtn = $('#mediaPickBtn');
+  var mediaPreview = $('#mediaPreview'), mediaPreviewBody = $('#mediaPreviewBody');
+  var mediaFileName = $('#mediaFileName'), mediaFileInfo = $('#mediaFileInfo'), mediaRemoveBtn = $('#mediaRemoveBtn');
+  var uploadFeedback = $('#uploadFeedback'), mediaSubmitBtn = $('#mediaSubmitBtn'), homeUploadBtn = $('#homeUploadBtn');
+
+  var upload = {
+    mission: '자유 인증',
+    kind: '', mime: '', filename: '', size: 0,
+    dataUrl: '', blob: null, previewUrl: '',
+    busy: false, open: false
+  };
+
+  /* ── IndexedDB (로컬 테스트 모드 저장소 — admin.html 과 같은 DB/스토어) ── */
+  function openMediaDB() {
+    return new Promise(function (resolve, reject) {
+      if (!('indexedDB' in window)) { reject(new Error('indexedDB unavailable')); return; }
+      var req = indexedDB.open(MEDIA_DB_NAME, 1);
+      req.onupgradeneeded = function () {
+        var db = req.result;
+        if (!db.objectStoreNames.contains(MEDIA_STORE)) {
+          var os = db.createObjectStore(MEDIA_STORE, { keyPath: 'id' });
+          os.createIndex('ts', 'ts', { unique: false });
+        }
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error || new Error('indexedDB open error')); };
+    });
+  }
+  function idbPutMedia(rec) {
+    return openMediaDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(MEDIA_STORE, 'readwrite');
+        tx.objectStore(MEDIA_STORE).put(rec);
+        tx.oncomplete = function () { db.close(); resolve(true); };
+        tx.onerror = function () { db.close(); reject(tx.error || new Error('indexedDB put error')); };
+        tx.onabort = function () { db.close(); reject(tx.error || new Error('indexedDB put aborted')); };
+      });
+    });
+  }
+
+  function fmtBytes(n) {
+    n = Number(n) || 0;
+    if (n >= 1024 * 1024) return (Math.round(n / 1024 / 1024 * 10) / 10) + 'MB';
+    if (n >= 1024) return Math.round(n / 1024) + 'KB';
+    return n + 'B';
+  }
+
+  function blobToBase64(blob) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        var s = String(reader.result || '');
+        var i = s.indexOf(',');
+        resolve(i >= 0 ? s.slice(i + 1) : s);
+      };
+      reader.onerror = function () { reject(reader.error || new Error('file read error')); };
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  function updateUploadIdentity() {
+    if (!uploadTeamChip || !uploadDeptChip) return;
+    if (state.team) {
+      uploadTeamChip.textContent = TEAMS[state.team];
+      uploadTeamChip.className = 'mini-chip team-' + (state.team === 'team1' ? '1' : state.team === 'team2' ? '2' : '3');
+    } else {
+      uploadTeamChip.textContent = '팀 미선택';
+      uploadTeamChip.className = 'mini-chip';
+    }
+    if (state.dept) {
+      uploadDeptChip.textContent = DEPTS[state.dept];
+      uploadDeptChip.className = 'mini-chip dept-' + state.dept;
+    } else {
+      uploadDeptChip.textContent = '부서 미선택';
+      uploadDeptChip.className = 'mini-chip';
+    }
+  }
+
+  function setUploadFeedback(msg) {
+    if (!uploadFeedback) return;
+    if (!msg) { uploadFeedback.hidden = true; uploadFeedback.textContent = ''; return; }
+    uploadFeedback.hidden = false;
+    uploadFeedback.textContent = msg;
+  }
+
+  function renderMissionChips() {
+    if (!missionChips) return;
+    Array.prototype.forEach.call(missionChips.querySelectorAll('.mission-chip'), function (b) {
+      var on = b.getAttribute('data-mission') === upload.mission;
+      b.classList.toggle('is-picked', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function refreshSubmitBtn() {
+    if (!mediaSubmitBtn) return;
+    mediaSubmitBtn.disabled = upload.busy || !upload.kind;
+    mediaSubmitBtn.textContent = upload.busy ? '📤 진행자에게 전송 중…' : '🔒 진행자에게 전송하기';
+  }
+
+  function resetUploadForm(keepMission) {
+    upload.kind = ''; upload.mime = ''; upload.filename = ''; upload.size = 0;
+    upload.dataUrl = ''; upload.blob = null;
+    if (upload.previewUrl) { try { URL.revokeObjectURL(upload.previewUrl); } catch (e) {} upload.previewUrl = ''; }
+    if (mediaPreviewBody) mediaPreviewBody.innerHTML = '';
+    if (mediaPreview) mediaPreview.hidden = true;
+    if (mediaCaptureInput) mediaCaptureInput.value = '';
+    if (mediaPickInput) mediaPickInput.value = '';
+    if (uploadMemo) uploadMemo.value = '';
+    if (!keepMission) upload.mission = '자유 인증';
+    setUploadFeedback('');
+    renderMissionChips();
+    refreshSubmitBtn();
+  }
+
+  function openUploadModal(presetMission) {
+    if (!(state.team && state.dept)) {
+      setupPanel.hidden = false;
+      renderSetupChips();
+      setupPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showFeedback('먼저 팀과 부서를 선택해 주세요.');
+      return;
+    }
+    stopCamera();
+    showNotice('');
+    upload.open = true;
+    upload.busy = false;
+    uploadFormWrap.hidden = false;
+    uploadDone.hidden = true;
+    uploadDone.innerHTML = '';
+    updateUploadIdentity();
+    resetUploadForm(true);
+    upload.mission = presetMission || '자유 인증';
+    renderMissionChips();
+    uploadModal.hidden = false;
+  }
+
+  function closeUploadModal() {
+    upload.open = false;
+    upload.busy = false;
+    uploadModal.hidden = true;
+    resetUploadForm(false);
+  }
+
+  function finishUpload(rec, mode) {
+    upload.busy = false;
+    var modeNote = mode === 'local'
+      ? '로컬 테스트 모드 — 같은 기기의 admin.html 인증함에 저장됐어요. (config.js 에 APPS_SCRIPT_URL 을 넣으면 진행자 폰으로 전송돼요)'
+      : '진행자가 admin.html 인증함에서 확인하고 점수를 인정해 줄 거예요.';
+    uploadFormWrap.hidden = true;
+    uploadDone.innerHTML =
+      '<div class="lock-result">' +
+        '<div class="lock-emoji" aria-hidden="true">🔒</div>' +
+        '<p class="lock-msg">🔒 진행자(관리자)에게만 전송되었어요!</p>' +
+        '<h3>인증이 도착했어요</h3>' +
+        '<p class="lock-detail">' + esc(rec.teamName) + ' · ' + esc(rec.deptName) + ' · ' + esc(rec.mission) +
+          '<br>다른 참가자나 다른 팀은 이 사진·동영상을 볼 수 없어요.<br>' + esc(modeNote) + '</p>' +
+      '</div>' +
+      '<div class="action-row" style="margin-top:14px">' +
+        '<button type="button" class="btn soft" id="uploadAnotherBtn">📸 하나 더 올리기</button>' +
+        '<button type="button" class="btn ghost" id="uploadDoneCloseBtn">닫기</button>' +
+      '</div>';
+    uploadDone.hidden = false;
+    resetUploadForm(true);
+    var another = document.getElementById('uploadAnotherBtn');
+    var doneClose = document.getElementById('uploadDoneCloseBtn');
+    if (another) another.addEventListener('click', function () {
+      uploadFormWrap.hidden = false;
+      uploadDone.hidden = true;
+      uploadDone.innerHTML = '';
+      upload.busy = false;
+      updateUploadIdentity();
+      refreshSubmitBtn();
+      renderMissionChips();
+    });
+    if (doneClose) doneClose.addEventListener('click', closeUploadModal);
+  }
+
+  async function handleMediaFile(file) {
+    setUploadFeedback('');
+    var type = String(file.type || '').toLowerCase();
+    var name = String(file.name || '');
+    var isImage = type.indexOf('image/') === 0;
+    var isVideo = type.indexOf('video/') === 0;
+    if (!isImage && !isVideo) {
+      if (/\.(jpe?g|png|webp|gif|heic|heif|bmp)$/i.test(name)) isImage = true;
+      else if (/\.(mp4|mov|webm|3gp|m4v|avi|mkv)$/i.test(name)) isVideo = true;
+    }
+    if (!isImage && !isVideo) {
+      setUploadFeedback('사진 또는 동영상 파일만 올릴 수 있어요.');
+      return;
+    }
+    if (upload.previewUrl) { try { URL.revokeObjectURL(upload.previewUrl); } catch (e) {} upload.previewUrl = ''; }
+    upload.kind = ''; upload.mime = ''; upload.filename = ''; upload.size = 0; upload.dataUrl = ''; upload.blob = null;
+    mediaPreviewBody.innerHTML = '';
+    mediaPreview.hidden = true;
+
+    if (isImage) {
+      setUploadFeedback('사진을 준비하고 있어요…');
+      try {
+        var img = await loadImageFile(file);
+        var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+        var scale = Math.min(1, IMAGE_MAX_SIDE / Math.max(iw, ih));
+        var w = Math.max(1, Math.round(iw * scale)), h = Math.max(1, Math.round(ih * scale));
+        var cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        var ctx = cv.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        var dataUrl = cv.toDataURL('image/jpeg', IMAGE_JPEG_QUALITY);
+        var baseName = name.replace(/\.[^.\/\\]+$/, '') || 'photo';
+        upload.kind = 'image';
+        upload.mime = 'image/jpeg';
+        upload.filename = baseName + '.jpg';
+        upload.dataUrl = dataUrl;
+        var b64len = dataUrl.length - (dataUrl.indexOf(',') + 1);
+        upload.size = Math.round(b64len * 0.75);
+        mediaPreviewBody.innerHTML = '<img alt="첨부한 사진 미리보기" src="' + dataUrl + '">';
+        mediaFileName.textContent = upload.filename;
+        mediaFileInfo.className = 'media-preview-info';
+        mediaFileInfo.textContent = '사진 · ' + w + '×' + h + 'px · 약 ' + fmtBytes(upload.size) + ' (자동 압축됨)';
+        mediaPreview.hidden = false;
+        setUploadFeedback('');
+      } catch (e) {
+        upload.kind = '';
+        setUploadFeedback('사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요.');
+      }
+    } else {
+      if (file.size > MAX_VIDEO_BYTES) {
+        upload.kind = '';
+        setUploadFeedback('동영상은 25MB 이하만 올릴 수 있어요. (선택한 파일: ' + fmtBytes(file.size) + ') 더 짧거나 작은 영상으로 다시 선택해 주세요.');
+      } else {
+        upload.kind = 'video';
+        upload.mime = type || 'video/mp4';
+        upload.filename = name || ('video_' + Date.now() + '.mp4');
+        upload.size = file.size;
+        upload.blob = file;
+        upload.previewUrl = URL.createObjectURL(file);
+        mediaPreviewBody.innerHTML = '<video src="' + upload.previewUrl + '" controls playsinline preload="metadata"></video>';
+        mediaFileName.textContent = upload.filename;
+        mediaFileInfo.className = 'media-preview-info' + (file.size > VIDEO_WARN_BYTES ? ' is-warn' : '');
+        mediaFileInfo.textContent = '동영상 · ' + fmtBytes(file.size) + (file.size > VIDEO_WARN_BYTES ? ' · 용량이 커서 전송에 시간이 걸릴 수 있어요' : '');
+        mediaPreview.hidden = false;
+        setUploadFeedback('');
+      }
+    }
+    refreshSubmitBtn();
+  }
+
+  async function submitMedia() {
+    if (upload.busy) return;
+    if (!upload.kind || !(state.team && state.dept)) {
+      setUploadFeedback('사진이나 동영상을 먼저 선택해 주세요.');
+      return;
+    }
+    upload.busy = true;
+    refreshSubmitBtn();
+    setUploadFeedback('전송 중이에요… 잠시만 기다려 주세요.');
+
+    var ts = Date.now();
+    var rec = {
+      id: 'm' + ts.toString(36) + '-' + Math.random().toString(36).slice(2, 8),
+      ts: ts, iso: new Date(ts).toISOString(),
+      team: state.team, teamName: TEAMS[state.team] || state.team,
+      dept: state.dept, deptName: DEPTS[state.dept] || state.dept,
+      mission: upload.mission || '자유 인증',
+      memo: String(uploadMemo.value || '').trim().slice(0, 120),
+      kind: upload.kind, mime: upload.mime, filename: upload.filename, size: upload.size,
+      ackStatus: '', ackPoints: 0, ackTs: 0,
+      source: 'local'
+    };
+
+    try {
+      if (APPS_SCRIPT_URL) {
+        var b64;
+        if (upload.kind === 'image') {
+          var du = upload.dataUrl || '';
+          var ci = du.indexOf(',');
+          b64 = ci >= 0 ? du.slice(ci + 1) : du;
+        } else {
+          b64 = await blobToBase64(upload.blob);
+        }
+        var payload = {};
+        for (var k in rec) { if (Object.prototype.hasOwnProperty.call(rec, k)) payload[k] = rec[k]; }
+        payload.action = 'media';
+        payload.data = b64;
+        var res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        var txt = await res.text();
+        var out = null;
+        try { out = JSON.parse(txt); } catch (e) { out = null; }
+        if (!out || !out.ok) throw new Error((out && out.error) || 'server error');
+        finishUpload(rec, 'script');
+      } else {
+        var localRec = {};
+        for (var k2 in rec) { if (Object.prototype.hasOwnProperty.call(rec, k2)) localRec[k2] = rec[k2]; }
+        if (upload.kind === 'image') localRec.dataUrl = upload.dataUrl;
+        else localRec.blob = upload.blob;
+        var saved = false;
+        try { await idbPutMedia(localRec); saved = true; } catch (e) { saved = false; }
+        if (!saved && upload.kind === 'image') {
+          var arr = readJSON(LOCAL_MEDIA_KEY, []);
+          if (!Array.isArray(arr)) arr = [];
+          arr.push(localRec);
+          if (arr.length > 40) arr = arr.slice(arr.length - 40);
+          saved = writeJSON(LOCAL_MEDIA_KEY, arr);
+        }
+        if (!saved) throw new Error('save failed');
+        finishUpload(rec, 'local');
+      }
+    } catch (err) {
+      upload.busy = false;
+      refreshSubmitBtn();
+      setUploadFeedback('전송에 실패했어요. 인터넷 연결을 확인하고 다시 한 번 시도해 주세요.');
+    }
+  }
+
+  homeUploadBtn.addEventListener('click', function () { openUploadModal('자유 인증'); });
+  uploadCloseBtn.addEventListener('click', closeUploadModal);
+  uploadModal.addEventListener('click', function (ev) { if (ev.target === uploadModal) closeUploadModal(); });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && upload.open) closeUploadModal();
+  });
+  missionChips.addEventListener('click', function (ev) {
+    var b = ev.target.closest('.mission-chip');
+    if (!b) return;
+    upload.mission = b.getAttribute('data-mission') || '자유 인증';
+    renderMissionChips();
+  });
+  mediaCaptureBtn.addEventListener('click', function () { mediaCaptureInput.click(); });
+  mediaPickBtn.addEventListener('click', function () { mediaPickInput.click(); });
+  mediaCaptureInput.addEventListener('change', function () {
+    var f = mediaCaptureInput.files && mediaCaptureInput.files[0];
+    if (f) handleMediaFile(f);
+    mediaCaptureInput.value = '';
+  });
+  mediaPickInput.addEventListener('change', function () {
+    var f = mediaPickInput.files && mediaPickInput.files[0];
+    if (f) handleMediaFile(f);
+    mediaPickInput.value = '';
+  });
+  mediaRemoveBtn.addEventListener('click', function () {
+    resetUploadForm(true);
+  });
+  mediaSubmitBtn.addEventListener('click', submitMedia);
+
+  /* ══════════════════════════════════════════════════════════════════════
      초기화
      ══════════════════════════════════════════════════════════════════════ */
   function init() {
@@ -1933,7 +2448,7 @@ h1 {
     }
 
     renderHistory();
-    if (FIREBASE_DB_URL) flushPending();
+    if (HAS_BACKEND) flushPending();
 
     // ?scan=1 이면 (팀 선택이 이미 저장된 경우) 카메라를 자동으로 켜 본다.
     if (PARAMS.get('scan') === '1' && state.team && state.dept && state.view === 'scanner') {

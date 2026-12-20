@@ -421,10 +421,127 @@ h1 {
   .teams-grid { grid-template-columns: repeat(3, 1fr); }
   h1 { font-size: 28px; }
 }
+
+/* ───── 🔒 관리자 잠금 화면 ───── */
+.lock-screen {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+  background:
+    radial-gradient(900px 560px at 80% -10%, rgba(255, 95, 162, .18), transparent 62%),
+    radial-gradient(780px 560px at 50% 112%, rgba(255, 200, 87, .12), transparent 62%),
+    linear-gradient(180deg, #0b0819 0%, #0a0718 46%, #100b26 100%);
+}
+.lock-card {
+  width: min(380px, 100%);
+  background: linear-gradient(180deg, #1b1442 0%, #110b2a 100%);
+  border: 1px solid var(--line-strong);
+  border-radius: 22px;
+  padding: 28px 22px 24px;
+  text-align: center;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .8);
+}
+.lock-card.shake { animation: lockShake .4s; }
+@keyframes lockShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+.lock-icon { font-size: 46px; line-height: 1.1; filter: drop-shadow(0 0 14px rgba(255, 200, 87, .45)); }
+.lock-card h1 { font-size: 22px; margin: 10px 0 4px; }
+.lock-sub { margin: 0 0 18px; font-size: 13px; color: var(--muted); }
+.lock-card input[type="password"] {
+  width: 100%; padding: 14px 16px; border-radius: 14px;
+  border: 1.5px solid var(--line-strong); background: rgba(0, 0, 0, .35);
+  color: var(--text); font-family: var(--font-mono); font-size: 22px;
+  letter-spacing: 8px; text-align: center; margin-bottom: 12px;
+}
+.lock-card input[type="password"]:focus { outline: 2px solid var(--amber); outline-offset: 1px; }
+.lock-btn { width: 100%; font-size: 16px; padding: 14px; border-radius: 14px; }
+.lock-error { min-height: 20px; margin: 10px 0 0; font-size: 13px; font-weight: 600; color: var(--danger); }
+
+/* ───── 📸 인증 사진·동영상함 ───── */
+.media-filter { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.filter-chip {
+  appearance: none; cursor: pointer; font-family: var(--font-read); font-weight: 700;
+  font-size: 13px; padding: 7px 14px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: rgba(255, 255, 255, .05); color: var(--muted);
+}
+.filter-chip.is-active { background: rgba(255, 200, 87, .16); border-color: var(--amber); color: var(--amber); }
+.media-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 700px) { .media-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { .media-grid { grid-template-columns: repeat(3, 1fr); } }
+.media-card {
+  background: rgba(255, 255, 255, .035); border: 1px solid var(--line);
+  border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
+}
+.media-card.is-team1 { border-color: rgba(255, 200, 87, .3); }
+.media-card.is-team2 { border-color: rgba(89, 227, 232, .3); }
+.media-card.is-team3 { border-color: rgba(255, 95, 162, .3); }
+.media-thumb {
+  position: relative; background: #05030f; aspect-ratio: 4 / 3;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; overflow: hidden; border: 0; padding: 0; width: 100%; color: var(--muted);
+}
+.media-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.media-thumb .media-play { font-size: 40px; filter: drop-shadow(0 0 12px rgba(0, 0, 0, .6)); }
+.media-thumb .media-thumb-note {
+  position: absolute; bottom: 8px; left: 8px; right: 8px; font-size: 11px;
+  font-family: var(--font-mono); background: rgba(0, 0, 0, .6); padding: 3px 7px;
+  border-radius: 8px; text-align: center;
+}
+.media-body { padding: 11px 12px 12px; display: flex; flex-direction: column; gap: 5px; }
+.media-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+.media-top .tl-team { font-size: 11px; }
+.media-time { font-family: var(--font-mono); font-size: 11px; margin-left: auto; }
+.media-mission { margin: 0; font-size: 14px; font-weight: 800; color: var(--text); }
+.media-memo { margin: 0; font-size: 13px; color: #d9d0f5; white-space: pre-wrap; word-break: break-word; }
+.media-file { margin: 0; font-size: 11px; color: var(--muted); font-family: var(--font-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.media-actions { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+.media-actions .m-btn { flex: 1 1 auto; min-width: 58px; font-size: 12px; padding: 8px 6px; }
+.media-actions .m-btn.award { background: rgba(255, 200, 87, .12); border-color: rgba(255, 200, 87, .5); color: #ffe0a0; }
+.media-actions .m-btn.award:hover { background: rgba(255, 200, 87, .22); }
+.media-actions .m-btn.check { background: rgba(107, 242, 168, .12); border-color: rgba(107, 242, 168, .5); color: #b9ffd6; }
+.media-actions .m-btn.check:hover { background: rgba(107, 242, 168, .22); }
+.media-acked {
+  margin-top: 8px; padding: 8px 10px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+  background: rgba(107, 242, 168, .1); border: 1px solid rgba(107, 242, 168, .45); color: var(--green);
+}
+.media-acked.is-points { background: rgba(255, 200, 87, .1); border-color: rgba(255, 200, 87, .5); color: #ffd98a; }
+.media-empty { color: var(--muted); font-size: 13px; text-align: center; padding: 14px 6px; margin: 0; }
+.media-open-drive { font-size: 11.5px; color: var(--cyan); text-decoration: underline; text-underline-offset: 2px; }
+
+/* ───── 라이트박스 ───── */
+.lightbox {
+  position: fixed; inset: 0; z-index: 120; background: rgba(3, 2, 10, .92);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.lightbox-inner { position: relative; max-width: 100%; max-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.lightbox-body img, .lightbox-body video { max-width: min(92vw, 1100px); max-height: 78vh; border-radius: 12px; display: block; background: #05030f; }
+.lightbox-caption { margin: 0; font-size: 12.5px; color: var(--muted); text-align: center; max-width: 92vw; }
+.lightbox-close {
+  position: absolute; top: -8px; right: -4px; z-index: 2;
+  width: 38px; height: 38px; border-radius: 999px; border: 1px solid var(--line-strong);
+  background: rgba(20, 14, 44, .95); color: var(--text); font-size: 16px; cursor: pointer;
+}
 </style>
 </head>
 <body>
-<div class="wrap">
+
+<!-- 🔒 관리자 잠금 화면 — 비밀번호(PIN)를 맞히기 전에는 현황판이 보이지 않음 -->
+<div class="lock-screen" id="lockScreen" hidden>
+  <form class="lock-card" id="lockForm" autocomplete="off">
+    <div class="lock-icon" aria-hidden="true">🔒</div>
+    <h1>관리자 전용 현황판</h1>
+    <p class="lock-sub">진행자 비밀번호를 입력해 주세요.</p>
+    <input type="password" id="pinInput" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="비밀번호" aria-label="관리자 비밀번호" autocomplete="current-password">
+    <button type="submit" class="btn primary lock-btn" id="lockSubmitBtn">잠금 해제</button>
+    <p class="lock-error" id="lockError" role="alert"></p>
+  </form>
+</div>
+
+<div class="wrap" id="appRoot" hidden>
 
   <header class="top">
     <div class="brand">
@@ -436,6 +553,7 @@ h1 {
     </div>
     <div class="top-right">
       <span class="conn-badge local" id="connBadge">● 로컬/데모 모드</span>
+      <button type="button" class="btn ghost" id="lockBtn" title="다시 잠금">🔒 잠금</button>
       <a class="btn soft" href="index.html" target="_blank" rel="noopener">📷 참가자 페이지 ↗</a>
     </div>
   </header>
@@ -449,6 +567,22 @@ h1 {
 
   <section class="teams-grid" id="teamsGrid" aria-live="polite">
     <!-- 팀 카드 3개가 여기에 렌더링됩니다 -->
+  </section>
+
+  <!-- 📸 관리자 전용 인증 사진·동영상함 (참가자가 올린 미션 인증 — 관리자만 볼 수 있음) -->
+  <section class="panel" id="mediaPanel">
+    <div class="panel-head">
+      <h2>📸 관리자 전용 인증 사진·동영상함</h2>
+      <span class="count" id="mediaCount"></span>
+    </div>
+    <div class="media-filter" id="mediaFilter" role="group" aria-label="팀별 필터">
+      <button type="button" class="filter-chip is-active" data-filter="all">전체</button>
+      <button type="button" class="filter-chip" data-filter="team1">1팀</button>
+      <button type="button" class="filter-chip" data-filter="team2">2팀</button>
+      <button type="button" class="filter-chip" data-filter="team3">3팀</button>
+    </div>
+    <div class="media-grid" id="mediaGrid" aria-live="polite"></div>
+    <p class="media-empty" id="mediaEmpty">아직 전송된 인증 사진·동영상이 없어요. 참가자 페이지의 「📸 미션 사진·동영상 올리기」로 올리면 여기에 나타나요.</p>
   </section>
 
   <section class="panel">
@@ -474,10 +608,19 @@ h1 {
   </section>
 
   <footer class="page-foot">
-    참가자 페이지: <a href="index.html">index.html</a> · 설정: <code>config.js</code> 의 <code>FIREBASE_DB_URL</code>
+    참가자 페이지: <a href="index.html">index.html</a> · 설정: <code>config.js</code> 의 <code>APPS_SCRIPT_URL</code> · <code>ADMIN_PIN</code>
   </footer>
 
   <div class="toast" id="toast" role="status"></div>
+</div>
+
+<!-- 사진 크게 보기 · 동영상 재생 라이트박스 -->
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="인증 미디어 크게 보기">
+  <div class="lightbox-inner">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="닫기">✕</button>
+    <div class="lightbox-body" id="lightboxBody"></div>
+    <p class="lightbox-caption" id="lightboxCaption"></p>
+  </div>
 </div>
 
 <script src="config.js"></script>
@@ -486,16 +629,25 @@ h1 {
   'use strict';
 
   /* ══════════════════════════════════════════════════════════════════════
-     ⚙️ 상단 설정 객체 — FIREBASE_DB_URL
-     - config.js 의  window.FIREBASE_DB_URL  한 줄만 채우면 실시간 자동 갱신 시작!
-       예) window.FIREBASE_DB_URL = 'https://recreation-game-default-rtdb.firebaseio.com';
-     - URL 파라미터로 임시 지정도 가능:  ?db=https://...  (config.js 가 비어 있을 때)
-     - 비어 있으면 '로컬/데모 모드' — 데모 데이터·수동 점수 조정으로 바로 테스트 가능
+     ⚙️ 상단 설정 객체 — APPS_SCRIPT_URL / ADMIN_PIN / FIREBASE_DB_URL
+     - APPS_SCRIPT_URL 이 있으면 그쪽이 우선(구글 시트+드라이브, 사진·동영상 포함)
+     - 없고 FIREBASE_DB_URL 이 있으면 기존 Firebase 실시간 모드
+     - 둘 다 비어 있으면 '로컬/데모 모드' (같은 기기의 IndexedDB·localStorage)
+     - ADMIN_PIN: 페이지 잠금 비밀번호 (config.js 의 window.ADMIN_PIN, 기본 0313)
      ══════════════════════════════════════════════════════════════════════ */
   var PARAMS = new URLSearchParams(window.location.search);
+  var APPS_SCRIPT_URL = String(window.APPS_SCRIPT_URL || PARAMS.get('script') || '').trim();
   var FIREBASE_DB_URL = String(window.FIREBASE_DB_URL || PARAMS.get('db') || '').trim().replace(/\/+$/, '');
-  var POLL_MS = 2500;
+  var ADMIN_PIN = String(window.ADMIN_PIN || '0313');
+  var HAS_SCRIPT = !!APPS_SCRIPT_URL;
+  var POLL_MS = HAS_SCRIPT ? 4000 : 2500;
   var LOCAL_KEY = 'recreation_events_local';
+
+  /* 로컬 테스트 모드 인증 미디어 저장소 — index.html 과 같은 IndexedDB/키를 공유 */
+  var MEDIA_DB_NAME = 'recreation_media_db';
+  var MEDIA_STORE = 'media';
+  var LOCAL_MEDIA_KEY = 'recreation_media_local';
+  var SESSION_KEY = 'rec_admin_session';
 
   var TEAM_IDS = ['team1', 'team2', 'team3'];
   var TEAMS = { team1: '1팀', team2: '2팀', team3: '3팀' };
@@ -517,6 +669,10 @@ h1 {
   var statTeams = $('#statTeams'), statTreasures = $('#statTreasures'), statEscaped = $('#statEscaped'), statLast = $('#statLast');
   var localTools = $('#localTools'), dbTools = $('#dbTools'), demoBtn = $('#demoBtn'), resetBtn = $('#resetBtn');
   var toastEl = $('#toast');
+  var appRoot = $('#appRoot'), lockScreen = $('#lockScreen'), lockForm = $('#lockForm'), pinInput = $('#pinInput');
+  var lockError = $('#lockError'), lockBtn = $('#lockBtn');
+  var mediaFilter = $('#mediaFilter'), mediaGrid = $('#mediaGrid'), mediaEmpty = $('#mediaEmpty'), mediaCount = $('#mediaCount');
+  var lightbox = $('#lightbox'), lightboxBody = $('#lightboxBody'), lightboxCaption = $('#lightboxCaption'), lightboxClose = $('#lightboxClose');
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -760,7 +916,36 @@ h1 {
     };
   }
 
+  function sendScriptPost(payload) {
+    return fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.text();
+    }).then(function (txt) {
+      var out = null;
+      try { out = JSON.parse(txt); } catch (e) { out = null; }
+      if (!out || !out.ok) throw new Error((out && out.error) || 'server error');
+      return out;
+    });
+  }
+
   function pushEvent(evt) {
+    if (HAS_SCRIPT) {
+      var payload = {};
+      for (var k in evt) { if (Object.prototype.hasOwnProperty.call(evt, k)) payload[k] = evt[k]; }
+      payload.action = 'event';
+      return sendScriptPost(payload).then(function () {
+        setTimeout(refreshScript, 300);
+        return true;
+      }).catch(function (err) {
+        toast('⚠️ 전송 실패 — Apps Script 연결을 확인해 주세요 (' + (err && err.message ? err.message : '네트워크') + ')');
+        return false;
+      });
+    }
     if (FIREBASE_DB_URL) {
       return fetch(FIREBASE_DB_URL + '/events.json', {
         method: 'POST',
@@ -887,25 +1072,415 @@ h1 {
   });
 
   /* ══════════════════════════════════════════════════════════════════════
-     데이터 소스 — 로컬 / Firebase 실시간 폴링
+     📸 관리자 전용 인증 사진·동영상함
+     - 로컬 테스트 모드: 같은 기기 IndexedDB(또는 localStorage 대체)에서 읽기
+     - Apps Script 모드: doGet?action=poll&pin=... 로 받은 목록 + mediaBlob
+     ══════════════════════════════════════════════════════════════════════ */
+  var mediaItems = [];
+  var mediaSource = 'local';       // 'local' | 'script'
+  var mediaFilterTeam = 'all';
+  var mediaRenderKey = '';
+  var mediaBlobCache = {};         // Apps Script: id → dataUrl
+  var mediaBlobLoading = {};
+  var mediaBlobFailed = {};
+  var lightboxOpenId = null;
+
+  function fmtBytes(n) {
+    n = Number(n) || 0;
+    if (n >= 1024 * 1024) return (Math.round(n / 1024 / 1024 * 10) / 10) + 'MB';
+    if (n >= 1024) return Math.round(n / 1024) + 'KB';
+    return n + 'B';
+  }
+
+  /* ── IndexedDB (index.html 과 같은 이름/스토어) ── */
+  function openMediaDB() {
+    return new Promise(function (resolve, reject) {
+      if (!('indexedDB' in window)) { reject(new Error('indexedDB unavailable')); return; }
+      var req = indexedDB.open(MEDIA_DB_NAME, 1);
+      req.onupgradeneeded = function () {
+        var db = req.result;
+        if (!db.objectStoreNames.contains(MEDIA_STORE)) {
+          var os = db.createObjectStore(MEDIA_STORE, { keyPath: 'id' });
+          os.createIndex('ts', 'ts', { unique: false });
+        }
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error || new Error('indexedDB open error')); };
+    });
+  }
+  function idbGetAllMedia() {
+    return openMediaDB().then(function (db) {
+      return new Promise(function (resolve) {
+        var tx = db.transaction(MEDIA_STORE, 'readonly');
+        var req = tx.objectStore(MEDIA_STORE).getAll();
+        req.onsuccess = function () { db.close(); resolve(req.result || []); };
+        req.onerror = function () { db.close(); resolve([]); };
+      });
+    });
+  }
+  function idbUpdateMedia(id, patch) {
+    return openMediaDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(MEDIA_STORE, 'readwrite');
+        var os = tx.objectStore(MEDIA_STORE);
+        var req = os.get(id);
+        req.onsuccess = function () {
+          var rec = req.result;
+          if (!rec) { resolve(false); return; }
+          for (var k in patch) { if (Object.prototype.hasOwnProperty.call(patch, k)) rec[k] = patch[k]; }
+          os.put(rec);
+        };
+        tx.oncomplete = function () { db.close(); resolve(true); };
+        tx.onerror = function () { db.close(); reject(tx.error || new Error('indexedDB update error')); };
+        tx.onabort = function () { db.close(); reject(tx.error || new Error('indexedDB update aborted')); };
+      });
+    });
+  }
+
+  function loadLocalMedia() {
+    return idbGetAllMedia().catch(function () { return []; }).then(function (dbList) {
+      var list = Array.isArray(dbList) ? dbList.slice() : [];
+      var extra = readJSON(LOCAL_MEDIA_KEY, []);
+      if (Array.isArray(extra) && extra.length) {
+        var seen = {};
+        list.forEach(function (r) { if (r && r.id) seen[r.id] = true; });
+        extra.forEach(function (r) { if (r && r.id && !seen[r.id]) list.push(r); });
+      }
+      return list.filter(function (r) { return r && r.id && TEAMS[r.team]; }).map(function (r) {
+        return {
+          id: String(r.id), ts: Number(r.ts) || 0, iso: r.iso || '',
+          team: r.team, teamName: r.teamName || TEAMS[r.team],
+          dept: r.dept || '', deptName: r.deptName || '',
+          mission: r.mission || '자유 인증', memo: r.memo || '',
+          kind: r.kind === 'video' ? 'video' : 'image',
+          mime: r.mime || '', filename: r.filename || '', size: Number(r.size) || 0,
+          dataUrl: r.dataUrl || '', blob: r.blob || null,
+          fileId: '', driveUrl: '',
+          ackStatus: r.ackStatus || '', ackPoints: Number(r.ackPoints) || 0, ackTs: Number(r.ackTs) || 0,
+          source: 'local'
+        };
+      }).sort(function (a, b) { return b.ts - a.ts; });
+    });
+  }
+
+  function normalizeScriptMedia(list) {
+    if (!Array.isArray(list)) return [];
+    return list.filter(function (r) { return r && r.id && TEAMS[r.team]; }).map(function (r) {
+      return {
+        id: String(r.id), ts: Number(r.ts) || 0, iso: r.iso || '',
+        team: r.team, teamName: r.teamName || TEAMS[r.team],
+        dept: r.dept || '', deptName: r.deptName || '',
+        mission: r.mission || '자유 인증', memo: r.memo || '',
+        kind: String(r.kind || 'image') === 'video' ? 'video' : 'image',
+        mime: r.mime || '', filename: r.filename || '', size: Number(r.size) || 0,
+        fileId: r.fileId || '', driveUrl: r.driveUrl || '',
+        ackStatus: String(r.ackStatus || ''), ackPoints: Number(r.ackPoints) || 0, ackTs: Number(r.ackTs) || 0,
+        source: 'script'
+      };
+    }).sort(function (a, b) { return b.ts - a.ts; });
+  }
+
+  function setMedia(items, source) {
+    mediaItems = Array.isArray(items) ? items : [];
+    mediaSource = source || 'local';
+    renderMedia();
+  }
+
+  function findMediaItem(id) {
+    for (var i = 0; i < mediaItems.length; i++) {
+      if (mediaItems[i].id === id) return mediaItems[i];
+    }
+    return null;
+  }
+
+  function getLocalVideoUrl(item) {
+    if (item.objectUrl) return item.objectUrl;
+    if (item.blob) {
+      try { item.objectUrl = URL.createObjectURL(item.blob); return item.objectUrl; } catch (e) {}
+    }
+    return '';
+  }
+
+  function renderMedia() {
+    if (!mediaGrid) return;
+    var key = mediaSource + '|' + mediaFilterTeam + '|' + JSON.stringify(mediaItems.map(function (m) {
+      return [m.id, m.team, m.mission, m.memo, m.filename, m.kind, m.ackStatus, m.ackPoints, m.ackTs, m.ts,
+        m.source === 'local' && m.kind === 'image' ? (m.dataUrl ? m.dataUrl.length : 0) : 0];
+    }));
+    if (key === mediaRenderKey) return;
+    mediaRenderKey = key;
+
+    var total = mediaItems.length;
+    var filtered = mediaItems.filter(function (m) { return mediaFilterTeam === 'all' || m.team === mediaFilterTeam; });
+    mediaCount.textContent = total ? ('총 ' + total + '건' + (mediaFilterTeam !== 'all' ? ' · ' + TEAMS[mediaFilterTeam] + ' ' + filtered.length + '건' : '')) : '';
+    if (!filtered.length) {
+      mediaGrid.innerHTML = '';
+      mediaEmpty.hidden = false;
+      mediaEmpty.textContent = total
+        ? (TEAMS[mediaFilterTeam] || mediaFilterTeam) + '에서 올린 인증 미디어가 아직 없어요.'
+        : '아직 전송된 인증 사진·동영상이 없어요. 참가자 페이지의 「📸 미션 사진·동영상 올리기」로 올리면 여기에 나타나요.';
+      return;
+    }
+    mediaEmpty.hidden = true;
+    mediaGrid.innerHTML = filtered.map(renderMediaCard).join('');
+
+    // Apps Script 모드: 사진 썸네일만 미리 불러온다 (동영상은 클릭할 때 불러옴)
+    if (mediaSource === 'script') {
+      filtered.forEach(function (m) {
+        if (m.kind === 'image' && !mediaBlobCache[m.id] && !mediaBlobFailed[m.id]) loadScriptBlob(m.id);
+      });
+    }
+  }
+
+  function renderMediaCard(m) {
+    var teamNum = m.team === 'team1' ? '1' : m.team === 'team2' ? '2' : '3';
+    var teamClass = 'team-' + teamNum;
+    var acked = !!m.ackStatus;
+
+    var thumbInner = '';
+    if (m.kind === 'image') {
+      var src = m.source === 'local' ? (m.dataUrl || '') : (mediaBlobCache[m.id] || '');
+      if (src) {
+        thumbInner = '<img alt="인증 사진" src="' + esc(src) + '">';
+      } else if (mediaBlobFailed[m.id]) {
+        thumbInner = '<span class="media-play" aria-hidden="true">🖼️</span><span class="media-thumb-note">사진을 불러오지 못했어요 — 드라이브 원본을 열어 보세요</span>';
+      } else {
+        thumbInner = '<span class="media-play" aria-hidden="true">🖼️</span><span class="media-thumb-note">사진 불러오는 중…</span>';
+      }
+    } else {
+      thumbInner = '<span class="media-play" aria-hidden="true">▶</span><span class="media-thumb-note">🎬 동영상 · 눌러서 재생</span>';
+    }
+
+    var actionsHtml;
+    if (!acked) {
+      actionsHtml = '<div class="media-actions">' +
+        '<button type="button" class="m-btn award" data-mact="award" data-pts="20">+20점 인정</button>' +
+        '<button type="button" class="m-btn award" data-mact="award" data-pts="30">+30점 인정</button>' +
+        '<button type="button" class="m-btn award" data-mact="award" data-pts="50">+50점 인정</button>' +
+        '<button type="button" class="m-btn check" data-mact="check">확인됨</button>' +
+        '</div>';
+    } else {
+      var ackLabel = m.ackStatus === 'awarded'
+        ? ('✓ +' + (m.ackPoints || 0) + '점 인정됨' + (m.ackTs ? ' · ' + fmtShort(m.ackTs) : ''))
+        : ('✓ 확인됨' + (m.ackTs ? ' · ' + fmtShort(m.ackTs) : ''));
+      actionsHtml = '<div class="media-acked' + (m.ackStatus === 'awarded' ? ' is-points' : '') + '">' + esc(ackLabel) + '</div>';
+    }
+
+    var driveHtml = (m.source === 'script' && m.driveUrl)
+      ? '<p class="media-file"><a class="media-open-drive" href="' + esc(m.driveUrl) + '" target="_blank" rel="noopener">↗ 드라이브에서 원본 열기</a></p>'
+      : '';
+
+    return '<article class="media-card is-team' + teamNum + '" data-media-id="' + esc(m.id) + '" data-team="' + esc(m.team) + '" data-kind="' + esc(m.kind) + '">' +
+      '<button type="button" class="media-thumb" data-mact="view" aria-label="' + (m.kind === 'video' ? '동영상 재생' : '사진 크게 보기') + '">' +
+        thumbInner +
+      '</button>' +
+      '<div class="media-body">' +
+        '<div class="media-top">' +
+          '<span class="tl-team ' + teamClass + '">' + esc(m.teamName || TEAMS[m.team]) + '</span>' +
+          (m.deptName ? '<span>' + esc(m.deptName) + '</span>' : '') +
+          '<span class="media-time">' + fmtShort(m.ts) + '</span>' +
+        '</div>' +
+        '<p class="media-mission">' + esc(m.mission) + '</p>' +
+        (m.memo ? '<p class="media-memo">' + esc(m.memo) + '</p>' : '') +
+        '<p class="media-file">' + esc(m.kind === 'video' ? '🎬 ' : '📷 ') + esc(m.filename || '') + (m.size ? ' · ' + fmtBytes(m.size) : '') + '</p>' +
+        actionsHtml +
+        driveHtml +
+      '</div>' +
+    '</article>';
+  }
+
+  /* Apps Script: mediaBlob 으로 파일(base64)을 받아 data URL 로 캐시 */
+  function loadScriptBlob(id) {
+    if (!HAS_SCRIPT || !id || mediaBlobCache[id] || mediaBlobLoading[id]) return;
+    mediaBlobLoading[id] = true;
+    var url = APPS_SCRIPT_URL + '?action=mediaBlob&pin=' + encodeURIComponent(ADMIN_PIN) + '&id=' + encodeURIComponent(id) + '&t=' + Date.now();
+    fetch(url, { cache: 'no-store' }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.text();
+    }).then(function (txt) {
+      var out = JSON.parse(txt);
+      if (!out || !out.ok || !out.data) throw new Error((out && out.error) || 'blob error');
+      mediaBlobCache[id] = 'data:' + (out.mime || 'application/octet-stream') + ';base64,' + out.data;
+      mediaBlobLoading[id] = false;
+      mediaRenderKey = '';
+      renderMedia();
+      if (lightboxOpenId === id) fillLightbox(findMediaItem(id));
+    }).catch(function () {
+      mediaBlobLoading[id] = false;
+      mediaBlobFailed[id] = true;
+      mediaRenderKey = '';
+      renderMedia();
+      if (lightboxOpenId === id) {
+        lightboxBody.innerHTML = '<p style="color:var(--muted);font-size:13px">파일을 불러오지 못했어요. 드라이브에 로그인되어 있으면 아래 원본 열기를 이용해 주세요.</p>';
+      }
+    });
+  }
+
+  /* ── 라이트박스 (사진 크게 보기 · 동영상 재생) ── */
+  function fillLightbox(item) {
+    if (!item) return;
+    if (item.kind === 'image') {
+      var src = item.source === 'local' ? (item.dataUrl || '') : (mediaBlobCache[item.id] || '');
+      if (src) {
+        lightboxBody.innerHTML = '<img alt="인증 사진 크게 보기" src="' + esc(src) + '">';
+      } else {
+        lightboxBody.innerHTML = '<p style="color:var(--muted);font-size:13px">사진을 불러오는 중…</p>';
+        loadScriptBlob(item.id);
+      }
+      return;
+    }
+    if (item.source === 'local') {
+      var vurl = getLocalVideoUrl(item);
+      lightboxBody.innerHTML = vurl
+        ? '<video src="' + esc(vurl) + '" controls autoplay playsinline></video>'
+        : '<p style="color:var(--muted);font-size:13px">동영상을 불러올 수 없어요.</p>';
+      return;
+    }
+    var vcached = mediaBlobCache[item.id] || '';
+    if (vcached) {
+      lightboxBody.innerHTML = '<video src="' + esc(vcached) + '" controls autoplay playsinline></video>';
+    } else {
+      lightboxBody.innerHTML = '<p style="color:var(--muted);font-size:13px">동영상을 불러오는 중… (용량이 크면 잠시 걸려요. 구글 드라이브에 로그인되어 있으면 아래 원본 열기도 바로 돼요)</p>';
+      loadScriptBlob(item.id);
+    }
+  }
+
+  function openLightbox(id) {
+    var item = findMediaItem(id);
+    if (!item) return;
+    lightboxOpenId = id;
+    lightbox.hidden = false;
+    lightboxCaption.textContent = (item.teamName || TEAMS[item.team] || '') +
+      (item.deptName ? ' · ' + item.deptName : '') + ' · ' + (item.mission || '') +
+      (item.memo ? ' — ' + item.memo : '') + (item.filename ? ' · ' + item.filename : '');
+    fillLightbox(item);
+  }
+
+  function closeLightbox() {
+    lightboxOpenId = null;
+    lightbox.hidden = true;
+    lightboxBody.innerHTML = '';
+  }
+
+  /* ── 인정 버튼: +20 / +30 / +50점 또는 확인됨 ── */
+  function ackMedia(item, status, points) {
+    if (!item || item.ackStatus) return;
+    var ackTs = Date.now();
+
+    var done = function () {
+      var pts = status === 'awarded' ? points : 0;
+      [item, findMediaItem(item.id)].forEach(function (it) {
+        if (!it) return;
+        it.ackStatus = status;
+        it.ackPoints = pts;
+        it.ackTs = ackTs;
+      });
+      mediaRenderKey = '';
+      renderMedia();
+      if (status === 'awarded') {
+        var label = '📸 인증 미디어 +' + points + '점 · ' + (item.mission || '인증');
+        if (item.memo) label += ' (' + item.memo.slice(0, 30) + ')';
+        pushEvent(buildAdminEvent(item.team, { code: 'media', kind: 'bonus', points: points, label: label }))
+          .then(function (ok) { if (ok) toast(TEAMS[item.team] + ' 인증 미디어 +' + points + '점 인정!'); });
+      } else {
+        toast(TEAMS[item.team] + ' 인증 미디어 확인됨');
+      }
+    };
+
+    if (item.source === 'local') {
+      var patch = { ackStatus: status, ackPoints: status === 'awarded' ? points : 0, ackTs: ackTs };
+      idbUpdateMedia(item.id, patch).catch(function () { return false; }).then(function () {
+        var extra = readJSON(LOCAL_MEDIA_KEY, []);
+        if (Array.isArray(extra) && extra.length) {
+          var changed = false;
+          extra.forEach(function (r) {
+            if (r && r.id === item.id) {
+              r.ackStatus = status; r.ackPoints = status === 'awarded' ? points : 0; r.ackTs = ackTs;
+              changed = true;
+            }
+          });
+          if (changed) writeJSON(LOCAL_MEDIA_KEY, extra);
+        }
+        done();
+      });
+      return;
+    }
+
+    // Apps Script: PIN 검증 후 시트에 인정 상태 저장 → 점수 이벤트 전송
+    sendScriptPost({ action: 'mediaAck', pin: ADMIN_PIN, id: item.id, status: status, points: status === 'awarded' ? points : 0, ackTs: ackTs })
+      .then(function () { done(); setTimeout(refreshScript, 300); })
+      .catch(function (err) {
+        toast('⚠️ 인정 저장 실패 — ' + (err && err.message ? err.message : '네트워크'));
+      });
+  }
+
+  mediaFilter.addEventListener('click', function (ev) {
+    var b = ev.target.closest('.filter-chip');
+    if (!b) return;
+    mediaFilterTeam = b.getAttribute('data-filter') || 'all';
+    Array.prototype.forEach.call(mediaFilter.querySelectorAll('.filter-chip'), function (c) {
+      c.classList.toggle('is-active', c === b);
+    });
+    mediaRenderKey = '';
+    renderMedia();
+  });
+
+  mediaGrid.addEventListener('click', function (ev) {
+    var actEl = ev.target.closest('[data-mact]');
+    if (!actEl) return;
+    var card = actEl.closest('.media-card');
+    if (!card) return;
+    var item = findMediaItem(card.getAttribute('data-media-id'));
+    if (!item) return;
+    var act = actEl.getAttribute('data-mact');
+    if (act === 'view') {
+      openLightbox(item.id);
+    } else if (act === 'award') {
+      ackMedia(item, 'awarded', Number(actEl.getAttribute('data-pts')) || 0);
+    } else if (act === 'check') {
+      ackMedia(item, 'checked', 0);
+    }
+  });
+
+  lightboxClose.addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', function (ev) { if (ev.target === lightbox) closeLightbox(); });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && !lightbox.hidden) closeLightbox();
+  });
+
+  /* ══════════════════════════════════════════════════════════════════════
+     데이터 소스 — 로컬 / Apps Script / Firebase 실시간 폴링
      ══════════════════════════════════════════════════════════════════════ */
   function setConn(kind, detail) {
     connBadge.className = 'conn-badge ' + kind;
-    if (kind === 'live') connBadge.textContent = '● 실시간 연결됨 · ' + (POLL_MS / 1000) + '초 자동 갱신';
-    else if (kind === 'local') connBadge.textContent = '● 로컬/데모 모드 (Firebase URL 미설정)';
-    else connBadge.textContent = '● DB 연결 오류' + (detail ? ' — ' + detail : '');
+    if (kind === 'live') {
+      connBadge.textContent = HAS_SCRIPT
+        ? ('● Apps Script 연결됨 · ' + (POLL_MS / 1000) + '초 자동 갱신')
+        : ('● 실시간 연결됨 · ' + (POLL_MS / 1000) + '초 자동 갱신');
+    } else if (kind === 'local') {
+      connBadge.textContent = '● 로컬 모드 (Apps Script URL 미설정)';
+    } else {
+      connBadge.textContent = '● DB 연결 오류' + (detail ? ' — ' + detail : '');
+    }
   }
 
   function refreshLocal() {
+    if (appRoot.hidden) return;
     var list = readJSON(LOCAL_KEY, []);
     if (!Array.isArray(list)) list = [];
     renderEvents(normalizeEvents(list));
+    refreshLocalMedia();
+  }
+
+  function refreshLocalMedia() {
+    if (appRoot.hidden) return;
+    loadLocalMedia().then(function (items) { setMedia(items, 'local'); });
   }
 
   var dbBusy = false;
   var lastDbOk = 0;
   function refreshDB() {
-    if (!FIREBASE_DB_URL || dbBusy) return;
+    if (appRoot.hidden || !FIREBASE_DB_URL || dbBusy) return;
     dbBusy = true;
     var ctrl = null, timeout = 0;
     if (typeof AbortController !== 'undefined') { ctrl = new AbortController(); timeout = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 8000); }
@@ -929,8 +1504,114 @@ h1 {
     });
   }
 
-  function init() {
-    if (FIREBASE_DB_URL) {
+  var scriptBusy = false;
+  function refreshScript() {
+    if (!HAS_SCRIPT || appRoot.hidden || scriptBusy) return;
+    scriptBusy = true;
+    var url = APPS_SCRIPT_URL + '?action=poll&pin=' + encodeURIComponent(ADMIN_PIN) + '&t=' + Date.now();
+    fetch(url, { cache: 'no-store' }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.text();
+    }).then(function (txt) {
+      var data = JSON.parse(txt);
+      if (!data || !data.ok) {
+        throw new Error((data && data.error === 'unauthorized') ? '비밀번호 불일치' : ((data && data.error) || '서버 오류'));
+      }
+      scriptBusy = false;
+      lastDbOk = Date.now();
+      setConn('live');
+      renderEvents(normalizeEvents(data.events));
+      setMedia(normalizeScriptMedia(data.media), 'script');
+    }).catch(function (err) {
+      scriptBusy = false;
+      var msg = (err && err.message) ? err.message : '네트워크';
+      setConn('error', msg);
+    });
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     🔒 관리자 비밀번호 잠금
+     - 페이지를 열면 잠금 화면부터 표시, PIN 이 맞아야만 현황판이 열림
+     - 잠금 해제 상태는 sessionStorage 에 저장 (새로고침해도 유지, 탭을 닫으면 해제)
+     ══════════════════════════════════════════════════════════════════════ */
+  function hashPin(p) {
+    var h = 5381;
+    var s = 'rec-admin::' + String(p);
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+    return h.toString(36);
+  }
+  function isUnlocked() {
+    try { return sessionStorage.getItem(SESSION_KEY) === hashPin(ADMIN_PIN); } catch (e) { return false; }
+  }
+  function saveUnlocked() {
+    try { sessionStorage.setItem(SESSION_KEY, hashPin(ADMIN_PIN)); } catch (e) {}
+  }
+  function clearUnlocked() {
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+  }
+
+  var dashboardStarted = false;
+
+  function showLock() {
+    clearUnlocked();
+    closeLightbox();
+    appRoot.hidden = true;
+    lockScreen.hidden = false;
+    lockError.textContent = '';
+    pinInput.value = '';
+    setTimeout(function () { try { pinInput.focus(); } catch (e) {} }, 60);
+  }
+
+  function refreshCurrent() {
+    if (HAS_SCRIPT) refreshScript();
+    else if (FIREBASE_DB_URL) refreshDB();
+    else refreshLocal();
+  }
+
+  function unlock() {
+    lockScreen.hidden = true;
+    lockError.textContent = '';
+    appRoot.hidden = false;
+    lastRenderKey = '';
+    mediaRenderKey = '';
+    if (!dashboardStarted) {
+      dashboardStarted = true;
+      startDashboard();
+    } else {
+      refreshCurrent();
+    }
+  }
+
+  lockForm.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var entered = String(pinInput.value || '').trim();
+    if (entered === ADMIN_PIN) {
+      saveUnlocked();
+      pinInput.value = '';
+      unlock();
+      return;
+    }
+    lockError.textContent = entered ? '비밀번호가 맞지 않아요. 다시 입력해 주세요.' : '비밀번호를 입력해 주세요.';
+    pinInput.value = '';
+    try { pinInput.focus(); } catch (e) {}
+    lockForm.classList.remove('shake');
+    void lockForm.offsetWidth;
+    lockForm.classList.add('shake');
+  });
+
+  lockBtn.addEventListener('click', showLock);
+
+  function startDashboard() {
+    if (HAS_SCRIPT) {
+      document.body.classList.add('mode-db');
+      localTools.hidden = true;
+      dbTools.hidden = false;
+      dbTools.innerHTML = '<p class="tools-note">☁️ Apps Script(구글 시트 + 구글 드라이브) 모드 — 참가자 기록과 인증 사진·동영상이 ' + (POLL_MS / 1000) + '초마다 자동 갱신돼요. 기록은 구글 시트, 사진·동영상은 내 구글 드라이브의 <code>레크레이션_인증미디어</code> 폴더에 비공개로 저장됩니다.</p>';
+      setConn('live');
+      refreshScript();
+      setInterval(refreshScript, POLL_MS);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshScript(); });
+    } else if (FIREBASE_DB_URL) {
       document.body.classList.add('mode-db');
       localTools.hidden = true;
       dbTools.hidden = false;
@@ -945,13 +1626,20 @@ h1 {
       setConn('local');
       refreshLocal();
       window.addEventListener('storage', function (ev) {
-        if (ev.key === LOCAL_KEY) { lastRenderKey = ''; refreshLocal(); }
+        if (ev.key === LOCAL_KEY || ev.key === LOCAL_MEDIA_KEY) { lastRenderKey = ''; mediaRenderKey = ''; refreshLocal(); }
       });
       setInterval(refreshLocal, 1500);
     }
   }
 
-  init();
+  /* 시작: 잠금 해제 기록이 있으면 바로 열고, 없으면 잠금 화면부터 */
+  if (isUnlocked()) {
+    unlock();
+  } else {
+    lockScreen.hidden = false;
+    appRoot.hidden = true;
+    setTimeout(function () { try { pinInput.focus(); } catch (e) {} }, 80);
+  }
 })();
 </script>
 </body>
