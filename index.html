@@ -882,20 +882,32 @@ h1 {
   background: #ff3b5c; color: #fff; font-size: 12px; font-weight: 800;
   font-family: var(--font-mono); line-height: 1;
 }
-.msg-banner {
-  appearance: none; width: 100%; display: flex; align-items: center; gap: 8px;
-  margin: 0 0 12px; padding: 11px 13px; border-radius: 14px; cursor: pointer;
-  background: rgba(255, 59, 92, .16); border: 1.5px solid rgba(255, 59, 92, .65);
-  color: #ffdbe2; font-family: var(--font-read); font-size: 13.5px; font-weight: 700; text-align: left;
-  animation: msgPulse 1.6s ease-in-out infinite;
+/* 📢 전체 공지 플로팅 알림 — 휴대폰 푸시처럼 화면 상단에 약 3초간 떴다가 스르르 사라짐 */
+.all-notice-popup {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top));
+  left: 50%;
+  z-index: 300;
+  width: min(calc(100vw - 20px), 480px);
+  display: flex; align-items: center; gap: 9px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1.5px solid #ef4444;
+  background: linear-gradient(180deg, rgba(45, 24, 66, .98), rgba(22, 13, 44, .98));
+  box-shadow: 0 18px 44px -14px rgba(0, 0, 0, .85), 0 0 0 1px rgba(239, 68, 68, .28);
+  color: #ffe6b0;
+  font-family: var(--font-read); font-size: 14px; font-weight: 700;
+  text-align: left; cursor: pointer;
+  transform: translate(-50%, calc(-100% - 24px));
+  opacity: 0;
+  pointer-events: none;
+  transition: transform .32s cubic-bezier(.22, .9, .32, 1.15), opacity .32s ease;
 }
-@keyframes msgPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 59, 92, .35); }
-  50% { box-shadow: 0 0 0 6px rgba(255, 59, 92, 0); }
-}
-.msg-banner .msg-banner-icon { flex: none; font-size: 17px; }
-.msg-banner .msg-banner-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.msg-banner .msg-banner-go { flex: none; padding: 3px 9px; border-radius: 999px; background: #ff3b5c; color: #fff; font-size: 12px; font-weight: 800; }
+.all-notice-popup[hidden] { display: none; }
+.all-notice-popup.is-show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+.all-notice-popup .all-notice-icon { flex: none; font-size: 19px; line-height: 1.2; }
+.all-notice-popup .all-notice-text { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.all-notice-popup .all-notice-go { flex: none; padding: 3px 9px; border-radius: 999px; background: #ef4444; color: #fff; font-size: 12px; font-weight: 800; }
 .hint-msg-list {
   display: flex; flex-direction: column; gap: 8px;
   min-height: 150px; max-height: 42dvh; overflow-y: auto;
@@ -913,7 +925,7 @@ h1 {
 }
 .hint-msg-row.is-participant .hint-msg-bubble { background: linear-gradient(135deg, var(--amber), var(--amber-deep)); color: var(--amber-ink); border-bottom-right-radius: 5px; font-weight: 600; }
 .hint-msg-row.is-admin .hint-msg-bubble { background: rgba(89, 227, 232, .14); border: 1px solid rgba(89, 227, 232, .45); color: #d8fbff; border-bottom-left-radius: 5px; }
-.hint-msg-row.is-all .hint-msg-bubble { background: rgba(255, 200, 87, .12); border: 1px dashed rgba(255, 200, 87, .55); color: #ffe6b0; }
+.hint-msg-row.is-all .hint-msg-bubble { background: rgba(255, 200, 87, .12); border: 2px solid #ef4444; color: #ffe6b0; box-shadow: 0 0 0 1px rgba(239, 68, 68, .22); }
 .hint-msg-empty { margin: 0 0 10px; text-align: center; font-size: 12.5px; color: var(--muted); }
 .hint-quick-row { display: flex; gap: 8px; margin-bottom: 10px; }
 .hint-quick-chip { flex: 1; min-width: 0; font-size: 13.5px; padding: 11px 8px; }
@@ -1301,7 +1313,7 @@ body.is-locked { overflow: hidden; }
 .lock-msg-meta { font-size: 10.5px; color: var(--muted); margin: 0 4px 2px; font-family: var(--font-mono); }
 .lock-msg-bubble { padding: 8px 11px; border-radius: 13px; font-size: 13.5px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; background: rgba(89, 227, 232, .13); border: 1px solid rgba(89, 227, 232, .45); color: #dcfcff; }
 .lock-msg-row.is-mine .lock-msg-bubble { background: linear-gradient(135deg, var(--amber), var(--amber-deep)); color: var(--amber-ink); border: 0; font-weight: 600; }
-.lock-msg-row.is-all .lock-msg-bubble { background: rgba(255, 200, 87, .12); border: 1px dashed rgba(255, 200, 87, .55); color: #ffe6b0; }
+.lock-msg-row.is-all .lock-msg-bubble { background: rgba(255, 200, 87, .12); border: 2px solid #ef4444; color: #ffe6b0; }
 .lock-msg-empty { margin: 4px 0; text-align: center; font-size: 12.5px; color: var(--muted); }
 
 @media (min-width: 480px) {
@@ -1331,13 +1343,6 @@ body.is-locked { overflow: hidden; }
   <noscript>
     <p class="panel">이 페이지는 QR 스캔을 위해 자바스크립트가 필요해요. 브라우저 설정에서 자바스크립트를 켜 주세요.</p>
   </noscript>
-
-  <!-- 💬 진행자 새 메시지 알림 배너 (안 읽은 메시지가 있을 때만 표시) -->
-  <button type="button" class="msg-banner" id="msgBanner" hidden>
-    <span class="msg-banner-icon" aria-hidden="true">💬</span>
-    <span class="msg-banner-text" id="msgBannerText">진행자 새 메시지가 도착했어요</span>
-    <span class="msg-banner-go">보기</span>
-  </button>
 
   <!-- 1. 팀 선택 (팀 단위 — 폰 1대를 팀원이 함께 봐요) -->
   <section id="setupPanel" class="panel" hidden>
@@ -1489,6 +1494,13 @@ body.is-locked { overflow: hidden; }
 
 <div class="toast" id="toast" role="status"></div>
 
+<!-- 📢 전체 공지 플로팅 알림 — 처음 보는 새 전체 공지가 도착하면 화면 상단에 약 3초간 떴다가 사라짐 -->
+<button type="button" class="all-notice-popup" id="allNoticePopup" aria-live="assertive" hidden>
+  <span class="all-notice-icon" aria-hidden="true">📢</span>
+  <span class="all-notice-text" id="allNoticeText">전체 공지</span>
+  <span class="all-notice-go" aria-hidden="true">보기</span>
+</button>
+
 <!-- ⏰ 15분 종료 시 화면 자동 잠금 (전체 잠금 오버레이) -->
 <div class="lock-overlay" id="lockOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="lockTitle">
   <div class="lock-overlay-card">
@@ -1594,6 +1606,10 @@ body.is-locked { overflow: hidden; }
   var MSG_SEEN_PREFIX = 'rec_msg_seen_';
   var MSG_POLL_MS = 4000;
   var MSG_MAX_LEN = 500;
+  /* 📢 전체 공지 플로팅 알림 — 이미 알림·열람한 공지 id(기기 공용) · 약 3초 노출 후 스르르 사라짐 */
+  var MSG_ALL_SEEN_KEY = 'rec_msg_all_seen';
+  var ALL_NOTICE_SHOW_MS = 3000;
+  var ALL_NOTICE_FADE_MS = 320;
   /* ⏱️ 15분 게임 타이머 설정 — 로컬 모드에서는 admin.html 과 이 키를 공유 */
   var GAME_LOCAL_KEY = 'recreation_game_settings_local';
   var DEFAULT_GAME_DURATION_SEC = 900;   // 15분
@@ -1764,7 +1780,7 @@ body.is-locked { overflow: hidden; }
   var resultPanel = $('#resultPanel'), resultCard = $('#resultCard'), sendStatusEl = $('#sendStatus');
   var scanAgainBtn = $('#scanAgainBtn'), resultHomeBtn = $('#resultHomeBtn');
   var historyList = $('#historyList'), historyEmpty = $('#historyEmpty'), modeChip = $('#modeChip');
-  var msgBanner = $('#msgBanner'), msgBannerText = $('#msgBannerText');
+  var allNoticePopup = $('#allNoticePopup'), allNoticeText = $('#allNoticeText');
   var hintTeamChip = $('#hintTeamChip'), hintModeNote = $('#hintModeNote');
   var hintMsgList = $('#hintMsgList'), hintMsgEmpty = $('#hintMsgEmpty');
   var hintQuickRow = $('#hintQuickRow'), hintForm = $('#hintForm'), hintInput = $('#hintInput');
@@ -3349,7 +3365,10 @@ body.is-locked { overflow: hidden; }
     polling: false,
     messages: [],
     renderKey: '',
-    lastSeenTs: 0
+    lastSeenTs: 0,
+    allSeen: {},              // 이미 알림·열람한 전체 공지 id
+    allPopupTimer: 0,
+    allPopupHideTimer: 0
   };
 
   function normalizeMessages(raw) {
@@ -3419,6 +3438,65 @@ body.is-locked { overflow: hidden; }
     try { localStorage.setItem(MSG_SEEN_PREFIX + team, String(ts)); } catch (e) {}
   }
 
+  /* 📢 전체 공지 — 이미 알림·열람한 id 를 기기에 기억해 두고, 처음 보는 새 id 일 때만 잠깐 띄운다 */
+  function loadAllSeen() {
+    var arr = readJSON(MSG_ALL_SEEN_KEY, []);
+    var map = {};
+    if (Array.isArray(arr)) arr.forEach(function (id) { if (id) map[String(id)] = true; });
+    return map;
+  }
+  function saveAllSeen(map) {
+    var ids = Object.keys(map || {});
+    if (ids.length > 200) ids = ids.slice(ids.length - 200);
+    writeJSON(MSG_ALL_SEEN_KEY, ids);
+  }
+  function markAllNoticesSeen(list) {
+    var changed = false;
+    (list || []).forEach(function (m) {
+      if (m && m.sender === 'admin' && m.team === 'all' && m.id && !msgState.allSeen[m.id]) {
+        msgState.allSeen[m.id] = true;
+        changed = true;
+      }
+    });
+    if (changed) saveAllSeen(msgState.allSeen);
+  }
+
+  function hideAllNoticePopup() {
+    if (!allNoticePopup || allNoticePopup.hidden) return;
+    if (msgState.allPopupTimer) { clearTimeout(msgState.allPopupTimer); msgState.allPopupTimer = 0; }
+    allNoticePopup.classList.remove('is-show');
+    if (msgState.allPopupHideTimer) clearTimeout(msgState.allPopupHideTimer);
+    msgState.allPopupHideTimer = setTimeout(function () {
+      msgState.allPopupHideTimer = 0;
+      if (allNoticePopup && !allNoticePopup.classList.contains('is-show')) allNoticePopup.hidden = true;
+    }, ALL_NOTICE_FADE_MS);
+  }
+
+  function showAllNoticePopup(text) {
+    if (!allNoticePopup || !allNoticeText) return;
+    allNoticeText.textContent = '전체 공지: ' + String(text || '');
+    if (msgState.allPopupTimer) { clearTimeout(msgState.allPopupTimer); msgState.allPopupTimer = 0; }
+    if (msgState.allPopupHideTimer) { clearTimeout(msgState.allPopupHideTimer); msgState.allPopupHideTimer = 0; }
+    allNoticePopup.hidden = false;
+    void allNoticePopup.offsetWidth;   // 슬라이드-다운 전환이 적용되도록 한 번 강제로 그린다
+    allNoticePopup.classList.add('is-show');
+    msgState.allPopupTimer = setTimeout(function () {
+      msgState.allPopupTimer = 0;
+      hideAllNoticePopup();
+    }, ALL_NOTICE_SHOW_MS);
+  }
+
+  function maybeShowAllNoticePopup(list) {
+    var unseen = (list || []).filter(function (m) {
+      return m && m.sender === 'admin' && m.team === 'all' && m.id && !msgState.allSeen[m.id];
+    });
+    if (!unseen.length) return;
+    var latest = unseen[unseen.length - 1];
+    markAllNoticesSeen(unseen);   // 여러 건이 밀렸어도 팝업은 가장 최근 공지만 한 번
+    showAllNoticePopup(latest.text);
+    vibrate(40);
+  }
+
   function markMessagesSeen() {
     if (!state.team) return;
     var maxTs = msgState.lastSeenTs;
@@ -3429,28 +3507,21 @@ body.is-locked { overflow: hidden; }
       msgState.lastSeenTs = maxTs;
       saveSeenTs(state.team, maxTs);
     }
+    markAllNoticesSeen(msgState.messages);
+    if (msgState.open) hideAllNoticePopup();   // 채팅방에서 바로 보고 있으면 팝업은 닫는다
     updateUnreadUi();
   }
 
+  /* 팀별 메시지·전체 공지 모두 하단 💬 메시지 탭의 빨간 안 읽음 뱃지로만 표시
+     (팀별 메시지는 상단 배너를 띄우지 않고, 전체 공지만 maybeShowAllNoticePopup 으로 잠깐 알린다) */
   function updateUnreadUi() {
     var unread = msgState.messages.filter(function (m) {
       return m.sender === 'admin' && m.ts > msgState.lastSeenTs;
     });
     var n = unread.length;
-    if (n > 0) {
-      if (navMsgBadge) {
-        navMsgBadge.hidden = false;
-        navMsgBadge.textContent = n > 99 ? '99+' : String(n);
-      }
-      var latest = unread[unread.length - 1];
-      msgBanner.hidden = false;
-      msgBannerText.textContent = (latest.team === 'all' ? '📢 전체 공지 · ' : '💬 진행자 새 메시지 · ') + latest.text;
-    } else {
-      if (navMsgBadge) {
-        navMsgBadge.hidden = true;
-        navMsgBadge.textContent = '0';
-      }
-      msgBanner.hidden = true;
+    if (navMsgBadge) {
+      navMsgBadge.hidden = n === 0;
+      navMsgBadge.textContent = n > 99 ? '99+' : String(n);
     }
   }
 
@@ -3482,8 +3553,12 @@ body.is-locked { overflow: hidden; }
   function applyMessages(list) {
     msgState.messages = list;
     renderHintMessages();
-    if (msgState.open) markMessagesSeen();   // 보고 있는 동안에는 바로 읽음 처리
-    else updateUnreadUi();
+    if (msgState.open) {
+      markMessagesSeen();   // 보고 있는 동안에는 바로 읽음 처리
+    } else {
+      updateUnreadUi();
+      maybeShowAllNoticePopup(list);   // 처음 보는 새 전체 공지 id 일 때만 상단에 약 3초간 떴다가 사라짐
+    }
     if (lockOverlay && !lockOverlay.hidden && lockMsgBox && !lockMsgBox.hidden) renderLockMessages();
   }
 
@@ -3505,6 +3580,8 @@ body.is-locked { overflow: hidden; }
     msgState.messages = [];
     msgState.renderKey = '';
     msgState.lastSeenTs = state.team ? loadSeenTs(state.team) : 0;
+    msgState.allSeen = loadAllSeen();
+    hideAllNoticePopup();
     state.teamEvents = [];
     if (teamScoreNum) teamScoreNum.textContent = '—';
     if (hintMsgList) hintMsgList.innerHTML = '';
@@ -4129,7 +4206,19 @@ body.is-locked { overflow: hidden; }
     setTimeout(function () { try { hintInput.focus(); } catch (e) {} }, 80);
   }
 
-  msgBanner.addEventListener('click', openHintChat);
+  function onAllNoticePopupClick() {
+    hideAllNoticePopup();
+    if (!state.team) { openHintChat(); return; }
+    if (lockOverlay && !lockOverlay.hidden) {
+      // 잠금 중에는 메시지 탭으로 갈 수 없으니 잠금 화면의 진행자 메시지함을 열어 준다
+      if (lockMsgBox) lockMsgBox.hidden = false;
+      renderLockMessages();
+      pollMessages();
+      return;
+    }
+    openHintChat();   // 💬 메시지 탭으로 바로 이동
+  }
+  if (allNoticePopup) allNoticePopup.addEventListener('click', onAllNoticePopupClick);
   hintQuickRow.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-quick]');
     if (!b) return;
