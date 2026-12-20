@@ -17,6 +17,7 @@
  *   · doPost action='media'    : 사진·동영상을 내 드라이브의 비공개 폴더
  *                                '레크레이션_인증미디어'에 저장하고 시트(Media)에 기록
  *   · doPost action='mediaAck' : 관리자(PIN 확인)가 인증 미디어에 점수 인정/확인됨 표시
+ *                                (Media 시트의 ackStatus/ackPoints 만 갱신 — 총합 점수 이벤트에는 넣지 않음)
  *   · doPost action='mediaDelete' : 관리자(PIN 확인)가 인증 미디어 1건 삭제
  *                                (드라이브 파일은 휴지통으로 + Media 시트 행 삭제)
  *   · doGet  pin=...           : PIN 이 맞을 때만 이벤트·미디어 목록 반환
