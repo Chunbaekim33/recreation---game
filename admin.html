@@ -558,6 +558,104 @@ h1 {
 .media-delete-row .m-btn.del.armed { background: var(--danger); color: #2a0a10; border-color: var(--danger); }
 .media-del-note { margin: 6px 0 0; font-size: 11.5px; line-height: 1.45; color: #ffc6ce; }
 
+/* ───── ⏳ 보물 점수 승인 대기 ───── */
+.approve-panel { border-color: rgba(255, 200, 87, .28); }
+.approve-panel.has-pending {
+  border-color: rgba(255, 200, 87, .75);
+  background: rgba(255, 200, 87, .07);
+  animation: approvePulse 1.8s ease-in-out infinite;
+}
+@keyframes approvePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 200, 87, .28); }
+  50% { box-shadow: 0 0 0 7px rgba(255, 200, 87, 0); }
+}
+.approve-panel .panel-head h2 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.approve-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px;
+  background: #ff3b5c; color: #fff; font-size: 12px; font-weight: 800;
+  font-family: var(--font-mono); line-height: 1;
+  box-shadow: 0 0 0 3px rgba(255, 59, 92, .25);
+}
+.approve-note {
+  margin: -2px 0 12px; padding: 8px 11px; border-radius: 11px;
+  font-size: 12px; line-height: 1.5; color: #ffe6b0;
+  background: rgba(255, 200, 87, .08); border: 1px dashed rgba(255, 200, 87, .45);
+}
+.approve-note b { color: var(--amber); }
+.approve-list { display: flex; flex-direction: column; gap: 8px; }
+.approve-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 11px 12px; border-radius: 13px;
+  background: rgba(255, 255, 255, .04); border: 1px solid var(--line-strong);
+}
+.approve-card.team-1 { border-color: rgba(255, 200, 87, .5); }
+.approve-card.team-2 { border-color: rgba(89, 227, 232, .5); }
+.approve-card.team-3 { border-color: rgba(255, 95, 162, .5); }
+.approve-main { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 1 1 200px; min-width: 0; }
+.approve-name { font-size: 14px; font-weight: 800; color: var(--text); }
+.approve-pts { font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--amber); }
+.approve-time { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.approve-actions { display: flex; gap: 6px; flex: none; }
+.approve-actions .m-btn { flex: none; min-width: 70px; padding: 9px 12px; }
+.approve-actions .m-btn.approve { background: rgba(107, 242, 168, .14); border-color: rgba(107, 242, 168, .55); color: #b9ffd6; }
+.approve-actions .m-btn.approve:hover { background: rgba(107, 242, 168, .26); }
+.approve-actions .m-btn.reject { background: rgba(255, 130, 147, .12); border-color: rgba(255, 130, 147, .5); color: #ffc6ce; }
+.approve-actions .m-btn.reject:hover { background: rgba(255, 130, 147, .24); }
+.approve-actions .m-btn:disabled { opacity: .5; cursor: wait; }
+.approve-empty { color: var(--muted); font-size: 13px; text-align: center; padding: 6px 6px 2px; margin: 0; }
+.tl-dup.is-pending { color: var(--amber); border-color: rgba(255, 200, 87, .55); background: rgba(255, 200, 87, .1); }
+.tl-dup.is-rejected { color: var(--danger); border-color: rgba(255, 130, 147, .5); background: rgba(255, 130, 147, .08); }
+
+/* ───── 💬 팀별 힌트 요청 · 메시지 ───── */
+.msg-sep-note {
+  margin: -2px 0 12px; padding: 8px 11px; border-radius: 11px;
+  font-size: 12px; line-height: 1.5; color: #d8fbff;
+  background: rgba(89, 227, 232, .08); border: 1px dashed rgba(89, 227, 232, .45);
+}
+.msg-sep-note b { color: var(--cyan); }
+.msg-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.msg-tab { display: inline-flex; align-items: center; gap: 6px; }
+.msg-tab .tab-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+  background: #ff3b5c; color: #fff; font-size: 11px; font-weight: 800;
+  font-family: var(--font-mono); line-height: 1;
+}
+.msg-tab.has-unread { border-color: #ff3b5c; color: #ffdbe2; }
+.msg-tab.is-active { background: rgba(255, 200, 87, .16); border-color: var(--amber); color: var(--amber); }
+.msg-thread {
+  display: flex; flex-direction: column; gap: 8px;
+  min-height: 120px; max-height: 340px; overflow-y: auto;
+  padding: 12px 10px; border-radius: 14px; border: 1px solid var(--line);
+  background: rgba(0, 0, 0, .26); margin-bottom: 10px;
+}
+.msg-row { display: flex; flex-direction: column; max-width: 82%; }
+.msg-row.is-participant { align-self: flex-start; align-items: flex-start; }
+.msg-row.is-admin { align-self: flex-end; align-items: flex-end; }
+.msg-row.is-notice { align-self: stretch; max-width: 100%; }
+.msg-meta { font-size: 10.5px; color: var(--muted); margin: 0 4px 2px; font-family: var(--font-mono); }
+.msg-bubble { padding: 9px 12px; border-radius: 14px; font-size: 14px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+.msg-row.is-participant .msg-bubble { background: rgba(89, 227, 232, .13); border: 1px solid rgba(89, 227, 232, .45); color: #e4fcff; border-bottom-left-radius: 5px; }
+.msg-row.is-participant.t-1 .msg-bubble { border-color: rgba(255, 200, 87, .55); background: rgba(255, 200, 87, .12); color: #ffe9bd; }
+.msg-row.is-participant.t-2 .msg-bubble { border-color: rgba(89, 227, 232, .55); background: rgba(89, 227, 232, .12); color: #dcfcff; }
+.msg-row.is-participant.t-3 .msg-bubble { border-color: rgba(255, 95, 162, .55); background: rgba(255, 95, 162, .12); color: #ffd9e8; }
+.msg-row.is-admin .msg-bubble { background: linear-gradient(135deg, var(--amber), var(--amber-deep)); color: var(--amber-ink); font-weight: 600; border-bottom-right-radius: 5px; }
+.msg-row.is-notice .msg-bubble { background: rgba(255, 200, 87, .12); border: 1px dashed rgba(255, 200, 87, .55); color: #ffe6b0; }
+.msg-empty { color: var(--muted); font-size: 13px; text-align: center; padding: 6px 6px 12px; margin: 0; }
+.msg-compose { display: flex; gap: 8px; }
+.msg-compose input {
+  flex: 1; min-width: 0; padding: 11px 13px; border-radius: 12px;
+  border: 1.5px solid var(--line-strong); background: rgba(0, 0, 0, .3);
+  color: var(--text); font-family: var(--font-read); font-size: 14px;
+}
+.msg-compose input:focus { outline: 2px solid var(--amber); outline-offset: 1px; }
+.msg-compose .btn { flex: none; padding: 11px 16px; }
+.msg-compose .btn.is-notice-btn { background: linear-gradient(135deg, var(--magenta), #cb3a7c); color: #fff; }
+.msg-compose-note { margin: 7px 2px 0; font-size: 11.5px; color: var(--muted); min-height: 17px; }
+.msg-compose-note.is-error { color: var(--danger); }
+.msg-compose-note.is-ok { color: var(--green); }
+
 /* ───── 라이트박스 ───── */
 .lightbox {
   position: fixed; inset: 0; z-index: 120; background: rgba(3, 2, 10, .92);
@@ -615,8 +713,41 @@ h1 {
     <div class="stat"><span>마지막 스캔</span><strong id="statLast">—</strong></div>
   </section>
 
+  <!-- ⏳ 보물 점수 승인 대기 (참가자가 보물 QR을 찍고 진행자 승인을 기다리는 요청) -->
+  <section class="panel approve-panel" id="approvePanel">
+    <div class="panel-head">
+      <h2>⏳ 보물 점수 승인 대기 <span class="approve-badge" id="approveBadge" hidden>0</span></h2>
+      <span class="count" id="approveCount"></span>
+    </div>
+    <p class="approve-note">참가자가 보물 QR을 찍으면 점수가 바로 들어가지 않고 여기서 <b>✅ 승인</b>해야 팀 총합 점수에 반영돼요. <b>❌ 거절</b>하면 참가자 화면에 반려로 표시되고 다시 시도할 수 있어요.</p>
+    <div class="approve-list" id="approveList"></div>
+    <p class="approve-empty" id="approveEmpty">지금 승인을 기다리는 보물 요청이 없어요.</p>
+  </section>
+
   <section class="teams-grid" id="teamsGrid" aria-live="polite">
     <!-- 팀 카드 3개가 여기에 렌더링됩니다 -->
+  </section>
+
+  <!-- 💬 팀별 힌트 요청 · 메시지 (참가자 ↔ 진행자 1:1) -->
+  <section class="panel" id="msgPanel">
+    <div class="panel-head">
+      <h2>💬 팀별 힌트 요청 · 메시지</h2>
+      <span class="count" id="msgCount"></span>
+    </div>
+    <p class="msg-sep-note">💡 참가자가 <b>💬 진행자에게 힌트 요청</b>으로 보낸 메시지가 팀별로 여기에 나타나요. 탭을 고르고 아래에서 바로 <b>답장(힌트)</b>을 보내면 그 팀 화면에 4초 안에 표시돼요.</p>
+    <div class="msg-tabs" id="msgTabs" role="tablist" aria-label="팀별 메시지함">
+      <button type="button" class="filter-chip msg-tab is-active" data-msg-tab="team1" role="tab" aria-selected="true">1팀 <span class="tab-badge" data-msg-badge="team1" hidden>0</span></button>
+      <button type="button" class="filter-chip msg-tab" data-msg-tab="team2" role="tab" aria-selected="false">2팀 <span class="tab-badge" data-msg-badge="team2" hidden>0</span></button>
+      <button type="button" class="filter-chip msg-tab" data-msg-tab="team3" role="tab" aria-selected="false">3팀 <span class="tab-badge" data-msg-badge="team3" hidden>0</span></button>
+      <button type="button" class="filter-chip msg-tab" data-msg-tab="all" role="tab" aria-selected="false">📢 전체 공지</button>
+    </div>
+    <div class="msg-thread" id="msgThread" aria-live="polite"></div>
+    <p class="msg-empty" id="msgEmpty">아직 주고받은 메시지가 없어요.</p>
+    <form class="msg-compose" id="msgForm" autocomplete="off">
+      <input type="text" id="msgInput" maxlength="500" placeholder="1팀에게 보낼 답장(힌트)을 입력하세요" aria-label="팀에게 보낼 메시지">
+      <button type="submit" class="btn primary" id="msgSendBtn">💬 답장 보내기</button>
+    </form>
+    <p class="msg-compose-note" id="msgStatus" role="status"><span id="msgStatusText"></span></p>
   </section>
 
   <!-- 📸 관리자 전용 인증 사진·동영상함 (참가자가 올린 미션 인증 — 관리자만 볼 수 있음) -->
@@ -703,6 +834,10 @@ h1 {
   var MEDIA_STORE = 'media';
   var LOCAL_MEDIA_KEY = 'recreation_media_local';
   var SESSION_KEY = 'rec_admin_session';
+  /* 💬 힌트 요청·메시지 — 로컬 테스트 모드에서는 index.html 과 이 키를 공유 */
+  var LOCAL_MESSAGES_KEY = 'recreation_messages_local';
+  var ADMIN_MSG_SEEN_KEY = 'rec_admin_msg_seen';
+  var MSG_TEAMS = ['team1', 'team2', 'team3'];
 
   /* 3팀(1팀~3팀) 운영 — 예전 4·5팀 기록이 시트/로컬에 남아 있어도 아래 TEAMS에 없으면 안전하게 무시한다 */
   var TEAM_IDS = ['team1', 'team2', 'team3'];
@@ -739,6 +874,11 @@ h1 {
   var mediaFilter = $('#mediaFilter'), mediaGrid = $('#mediaGrid'), mediaEmpty = $('#mediaEmpty'), mediaCount = $('#mediaCount');
   var lightbox = $('#lightbox'), lightboxBody = $('#lightboxBody'), lightboxCaption = $('#lightboxCaption'), lightboxClose = $('#lightboxClose');
   var lightboxDeleteBtn = $('#lightboxDeleteBtn'), lightboxDelNote = $('#lightboxDelNote');
+  var approvePanel = $('#approvePanel'), approveList = $('#approveList'), approveEmpty = $('#approveEmpty');
+  var approveBadge = $('#approveBadge'), approveCount = $('#approveCount');
+  var msgTabs = $('#msgTabs'), msgThread = $('#msgThread'), msgEmpty = $('#msgEmpty'), msgCount = $('#msgCount');
+  var msgForm = $('#msgForm'), msgInput = $('#msgInput'), msgSendBtn = $('#msgSendBtn');
+  var msgStatus = $('#msgStatus'), msgStatusText = $('#msgStatusText');
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -786,6 +926,9 @@ h1 {
         if (LEGACY_CODE_ALIAS[c]) e.code = LEGACY_CODE_ALIAS[c];
         else if (CORE[c]) e.code = c;   // 소문자로 들어온 코드도 대문자로 통일
       }
+      // ⏳ 승인 상태 — 없거나 알 수 없는 값은 'approved'(구버전 호환)
+      var st = String(e.status == null ? '' : e.status).trim().toLowerCase();
+      e.status = (st === 'pending' || st === 'rejected') ? st : 'approved';
       if (!e.ts) e.ts = Date.now() - (1000 * (list.length - i));
     });
     list.sort(function (a, b) { return Number(a.ts) - Number(b.ts); });
@@ -810,6 +953,14 @@ h1 {
         var mItem = { evt: e, duplicate: false, uncounted: true };
         t.items.push(mItem);
         flagged.push(mItem);
+        return;
+      }
+
+      // ⏳ 보물 승인제 — pending/rejected 이벤트는 총합 점수·찾은 보물에 합산하지 않는다
+      if (e.status === 'pending' || e.status === 'rejected') {
+        var sItem = { evt: e, duplicate: false, uncounted: true, pending: e.status === 'pending', rejected: e.status === 'rejected' };
+        t.items.push(sItem);
+        flagged.push(sItem);
         return;
       }
 
@@ -868,7 +1019,7 @@ h1 {
 
   function renderEvents(events) {
     lastEvents = events;
-    var key = JSON.stringify(events.map(function (e) { return [e.id || e.ts, e.team, e.code, e.points, e.ts, e.label]; }));
+    var key = JSON.stringify(events.map(function (e) { return [e.id || e.ts, e.team, e.code, e.points, e.ts, e.label, e.status || '']; }));
     if (key === lastRenderKey) return;
     lastRenderKey = key;
 
@@ -901,6 +1052,9 @@ h1 {
 
     // 팀 카드
     paintTeamCards();
+
+    // ⏳ 보물 점수 승인 대기
+    renderApprovals(events);
 
     // 타임라인
     renderTimeline(res.items);
@@ -948,8 +1102,10 @@ h1 {
 
     var recentItems = t.items.slice(-3).reverse().map(function (item) {
       var e = item.evt;
-      return '<li><span class="r-time">' + fmtShort(e.ts) + '</span><span class="r-label">' +
-        esc(e.label || (CORE[e.code] && CORE[e.code].label) || e.code) + '</span></li>';
+      var rlabel = e.label || (CORE[e.code] && CORE[e.code].label) || e.code;
+      if (e.status === 'pending') rlabel += ' · ⏳ 승인 대기';
+      else if (e.status === 'rejected') rlabel += ' · ❌ 반려';
+      return '<li><span class="r-time">' + fmtShort(e.ts) + '</span><span class="r-label">' + esc(rlabel) + '</span></li>';
     }).join('');
     if (!recentItems) recentItems = '<li><span class="r-empty">아직 기록이 없어요</span></li>';
 
@@ -1010,7 +1166,9 @@ h1 {
       var label = e.label || (CORE[e.code] && CORE[e.code].label) || e.code;
       var pts = (!item.duplicate && !item.uncounted && Number(e.points) > 0) ? '<span class="tl-pts">+' + Number(e.points) + '</span>' : '';
       var dup = item.duplicate ? '<span class="tl-dup">중복</span>' : (item.uncounted ? '<span class="tl-dup">총점 미합산</span>' : '');
-      return '<li class="tl-item' + (item.duplicate ? ' is-dup' : '') + '">' +
+      if (item.pending) dup = '<span class="tl-dup is-pending">⏳ 승인 대기</span>';
+      if (item.rejected) dup = '<span class="tl-dup is-rejected">❌ 반려됨</span>';
+      return '<li class="tl-item' + (item.duplicate ? ' is-dup' : '') + (item.rejected ? ' is-dup' : '') + '">' +
         '<span class="tl-time">' + fmtClock(e.ts) + '</span>' +
         '<span class="tl-team ' + teamCls + '">' + esc(e.teamName || TEAMS[e.team] || e.team) + '</span>' +
         '<span class="tl-label">' + esc(label) + '</span>' +
@@ -1036,7 +1194,8 @@ h1 {
       ts: Date.now(),
       iso: new Date().toISOString(),
       device: 'admin-web',
-      source: 'admin'
+      source: 'admin',
+      status: 'approved'
     };
   }
 
@@ -1684,6 +1843,338 @@ h1 {
   /* ══════════════════════════════════════════════════════════════════════
      데이터 소스 — 로컬 / Apps Script / Firebase 실시간 폴링
      ══════════════════════════════════════════════════════════════════════ */
+  /* ══════════════════════════════════════════════════════════════════════
+     ⏳ 보물 점수 승인제 (관리자 승인)
+     - 참가자가 보물 QR을 찍으면 status:'pending' 으로 들어와 여기 대기 목록에 뜸
+     - ✅ 승인 / ❌ 거절 → action:'eventReview'(PIN 검증) · 로컬은 저장소의 status 갱신
+     - 승인된(또는 status 가 빈 구버전) 이벤트만 총합 점수·찾은 보물에 합산됨
+     ══════════════════════════════════════════════════════════════════════ */
+  var reviewBusy = {};
+  var reviewDone = {};   // 승인 성공 직후 다음 poll 전까지 목록에서 바로 숨김
+
+  function findEventById(id) {
+    for (var i = lastEvents.length - 1; i >= 0; i--) {
+      if (lastEvents[i] && lastEvents[i].id === id) return lastEvents[i];
+    }
+    return null;
+  }
+
+  function renderApprovals(events) {
+    if (!approveList) return;
+    var pending = (events || []).filter(function (e) {
+      return e && e.status === 'pending' && TEAMS[e.team] && !reviewDone[e.id];
+    }).sort(function (a, b) { return (Number(a.ts) || 0) - (Number(b.ts) || 0); });
+    var n = pending.length;
+    if (approvePanel) approvePanel.classList.toggle('has-pending', n > 0);
+    if (approveBadge) { approveBadge.hidden = n === 0; approveBadge.textContent = String(n); }
+    if (approveCount) approveCount.textContent = n ? ('대기 ' + n + '건') : '';
+    if (approveEmpty) approveEmpty.hidden = n > 0;
+    approveList.innerHTML = pending.map(function (e) {
+      var C = CORE[e.code] || null;
+      var name = C ? (C.emoji + ' ' + C.shortName) : (e.label || e.code || '보물');
+      var pts = Number(e.points) || (C ? C.points : 0);
+      var busy = !!reviewBusy[e.id];
+      return '<div class="approve-card ' + teamClass(e.team) + '" data-approve-id="' + esc(e.id) + '">' +
+        '<div class="approve-main">' +
+          '<span class="tl-team ' + teamClass(e.team) + '">' + esc(e.teamName || TEAMS[e.team] || e.team) + '</span>' +
+          '<span class="approve-name">' + esc(name) + '</span>' +
+          '<span class="approve-pts">+' + pts + '점</span>' +
+          '<span class="approve-time">' + fmtClock(e.ts) + '</span>' +
+        '</div>' +
+        '<div class="approve-actions">' +
+          '<button type="button" class="m-btn approve" data-review-act="approved" data-review-id="' + esc(e.id) + '"' + (busy ? ' disabled' : '') + '>✅ 승인</button>' +
+          '<button type="button" class="m-btn reject" data-review-act="rejected" data-review-id="' + esc(e.id) + '"' + (busy ? ' disabled' : '') + '>❌ 거절</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function reviewEvent(id, decision) {
+    if (!id || (decision !== 'approved' && decision !== 'rejected')) return;
+    if (reviewBusy[id]) return;
+    var evt = findEventById(id);
+    var teamName = evt ? (evt.teamName || TEAMS[evt.team] || evt.team) : '';
+    var C = evt && CORE[evt.code] ? CORE[evt.code] : null;
+    var tname = C ? (C.emoji + ' ' + C.shortName) : '보물';
+    var pts = evt ? (Number(evt.points) || (C ? C.points : 0)) : 0;
+
+    reviewBusy[id] = true;
+    renderApprovals(lastEvents);
+
+    var done = function () {
+      delete reviewBusy[id];
+      reviewDone[id] = true;
+      renderApprovals(lastEvents);
+      toast(decision === 'approved'
+        ? ('✅ ' + teamName + ' ' + tname + ' +' + pts + '점 승인!')
+        : ('❌ ' + teamName + ' ' + tname + ' 요청 반려'));
+    };
+    var fail = function (err) {
+      delete reviewBusy[id];
+      renderApprovals(lastEvents);
+      toast('⚠️ 승인 처리 실패 — ' + ((err && err.message) ? err.message : '연결을 확인해 주세요'));
+    };
+
+    if (HAS_SCRIPT) {
+      sendScriptPost({ action: 'eventReview', pin: ADMIN_PIN, id: id, decision: decision })
+        .then(function () { done(); refreshScript(); })
+        .catch(fail);
+      return;
+    }
+    if (FIREBASE_DB_URL) {
+      // Firebase 모드: events/<key> 중 id 가 같은 항목을 찾아 status 만 갱신
+      fetch(FIREBASE_DB_URL + '/events.json?t=' + Date.now(), { cache: 'no-store' }).then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      }).then(function (data) {
+        var key = null;
+        if (data && typeof data === 'object') {
+          Object.keys(data).forEach(function (k) { if (key == null && data[k] && data[k].id === id) key = k; });
+        }
+        if (key == null) throw new Error('이벤트를 찾지 못했어요');
+        return fetch(FIREBASE_DB_URL + '/events/' + encodeURIComponent(key) + '.json', {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: decision })
+        });
+      }).then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        done();
+        lastRenderKey = '';
+        refreshDB();
+      }).catch(fail);
+      return;
+    }
+    var list = readJSON(LOCAL_KEY, []);
+    if (!Array.isArray(list)) list = [];
+    var found = false;
+    list.forEach(function (e) { if (e && e.id === id) { e.status = decision; found = true; } });
+    if (!found) { fail(new Error('이벤트를 찾지 못했어요')); return; }
+    writeJSON(LOCAL_KEY, list);
+    done();
+    lastRenderKey = '';
+    refreshLocal();
+  }
+
+  if (approveList) {
+    approveList.addEventListener('click', function (ev) {
+      var btn = ev.target.closest('button[data-review-act]');
+      if (!btn) return;
+      reviewEvent(btn.getAttribute('data-review-id'), btn.getAttribute('data-review-act'));
+    });
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     💬 팀별 힌트 요청 · 메시지 (참가자 ↔ 진행자 1:1)
+     - Apps Script 모드: poll 응답의 messages(PIN 검증됨) · 전송 action:'msgSend'+pin
+     - 로컬 테스트 모드: localStorage 'recreation_messages_local' (index.html 과 공유)
+     ══════════════════════════════════════════════════════════════════════ */
+  var messageItems = [];
+  var msgTab = 'team1';
+  var msgRenderKey = '';
+  var msgLoadedOnce = false;
+  var msgSending = false;
+  var msgSeen = readJSON(ADMIN_MSG_SEEN_KEY, {});
+  if (!msgSeen || typeof msgSeen !== 'object') msgSeen = {};
+
+  function normalizeMessages(raw) {
+    if (!Array.isArray(raw)) return [];
+    var seen = {};
+    var out = [];
+    raw.forEach(function (r) {
+      if (!r || typeof r !== 'object') return;
+      var team = String(r.team || '');
+      if (team !== 'all' && !TEAMS[team]) return;
+      var text = String(r.text == null ? '' : r.text);
+      if (!text) return;
+      var id = String(r.id || ('m' + (Number(r.ts) || 0)));
+      if (seen[id]) return;
+      seen[id] = true;
+      out.push({
+        id: id, ts: Number(r.ts) || 0, iso: r.iso || '', team: team,
+        sender: String(r.sender || '') === 'admin' ? 'admin' : 'participant', text: text
+      });
+    });
+    out.sort(function (a, b) { return a.ts - b.ts; });
+    return out;
+  }
+
+  function setMessages(items) {
+    var list = normalizeMessages(items);
+    var prevIds = {};
+    messageItems.forEach(function (m) { prevIds[m.id] = true; });
+    var fresh = [];
+    list.forEach(function (m) {
+      if (m.sender === 'participant' && !prevIds[m.id] && m.ts > Date.now() - 120000) fresh.push(m);
+    });
+    messageItems = list;
+    if (msgLoadedOnce) {
+      fresh.forEach(function (m) {
+        toast('💬 ' + (TEAMS[m.team] || m.team) + ' 새 메시지: ' + m.text.replace(/\s+/g, ' ').slice(0, 24));
+      });
+    }
+    msgLoadedOnce = true;
+    renderMessagesPanel();
+  }
+
+  function teamMessagesFor(tab) {
+    return messageItems.filter(function (m) {
+      return tab === 'all' ? m.team === 'all' : (m.team === tab || m.team === 'all');
+    });
+  }
+
+  function unreadCountFor(team) {
+    if (MSG_TEAMS.indexOf(team) < 0) return 0;
+    var seenTs = Number(msgSeen[team]) || 0;
+    var n = 0;
+    messageItems.forEach(function (m) {
+      if (m.sender === 'participant' && m.team === team && m.ts > seenTs) n++;
+    });
+    return n;
+  }
+
+  function markTabSeen(tab) {
+    if (MSG_TEAMS.indexOf(tab) < 0) return;
+    var maxTs = Number(msgSeen[tab]) || 0;
+    messageItems.forEach(function (m) {
+      if (m.sender === 'participant' && m.team === tab && m.ts > maxTs) maxTs = m.ts;
+    });
+    if (maxTs > (Number(msgSeen[tab]) || 0)) {
+      msgSeen[tab] = maxTs;
+      writeJSON(ADMIN_MSG_SEEN_KEY, msgSeen);
+    }
+  }
+
+  function paintMsgBadges() {
+    if (!msgTabs) return;
+    var totalUnread = 0;
+    MSG_TEAMS.forEach(function (t) {
+      var n = (t === msgTab && !appRoot.hidden) ? 0 : unreadCountFor(t);
+      totalUnread += n;
+      var tabBtn = msgTabs.querySelector('[data-msg-tab="' + t + '"]');
+      var badge = msgTabs.querySelector('[data-msg-badge="' + t + '"]');
+      if (tabBtn) tabBtn.classList.toggle('has-unread', n > 0);
+      if (badge) { badge.hidden = n === 0; badge.textContent = String(n); }
+    });
+    if (msgCount) {
+      msgCount.textContent = '전체 ' + messageItems.length + '건' + (totalUnread ? ' · 새 요청 ' + totalUnread + '건' : '');
+    }
+  }
+
+  function renderMessagesPanel() {
+    if (!msgThread) return;
+    if (!appRoot.hidden) markTabSeen(msgTab);   // 보고 있는 탭은 읽음 처리
+    var list = teamMessagesFor(msgTab);
+    var key = msgTab + '|' + list.map(function (m) { return m.id + ':' + m.ts; }).join('|');
+    if (key !== msgRenderKey) {
+      msgRenderKey = key;
+      msgThread.innerHTML = list.map(function (m) {
+        var isParticipant = m.sender === 'participant';
+        var cls, who;
+        if (m.team === 'all') { cls = 'is-notice'; who = '📢 전체 공지 · 진행자'; }
+        else if (isParticipant) { cls = 'is-participant t-' + teamNum(m.team); who = (TEAMS[m.team] || m.team) + ' · 참가자'; }
+        else { cls = 'is-admin'; who = '💬 진행자 → ' + (TEAMS[m.team] || m.team); }
+        return '<div class="msg-row ' + cls + '" data-msg-id="' + esc(m.id) + '">' +
+          '<span class="msg-meta">' + esc(who) + ' · ' + fmtShort(m.ts) + '</span>' +
+          '<div class="msg-bubble">' + esc(m.text) + '</div>' +
+          '</div>';
+      }).join('');
+      msgThread.scrollTop = msgThread.scrollHeight;
+    }
+    if (msgEmpty) {
+      msgEmpty.hidden = list.length > 0;
+      msgEmpty.textContent = msgTab === 'all'
+        ? '아직 보낸 전체 공지가 없어요. 아래에서 모든 팀에게 공지를 보내 보세요.'
+        : ((TEAMS[msgTab] || msgTab) + '에서 보낸 힌트 요청이 아직 없어요.');
+    }
+    paintMsgBadges();
+  }
+
+  function updateMsgTargetUi() {
+    if (!msgInput || !msgSendBtn) return;
+    var isAll = msgTab === 'all';
+    msgInput.placeholder = isAll ? '모든 팀에게 보낼 전체 공지 (최대 500자)' : ((TEAMS[msgTab] || '') + '에게 보낼 답장·힌트 (최대 500자)');
+    msgSendBtn.textContent = isAll ? '📢 전체 공지 보내기' : '💬 답장 보내기';
+    msgSendBtn.classList.toggle('is-notice-btn', isAll);
+  }
+
+  function setMsgStatus(msg, kind) {
+    if (!msgStatus) return;
+    msgStatus.className = 'msg-compose-note' + (kind ? ' is-' + kind : '');
+    if (msgStatusText) msgStatusText.textContent = msg || '';
+  }
+
+  function refreshLocalMessages() {
+    if (appRoot.hidden) return;
+    var arr = readJSON(LOCAL_MESSAGES_KEY, []);
+    if (!Array.isArray(arr)) arr = [];
+    setMessages(arr);
+  }
+
+  function sendAdminMessage() {
+    if (msgSending) return;
+    var text = String(msgInput ? msgInput.value : '').replace(/\r\n/g, '\n').replace(/^\s+|\s+$/g, '');
+    if (!text) { setMsgStatus('메시지를 입력해 주세요.', 'error'); return; }
+    if (text.length > 500) { setMsgStatus('메시지는 500자까지 보낼 수 있어요.', 'error'); return; }
+    var target = msgTab;
+    msgSending = true;
+    if (msgSendBtn) msgSendBtn.disabled = true;
+    setMsgStatus('');
+    var ts = Date.now();
+    var msg = {
+      id: 'g' + ts.toString(36) + '-' + Math.random().toString(36).slice(2, 8),
+      ts: ts, iso: new Date(ts).toISOString(), team: target, sender: 'admin', text: text
+    };
+    var okMsg = target === 'all' ? '📢 모든 팀에게 전체 공지를 보냈어요!' : ((TEAMS[target] || target) + '에게 답장을 보냈어요!');
+    var finish = function (ok, errText) {
+      msgSending = false;
+      if (msgSendBtn) msgSendBtn.disabled = false;
+      if (ok) {
+        if (msgInput) msgInput.value = '';
+        setMsgStatus(okMsg, 'ok');
+      } else {
+        setMsgStatus('전송에 실패했어요. 잠시 후 다시 시도해 주세요.' + (errText ? ' (' + errText + ')' : ''), 'error');
+      }
+    };
+    if (HAS_SCRIPT) {
+      sendScriptPost({ action: 'msgSend', sender: 'admin', pin: ADMIN_PIN, team: msg.team, text: msg.text, ts: msg.ts, iso: msg.iso, id: msg.id })
+        .then(function () { finish(true); refreshScript(); })
+        .catch(function (err) { finish(false, (err && err.message) || '네트워크'); });
+      return;
+    }
+    // 로컬/데모 모드 (Firebase 전용 모드도 로컬 공유 저장소에 기록)
+    var arr = readJSON(LOCAL_MESSAGES_KEY, []);
+    if (!Array.isArray(arr)) arr = [];
+    arr.push(msg);
+    if (arr.length > 500) arr = arr.slice(arr.length - 500);
+    writeJSON(LOCAL_MESSAGES_KEY, arr);
+    finish(true);
+    refreshLocalMessages();
+  }
+
+  if (msgTabs) {
+    msgTabs.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-msg-tab]');
+      if (!b) return;
+      msgTab = b.getAttribute('data-msg-tab');
+      Array.prototype.forEach.call(msgTabs.querySelectorAll('.msg-tab'), function (t) {
+        var on = t.getAttribute('data-msg-tab') === msgTab;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      msgRenderKey = '';
+      updateMsgTargetUi();
+      renderMessagesPanel();
+    });
+  }
+  if (msgForm) {
+    msgForm.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      sendAdminMessage();
+    });
+  }
+  if (msgInput) msgInput.addEventListener('input', function () { setMsgStatus(''); });
+  updateMsgTargetUi();
+
   function setConn(kind, detail) {
     connBadge.className = 'conn-badge ' + kind;
     if (kind === 'live') {
@@ -1703,6 +2194,7 @@ h1 {
     if (!Array.isArray(list)) list = [];
     renderEvents(normalizeEvents(list));
     refreshLocalMedia();
+    refreshLocalMessages();
   }
 
   function refreshLocalMedia() {
@@ -1755,6 +2247,7 @@ h1 {
       setConn('live');
       renderEvents(normalizeEvents(data.events));
       setMedia(normalizeScriptMedia(data.media), 'script');
+      if (Array.isArray(data.messages)) setMessages(data.messages);
     }).catch(function (err) {
       scriptBusy = false;
       var msg = (err && err.message) ? err.message : '네트워크';
@@ -1807,6 +2300,7 @@ h1 {
     appRoot.hidden = false;
     lastRenderKey = '';
     mediaRenderKey = '';
+    msgRenderKey = '';
     if (!dashboardStarted) {
       dashboardStarted = true;
       startDashboard();
@@ -1860,6 +2354,7 @@ h1 {
       refreshLocal();
       window.addEventListener('storage', function (ev) {
         if (ev.key === LOCAL_KEY || ev.key === LOCAL_MEDIA_KEY) { lastRenderKey = ''; mediaRenderKey = ''; refreshLocal(); }
+        if (ev.key === LOCAL_MESSAGES_KEY) refreshLocalMessages();
       });
       setInterval(refreshLocal, 1500);
     }

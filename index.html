@@ -230,6 +230,13 @@ h1 {
 .mini-chip.team-3 { color: var(--magenta); border-color: rgba(255, 95, 162, .5); background: rgba(255, 95, 162, .1); }
 .mini-chip.team-4 { color: #c9bcff; border-color: rgba(143, 123, 255, .55); background: rgba(143, 123, 255, .14); }
 .mini-chip.team-5 { color: #9bffcb; border-color: rgba(107, 242, 168, .55); background: rgba(107, 242, 168, .12); }
+.score-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+  border: 1px solid rgba(255, 200, 87, .5); background: rgba(255, 200, 87, .1);
+  color: var(--amber); white-space: nowrap;
+}
+.score-pill b { font-family: var(--font-mono); font-size: 14px; }
 
 .link-btn {
   appearance: none;
@@ -749,6 +756,38 @@ h1 {
 .send-status.is-warn { color: #ffd98a; border-color: rgba(255, 200, 87, .4); background: rgba(255, 200, 87, .08); }
 .send-status.is-dup { color: #b8acd9; }
 
+/* ⏳ 보물 점수 승인제 (관리자 승인 후 점수 획득) */
+.approval-box {
+  display: flex; align-items: flex-start; gap: 10px; text-align: left;
+  margin: 14px 0 4px; padding: 12px 13px; border-radius: 14px;
+  font-size: 13.5px; line-height: 1.5; position: relative; z-index: 1;
+}
+.approval-box .approval-icon { font-size: 24px; line-height: 1.1; flex: none; }
+.approval-box .approval-copy { flex: 1; min-width: 0; }
+.approval-box strong { display: block; font-size: 15.5px; font-weight: 800; margin-bottom: 2px; }
+.approval-box .approval-copy span { display: block; font-size: 12.5px; opacity: .9; }
+.approval-box.is-pending {
+  background: rgba(255, 200, 87, .12); border: 1.5px dashed rgba(255, 200, 87, .65); color: #ffe6b0;
+  animation: approvalPulse 1.8s ease-in-out infinite;
+}
+@keyframes approvalPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 200, 87, .3); }
+  50% { box-shadow: 0 0 0 6px rgba(255, 200, 87, 0); }
+}
+.approval-box.is-approved { background: rgba(107, 242, 168, .14); border: 1.5px solid rgba(107, 242, 168, .65); color: #c8ffe0; }
+.approval-box.is-approved strong { color: var(--green); }
+.approval-box.is-rejected { background: rgba(255, 130, 147, .12); border: 1.5px solid rgba(255, 130, 147, .6); color: #ffd0d7; }
+.approval-box.is-rejected strong { color: var(--danger); }
+.treasure-retry-btn { margin-top: 10px; position: relative; z-index: 1; }
+.treasure-card.is-pending .points .pts-num { opacity: .55; }
+.treasure-card.is-rejected .points .pts-num { opacity: .35; text-decoration: line-through; }
+.history-list .h-state {
+  font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px;
+  border: 1px solid var(--line-strong); white-space: nowrap; flex: none;
+}
+.history-list .h-state.is-pending { color: #ffd98a; border-color: rgba(255, 200, 87, .55); }
+.history-list .h-state.is-rejected { color: var(--danger); border-color: rgba(255, 130, 147, .55); }
+
 .result-actions { margin-top: 12px; }
 
 /* ───── 기록 목록 ───── */
@@ -832,6 +871,66 @@ h1 {
 .treasure-card .mission-upload-btn { margin-top: 16px; width: 100%; position: relative; z-index: 1; }
 .card.treasure-card.tier-mission.has-upload { padding-bottom: 112px; }
 
+/* ───── 💬 진행자에게 힌트 요청 · 메시지 ───── */
+.hint-chat-btn { position: relative; border-color: rgba(89, 227, 232, .5); background: rgba(89, 227, 232, .1); color: #dcfcff; }
+.hint-chat-btn:active { background: rgba(89, 227, 232, .18); }
+.msg-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+  background: #ff3b5c; color: #fff; font-size: 12px; font-weight: 800;
+  font-family: var(--font-mono); line-height: 1;
+}
+.msg-banner {
+  appearance: none; width: 100%; display: flex; align-items: center; gap: 8px;
+  margin: 0 0 12px; padding: 11px 13px; border-radius: 14px; cursor: pointer;
+  background: rgba(255, 59, 92, .16); border: 1.5px solid rgba(255, 59, 92, .65);
+  color: #ffdbe2; font-family: var(--font-read); font-size: 13.5px; font-weight: 700; text-align: left;
+  animation: msgPulse 1.6s ease-in-out infinite;
+}
+@keyframes msgPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 59, 92, .35); }
+  50% { box-shadow: 0 0 0 6px rgba(255, 59, 92, 0); }
+}
+.msg-banner .msg-banner-icon { flex: none; font-size: 17px; }
+.msg-banner .msg-banner-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msg-banner .msg-banner-go { flex: none; padding: 3px 9px; border-radius: 999px; background: #ff3b5c; color: #fff; font-size: 12px; font-weight: 800; }
+.hint-msg-list {
+  display: flex; flex-direction: column; gap: 8px;
+  min-height: 150px; max-height: 42dvh; overflow-y: auto;
+  padding: 12px 10px; border-radius: 14px; border: 1px solid var(--line);
+  background: rgba(0, 0, 0, .28); margin-bottom: 10px;
+}
+.hint-msg-row { display: flex; flex-direction: column; max-width: 86%; }
+.hint-msg-row.is-participant { align-self: flex-end; align-items: flex-end; }
+.hint-msg-row.is-admin { align-self: flex-start; align-items: flex-start; }
+.hint-msg-row.is-all { align-self: stretch; max-width: 100%; }
+.hint-msg-meta { font-size: 10.5px; color: var(--muted); margin: 0 4px 2px; font-family: var(--font-mono); }
+.hint-msg-bubble {
+  padding: 9px 12px; border-radius: 14px; font-size: 14px; line-height: 1.45;
+  white-space: pre-wrap; word-break: break-word;
+}
+.hint-msg-row.is-participant .hint-msg-bubble { background: linear-gradient(135deg, var(--amber), var(--amber-deep)); color: var(--amber-ink); border-bottom-right-radius: 5px; font-weight: 600; }
+.hint-msg-row.is-admin .hint-msg-bubble { background: rgba(89, 227, 232, .14); border: 1px solid rgba(89, 227, 232, .45); color: #d8fbff; border-bottom-left-radius: 5px; }
+.hint-msg-row.is-all .hint-msg-bubble { background: rgba(255, 200, 87, .12); border: 1px dashed rgba(255, 200, 87, .55); color: #ffe6b0; }
+.hint-msg-empty { margin: 0 0 10px; text-align: center; font-size: 12.5px; color: var(--muted); }
+.hint-quick-row { display: flex; gap: 8px; margin-bottom: 10px; }
+.hint-quick-chip { flex: 1; min-width: 0; font-size: 13.5px; padding: 11px 8px; }
+.hint-quick-chip:active { transform: scale(.97); }
+.hint-quick-chip[data-quick="💡 힌트 주세요!"] { border-color: rgba(255, 200, 87, .5); background: rgba(255, 200, 87, .1); color: var(--amber); }
+.hint-quick-chip[data-quick="❓ 확인 부탁드려요"] { border-color: rgba(89, 227, 232, .5); background: rgba(89, 227, 232, .1); color: var(--cyan); }
+.hint-compose { display: flex; gap: 8px; }
+.hint-compose input {
+  flex: 1; min-width: 0; padding: 12px 14px; border-radius: 13px;
+  border: 1.5px solid var(--line-strong); background: rgba(0, 0, 0, .3);
+  color: var(--text); font-family: var(--font-read); font-size: 15px;
+}
+.hint-compose input:focus { outline: 2px solid var(--cyan); outline-offset: 1px; }
+.hint-compose .btn { flex: none; padding: 12px 16px; font-size: 15px; }
+.hint-compose-note { margin: 7px 2px 0; font-size: 11.5px; color: var(--muted); min-height: 17px; }
+.hint-compose-note.is-error { color: var(--danger); }
+.hint-compose-note.is-ok { color: var(--green); }
+.hint-compose-note .hint-count { float: right; font-family: var(--font-mono); opacity: .8; }
+
 @media (min-width: 480px) {
   .card { padding: 24px 22px 28px; }
   .card h2 { font-size: 28px; }
@@ -856,7 +955,13 @@ h1 {
     <span class="mode-chip" id="modeChip">로컬 모드</span>
   </header>
 
-  <noscript>
+  <!-- 💬 진행자 새 메시지 알림 배너 (안 읽은 메시지가 있을 때만 표시) -->
+  <button type="button" class="msg-banner" id="msgBanner" hidden>
+    <span class="msg-banner-icon" aria-hidden="true">💬</span>
+    <span class="msg-banner-text" id="msgBannerText">진행자 새 메시지가 도착했어요</span>
+    <span class="msg-banner-go">보기</span>
+  </button>
+
     <p class="panel">이 페이지는 QR 스캔을 위해 자바스크립트가 필요해요. 브라우저 설정에서 자바스크립트를 켜 주세요.</p>
   </noscript>
 
@@ -879,6 +984,7 @@ h1 {
   <div id="identityBar" class="identity-bar" hidden>
     <div class="id-chips">
       <span class="mini-chip team-1" id="idTeam">—</span>
+      <span class="score-pill" id="teamScorePill" aria-live="polite">🏆 우리 팀 점수: <b id="teamScoreNum">—</b>점</span>
     </div>
     <button type="button" id="changeSetupBtn" class="link-btn">팀 변경</button>
   </div>
@@ -904,6 +1010,7 @@ h1 {
     </div>
 
     <button type="button" id="homeUploadBtn" class="btn soft wide home-upload-btn">📸 미션 사진·동영상 올리기</button>
+    <button type="button" id="hintChatBtn" class="btn soft wide home-upload-btn hint-chat-btn">💬 진행자에게 힌트 요청 / 메시지 <span class="msg-badge" id="hintChatBadge" hidden>0</span></button>
 
     <p class="notice" id="camNotice" hidden></p>
 
@@ -1005,6 +1112,34 @@ h1 {
   </div>
 </div>
 
+<!-- 💬 진행자에게 힌트 요청 · 메시지 모달 (팀별 1:1 대화) -->
+<div class="modal" id="hintModal" hidden role="dialog" aria-modal="true" aria-labelledby="hintTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="hintTitle">💬 진행자에게 힌트 요청</h2>
+      <button type="button" class="modal-close" id="hintCloseBtn" aria-label="닫기">✕</button>
+    </div>
+    <div class="upload-identity">
+      <span class="mini-chip team-1" id="hintTeamChip">—</span>
+      <span class="upload-identity-note" id="hintModeNote">우리 팀 ↔ 진행자 1:1 대화</span>
+    </div>
+
+    <div class="hint-msg-list" id="hintMsgList" aria-live="polite"></div>
+    <p class="hint-msg-empty" id="hintMsgEmpty">아직 대화가 없어요. 힌트가 필요하거나 확인할 게 있으면 아래에서 보내 보세요!</p>
+
+    <div class="hint-quick-row" id="hintQuickRow" role="group" aria-label="빠른 메시지">
+      <button type="button" class="pick-chip hint-quick-chip" data-quick="💡 힌트 주세요!">💡 힌트 주세요!</button>
+      <button type="button" class="pick-chip hint-quick-chip" data-quick="❓ 확인 부탁드려요">❓ 확인 부탁드려요</button>
+    </div>
+
+    <form class="hint-compose" id="hintForm" autocomplete="off">
+      <input type="text" id="hintInput" maxlength="500" placeholder="진행자에게 보낼 메시지 (최대 500자)" aria-label="진행자에게 보낼 메시지">
+      <button type="submit" class="btn primary" id="hintSendBtn">전송</button>
+    </form>
+    <p class="hint-compose-note" id="hintStatus" role="status"><span id="hintStatusText"></span><span class="hint-count" id="hintCount">0/500</span></p>
+  </div>
+</div>
+
 <script src="config.js"></script>
 <script>
 (function () {
@@ -1028,6 +1163,11 @@ h1 {
   var PENDING_KEY = 'rec_pending';
   var TEAM_KEY = 'rec_team';
   var DEVICE_KEY = 'rec_device';
+  /* 💬 진행자 힌트 요청·메시지 — 로컬 테스트 모드에서는 admin.html 과 이 키를 공유 */
+  var LOCAL_MESSAGES_KEY = 'recreation_messages_local';
+  var MSG_SEEN_PREFIX = 'rec_msg_seen_';
+  var MSG_POLL_MS = 4000;
+  var MSG_MAX_LEN = 500;
 
   /* 로컬 테스트 모드(APPS_SCRIPT_URL 비어 있을 때) 인증 미디어 저장소 — admin.html 과 공유 */
   var MEDIA_DB_NAME = 'recreation_media_db';
@@ -1150,7 +1290,10 @@ h1 {
     escapeUnlocked: false,
     pendingCode: null,
     lastRaw: '',
-    lastRawAt: 0
+    lastRawAt: 0,
+    currentEventId: null,         // 지금 결과 화면에 보이는 이벤트 id (보물 승인 추적용)
+    currentTreasureStatus: '',    // 'pending' | 'approved' | 'rejected'
+    teamEvents: []                // 팀 이벤트 상태 (action=teamState · 로컬 공유 저장소)
   };
 
   /* ───── DOM ───── */
@@ -1158,6 +1301,7 @@ h1 {
   var setupPanel = $('#setupPanel'), teamChips = $('#teamChips');
   var confirmSetupBtn = $('#confirmSetupBtn'), setupNote = $('#setupNote');
   var identityBar = $('#identityBar'), idTeam = $('#idTeam'), changeSetupBtn = $('#changeSetupBtn');
+  var teamScorePill = $('#teamScorePill'), teamScoreNum = $('#teamScoreNum');
   var scannerPanel = $('#scannerPanel'), viewfinder = $('#viewfinder'), videoEl = $('#camVideo');
   var vfLabel = $('#vfLabel'), startCamBtn = $('#startCamBtn'), stopCamBtn = $('#stopCamBtn');
   var camNotice = $('#camNotice'), photoInput = $('#photoInput'), photoBtn = $('#photoBtn');
@@ -1166,6 +1310,12 @@ h1 {
   var resultPanel = $('#resultPanel'), resultCard = $('#resultCard'), sendStatusEl = $('#sendStatus');
   var scanAgainBtn = $('#scanAgainBtn'), resultHomeBtn = $('#resultHomeBtn');
   var historyList = $('#historyList'), historyEmpty = $('#historyEmpty'), modeChip = $('#modeChip');
+  var msgBanner = $('#msgBanner'), msgBannerText = $('#msgBannerText');
+  var hintChatBtn = $('#hintChatBtn'), hintChatBadge = $('#hintChatBadge');
+  var hintModal = $('#hintModal'), hintCloseBtn = $('#hintCloseBtn'), hintTeamChip = $('#hintTeamChip');
+  var hintModeNote = $('#hintModeNote'), hintMsgList = $('#hintMsgList'), hintMsgEmpty = $('#hintMsgEmpty');
+  var hintQuickRow = $('#hintQuickRow'), hintForm = $('#hintForm'), hintInput = $('#hintInput');
+  var hintSendBtn = $('#hintSendBtn'), hintStatus = $('#hintStatus'), hintStatusText = $('#hintStatusText'), hintCount = $('#hintCount');
 
   /* ───── 작은 도우미 ───── */
   function esc(s) {
@@ -1255,12 +1405,47 @@ h1 {
      스캔 기록 · 전송
      ══════════════════════════════════════════════════════════════════════ */
   function hasRecorded(code) {
+    var isTreasure = TREASURE_CODES.indexOf(code) >= 0;
     var hist = readJSON(HISTORY_KEY, []);
-    if (!Array.isArray(hist)) return false;
-    for (var i = hist.length - 1; i >= 0; i--) {
-      if (hist[i] && hist[i].team === state.team && hist[i].code === code) return true;
+    if (Array.isArray(hist)) {
+      for (var i = hist.length - 1; i >= 0; i--) {
+        var h = hist[i];
+        if (!h || h.team !== state.team || h.code !== code) continue;
+        // 보물은 반려(rejected)된 요청이 있으면 다시 시도할 수 있다
+        if (isTreasure && h.status === 'rejected') continue;
+        return true;
+      }
+    }
+    if (isTreasure && Array.isArray(state.teamEvents)) {
+      // 다른 기기에서 이미 요청(pending)/승인(approved)된 보물도 중복 차단
+      for (var j = state.teamEvents.length - 1; j >= 0; j--) {
+        var e = state.teamEvents[j];
+        if (e && e.code === code && e.status !== 'rejected') return true;
+      }
     }
     return false;
+  }
+
+  // 같은 팀에서 아직 pending 이거나 approved 인 보물 이벤트 찾기 (없으면 null)
+  function findActiveTreasureEvent(code) {
+    var hist = readJSON(HISTORY_KEY, []);
+    if (Array.isArray(hist)) {
+      for (var i = hist.length - 1; i >= 0; i--) {
+        var h = hist[i];
+        if (h && h.team === state.team && h.code === code && h.status !== 'rejected') {
+          return { id: h.id, status: h.status || 'approved', ts: h.ts };
+        }
+      }
+    }
+    if (Array.isArray(state.teamEvents)) {
+      for (var j = state.teamEvents.length - 1; j >= 0; j--) {
+        var e = state.teamEvents[j];
+        if (e && e.code === code && e.id && e.status !== 'rejected') {
+          return { id: e.id, status: e.status || 'approved', ts: e.ts };
+        }
+      }
+    }
+    return null;
   }
 
   function buildEvent(code, kind, label, points) {
@@ -1277,7 +1462,8 @@ h1 {
       ts: Date.now(),
       iso: new Date().toISOString(),
       device: getDeviceId(),
-      source: 'participant'
+      source: 'participant',
+      status: kind === 'treasure' ? 'pending' : 'approved'
     };
   }
 
@@ -1305,6 +1491,23 @@ h1 {
     renderHistory();
     if (!HAS_BACKEND) {
       setSendStatus('warn', '💾 로컬 시연 모드 — 이 기기에만 저장됐어요. (Apps Script 또는 Firebase를 연결하면 진행자 화면으로 실시간 전송됩니다)');
+    } else {
+      postToDB(evt);
+    }
+    return { duplicate: false, evt: evt };
+  }
+
+  /* ⏳ 보물 QR — 점수를 바로 주지 않고 진행자 승인 대기(pending)로 기록 */
+  function recordTreasure(code) {
+    if (hasRecorded(code)) return { duplicate: true };
+    var T = TREASURES[code];
+    var evt = buildEvent(code, 'treasure', T.label, T.points);
+    evt.status = 'pending';
+    pushLimited(HISTORY_KEY, evt, 200);
+    pushLimited(LOCAL_EVENTS_KEY, evt, 500);
+    renderHistory();
+    if (!HAS_BACKEND) {
+      setSendStatus('warn', '💾 로컬 시연 모드 — 진행자가 admin.html에서 ✅ 승인하면 점수가 인정돼요.');
     } else {
       postToDB(evt);
     }
@@ -1339,7 +1542,11 @@ h1 {
   function postToDB(evt) {
     setSendStatus('', '📡 진행자 화면으로 전송 중…');
     sendEventHTTP(evt).then(function () {
-      setSendStatus('ok', '✅ 진행자 화면으로 전송됐어요!');
+      if (evt.kind === 'treasure' && evt.status === 'pending') {
+        setSendStatus('warn', '⏳ 진행자 승인 대기 중이에요! 진행자가 확인하면 점수가 올라가요.');
+      } else {
+        setSendStatus('ok', '✅ 진행자 화면으로 전송됐어요!');
+      }
       flushPending();
     }).catch(function () {
       pushLimited(PENDING_KEY, evt, 100);
@@ -1373,10 +1580,18 @@ h1 {
     historyEmpty.hidden = true;
     var items = mine.slice(-20).reverse();
     historyList.innerHTML = items.map(function (e) {
-      var pts = Number(e.points) > 0 ? '<span class="h-pts">+' + e.points + '</span>' : '';
+      var isTreasure = e.kind === 'treasure' || TREASURE_CODES.indexOf(e.code) >= 0;
+      var st = e.status || 'approved';
+      var pts = '';
+      if (Number(e.points) > 0 && (!isTreasure || st === 'approved')) {
+        pts = '<span class="h-pts">+' + e.points + '</span>';
+      }
+      var stTag = '';
+      if (isTreasure && st === 'pending') stTag = '<span class="h-state is-pending">⏳ 승인 대기</span>';
+      else if (isTreasure && st === 'rejected') stTag = '<span class="h-state is-rejected">❌ 반려</span>';
       return '<li><span class="h-time">' + fmtTime(e.ts) + '</span>' +
         '<span class="mini-chip team-' + teamNum(e.team) + '">' + esc(e.teamName || '') + '</span>' +
-        '<span class="h-label">' + esc(e.label || e.code) + '</span>' + pts + '</li>';
+        '<span class="h-label">' + esc(e.label || e.code) + '</span>' + stTag + pts + '</li>';
     }).join('');
   }
 
@@ -1424,6 +1639,7 @@ h1 {
     } catch (e) {}
     setupPanel.hidden = true;
     renderIdentity();
+    resetMessagesForTeam();
     if (state.pendingCode) {
       var c = state.pendingCode;
       state.pendingCode = null;
@@ -1850,6 +2066,8 @@ h1 {
     }
     state.currentCode = code;
     state.escapeUnlocked = false;
+    state.currentEventId = null;
+    state.currentTreasureStatus = '';
     pw = '';
     showResultView();
     setSendStatus('', '');
@@ -1862,10 +2080,28 @@ h1 {
       return;
     }
     if (TREASURE_CODES.indexOf(code) >= 0) {
-      var T = TREASURES[code];
-      resultCard.innerHTML = renderTreasureCard(code);
-      var recT = recordOnce(code, 'treasure', T.label, T.points);
-      if (recT.duplicate) setSendStatus('dup', '이 팀에서 이미 기록된 보물이에요 · 중복으로 보내지 않았어요.');
+      // ⏳ 보물 승인제 — 이미 pending/approved 인 요청이 있으면 중복 전송하지 않고 그 상태를 보여 줌
+      var active = findActiveTreasureEvent(code);
+      if (active) {
+        state.currentEventId = active.id;
+        state.currentTreasureStatus = active.status;
+        resultCard.innerHTML = renderTreasureCard(code, active.status);
+        setSendStatus('dup', '이 팀에서 이미 ' + (active.status === 'approved' ? '승인된' : '요청한') + ' 보물이에요 · 중복으로 보내지 않았어요.');
+        return;
+      }
+      var recT = recordTreasure(code);
+      if (recT.duplicate) {
+        var act2 = findActiveTreasureEvent(code);
+        var st2 = act2 ? act2.status : 'pending';
+        state.currentEventId = act2 ? act2.id : null;
+        state.currentTreasureStatus = st2;
+        resultCard.innerHTML = renderTreasureCard(code, st2);
+        setSendStatus('dup', '이 팀에서 이미 기록된 보물이에요 · 중복으로 보내지 않았어요.');
+        return;
+      }
+      state.currentEventId = recT.evt.id;
+      state.currentTreasureStatus = 'pending';
+      resultCard.innerHTML = renderTreasureCard(code, 'pending');
       return;
     }
     if (code === ESCAPE_CODE) {
@@ -1909,9 +2145,32 @@ h1 {
       '</div>';
   }
 
-  function renderTreasureCard(code) {
+  function renderTreasureCard(code, status) {
     var T = TREASURES[code];
-    return '<div class="card treasure-card tier-' + esc(T.tier) + (T.mission ? ' has-upload' : '') + '">' +
+    var st = (status === 'approved' || status === 'rejected') ? status : 'pending';
+    var statusHtml = '';
+    if (st === 'pending') {
+      statusHtml = '<div class="approval-box is-pending" role="status">' +
+        '<span class="approval-icon" aria-hidden="true">⏳</span>' +
+        '<div class="approval-copy"><strong>진행자 승인 대기 중이에요!</strong>' +
+        '<span>진행자가 확인하면 점수가 올라가요. 이 화면 그대로 잠시만 기다려 주세요.</span></div>' +
+        '</div>';
+    } else if (st === 'approved') {
+      statusHtml = '<div class="approval-box is-approved" role="status">' +
+        '<span class="approval-icon" aria-hidden="true">🎉</span>' +
+        '<div class="approval-copy"><strong>승인 완료! +' + T.points + '점 획득!</strong>' +
+        '<span>진행자가 승인했어요. 점수가 팀 점수에 반영됐어요!</span></div>' +
+        '</div>';
+    } else {
+      statusHtml = '<div class="approval-box is-rejected" role="status">' +
+        '<span class="approval-icon" aria-hidden="true">❌</span>' +
+        '<div class="approval-copy"><strong>이번 요청은 반려되었어요</strong>' +
+        '<span>다시 시도할 수 있어요. 진행자에게 확인한 뒤 다시 요청해 주세요.</span></div>' +
+        '</div>' +
+        '<button type="button" class="btn soft wide treasure-retry-btn" data-retry-treasure="' + esc(code) + '">🔄 다시 요청하기</button>';
+    }
+    var stamp = st === 'approved' ? '승인 완료' : (st === 'rejected' ? '반려됨' : '승인 대기');
+    return '<div class="card treasure-card tier-' + esc(T.tier) + (T.mission ? ' has-upload' : '') + ' is-' + st + '">' +
       '<div class="card-head"><span class="qr-chip">QR #' + esc(code) + '</span>' +
       (T.mission ? '<span class="mission-tag">🤝 합동 미션</span>' : '<span class="dept-tag">보물</span>') + '</div>' +
       '<p class="kicker">' + esc(T.kicker) + '</p>' +
@@ -1919,10 +2178,30 @@ h1 {
       '<p class="grade">' + esc(T.grade) + '</p>' +
       '<h2>' + esc(T.name) + '</h2>' +
       '<div class="points"><span class="pts-num">+' + T.points + '</span><span class="pts-unit">PTS</span></div>' +
+      statusHtml +
       '<p class="note">' + esc(T.note) + '</p>' +
       (T.mission ? '<button type="button" class="btn pink mission-upload-btn" data-open-upload="합동 미션 인증">📸 합동 미션 인증 사진·동영상 올리기</button>' : '') +
-      '<span class="stamp">획득 확인</span>' +
+      '<span class="stamp">' + stamp + '</span>' +
       '</div>';
+  }
+
+  /* ⏳ 반려된 보물 다시 요청 — 새 pending 이벤트로 다시 전송 */
+  function retryTreasure(code) {
+    if (TREASURE_CODES.indexOf(code) < 0) return;
+    var active = findActiveTreasureEvent(code);
+    if (active) {
+      state.currentEventId = active.id;
+      state.currentTreasureStatus = active.status;
+      resultCard.innerHTML = renderTreasureCard(code, active.status);
+      setSendStatus('dup', '이 팀에서 이미 ' + (active.status === 'approved' ? '승인된' : '요청한') + ' 보물이에요 · 중복으로 보내지 않았어요.');
+      return;
+    }
+    var rec = recordTreasure(code);
+    if (rec.duplicate) { setSendStatus('dup', '이 팀에서 이미 기록된 보물이에요 · 중복으로 보내지 않았어요.'); return; }
+    state.currentEventId = rec.evt.id;
+    state.currentTreasureStatus = 'pending';
+    resultCard.innerHTML = renderTreasureCard(code, 'pending');
+    setSendStatus('', '⏳ 다시 승인을 요청했어요! 진행자가 확인하면 점수가 올라가요.');
   }
 
   function renderUnknownCard(raw) {
@@ -2037,6 +2316,11 @@ h1 {
       openUploadModal(upBtn.getAttribute('data-open-upload') || '자유 인증');
       return;
     }
+    var retryBtn = ev.target.closest('[data-retry-treasure]');
+    if (retryBtn) {
+      retryTreasure(retryBtn.getAttribute('data-retry-treasure'));
+      return;
+    }
     var b = ev.target.closest('.key-btn');
     if (!b) return;
     if (state.currentCode !== ESCAPE_CODE || state.escapeUnlocked) return;
@@ -2059,6 +2343,7 @@ h1 {
   });
 
   document.addEventListener('keydown', function (ev) {
+    if (msgState.open || upload.open) return;
     if (state.view !== 'result' || state.currentCode !== ESCAPE_CODE || state.escapeUnlocked) return;
     if (ev.key >= '0' && ev.key <= '9') {
       if (pw.length < 4) { pw += ev.key; updatePwDots(); setPwFeedback('', false); if (pw.length === 4) setTimeout(tryEscape, 120); }
@@ -2444,6 +2729,416 @@ h1 {
   mediaSubmitBtn.addEventListener('click', submitMedia);
 
   /* ══════════════════════════════════════════════════════════════════════
+     💬 진행자에게 힌트 요청 · 메시지 (팀별 1:1 대화)
+     · APPS_SCRIPT_URL 설정 시 : doGet?action=teamMessages → 우리 팀(+전체 공지)만 4초마다 폴링
+                                doPost action=msgSend (sender:'participant')
+     · 로컬 테스트 모드 : localStorage 'recreation_messages_local' 을 admin.html 과 공유
+     ══════════════════════════════════════════════════════════════════════ */
+  var msgState = {
+    open: false,
+    sending: false,
+    polling: false,
+    messages: [],
+    renderKey: '',
+    lastSeenTs: 0
+  };
+
+  function normalizeMessages(raw) {
+    if (!Array.isArray(raw)) return [];
+    var seen = {};
+    var out = [];
+    raw.forEach(function (r) {
+      if (!r || typeof r !== 'object') return;
+      var team = String(r.team || '');
+      if (team !== 'all' && !TEAMS[team]) return;
+      var text = String(r.text == null ? '' : r.text);
+      if (!text) return;
+      var id = String(r.id || ('m' + (Number(r.ts) || 0)));
+      if (seen[id]) return;
+      seen[id] = true;
+      out.push({
+        id: id,
+        ts: Number(r.ts) || 0,
+        iso: r.iso || '',
+        team: team,
+        sender: String(r.sender || '') === 'admin' ? 'admin' : 'participant',
+        text: text
+      });
+    });
+    out.sort(function (a, b) { return a.ts - b.ts; });
+    return out;
+  }
+
+  function readAllLocalMessages() {
+    var arr = readJSON(LOCAL_MESSAGES_KEY, []);
+    return Array.isArray(arr) ? arr : [];
+  }
+  function readLocalMessages(team) {
+    return normalizeMessages(readAllLocalMessages().filter(function (m) {
+      return m && (m.team === team || m.team === 'all');
+    }));
+  }
+  function appendLocalMessage(msg) {
+    var arr = readAllLocalMessages();
+    arr.push(msg);
+    if (arr.length > 500) arr = arr.slice(arr.length - 500);
+    writeJSON(LOCAL_MESSAGES_KEY, arr);
+  }
+
+  function fetchTeamMessages() {
+    var team = state.team;
+    if (!team || !TEAMS[team]) return Promise.resolve([]);
+    if (!APPS_SCRIPT_URL) return Promise.resolve(readLocalMessages(team));
+    var url = APPS_SCRIPT_URL + '?action=teamMessages&team=' + encodeURIComponent(team) + '&t=' + Date.now();
+    return fetch(url, { cache: 'no-store' }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.text();
+    }).then(function (txt) {
+      var data = JSON.parse(txt);
+      if (!data || !data.ok || !Array.isArray(data.messages)) throw new Error('bad response');
+      // 서버가 이미 우리 팀(+전체 공지)만 골라 주지만, 한 번 더 확인
+      return normalizeMessages(data.messages.filter(function (m) {
+        return m && (m.team === team || m.team === 'all');
+      }));
+    });
+  }
+
+  function loadSeenTs(team) {
+    try { return Number(localStorage.getItem(MSG_SEEN_PREFIX + team)) || 0; } catch (e) { return 0; }
+  }
+  function saveSeenTs(team, ts) {
+    try { localStorage.setItem(MSG_SEEN_PREFIX + team, String(ts)); } catch (e) {}
+  }
+
+  function markMessagesSeen() {
+    if (!state.team) return;
+    var maxTs = msgState.lastSeenTs;
+    msgState.messages.forEach(function (m) {
+      if (m.sender === 'admin' && m.ts > maxTs) maxTs = m.ts;
+    });
+    if (maxTs > msgState.lastSeenTs) {
+      msgState.lastSeenTs = maxTs;
+      saveSeenTs(state.team, maxTs);
+    }
+    updateUnreadUi();
+  }
+
+  function updateUnreadUi() {
+    var unread = msgState.messages.filter(function (m) {
+      return m.sender === 'admin' && m.ts > msgState.lastSeenTs;
+    });
+    var n = unread.length;
+    if (n > 0) {
+      hintChatBadge.hidden = false;
+      hintChatBadge.textContent = n > 99 ? '99+' : String(n);
+      var latest = unread[unread.length - 1];
+      msgBanner.hidden = false;
+      msgBannerText.textContent = (latest.team === 'all' ? '📢 전체 공지 · ' : '💬 진행자 새 메시지 · ') + latest.text;
+    } else {
+      hintChatBadge.hidden = true;
+      hintChatBadge.textContent = '0';
+      msgBanner.hidden = true;
+    }
+  }
+
+  function renderHintMessages() {
+    if (!hintMsgList) return;
+    var list = msgState.messages;
+    if (!list.length) {
+      msgState.renderKey = '';
+      hintMsgList.innerHTML = '';
+      hintMsgEmpty.hidden = false;
+      return;
+    }
+    hintMsgEmpty.hidden = true;
+    var key = list.map(function (m) { return m.id + ':' + m.ts; }).join('|');
+    if (key === msgState.renderKey) return;
+    msgState.renderKey = key;
+    hintMsgList.innerHTML = list.map(function (m) {
+      var mine = m.sender === 'participant';
+      var cls = m.team === 'all' ? 'is-all' : (mine ? 'is-participant' : 'is-admin');
+      var who = m.team === 'all' ? '📢 전체 공지 · 진행자' : (mine ? (TEAMS[state.team] || '우리 팀') : '💬 진행자');
+      return '<div class="hint-msg-row ' + cls + '" data-msg-id="' + esc(m.id) + '">' +
+        '<span class="hint-msg-meta">' + esc(who) + ' · ' + fmtTime(m.ts) + '</span>' +
+        '<div class="hint-msg-bubble">' + esc(m.text) + '</div>' +
+        '</div>';
+    }).join('');
+    hintMsgList.scrollTop = hintMsgList.scrollHeight;
+  }
+
+  function applyMessages(list) {
+    msgState.messages = list;
+    renderHintMessages();
+    if (msgState.open) markMessagesSeen();   // 보고 있는 동안에는 바로 읽음 처리
+    else updateUnreadUi();
+  }
+
+  function pollMessages() {
+    if (!state.team || msgState.polling) return Promise.resolve();
+    if (typeof document !== 'undefined' && document.hidden) return Promise.resolve();
+    var teamAtStart = state.team;
+    msgState.polling = true;
+    return fetchTeamMessages().then(function (list) {
+      msgState.polling = false;
+      if (state.team !== teamAtStart) return;  // 그사이 팀이 바뀌었으면 버림
+      applyMessages(list);
+    }).catch(function () {
+      msgState.polling = false;   // 네트워크 오류는 조용히 넘어가고 다음 폴링에 다시 시도
+    });
+  }
+
+  function resetMessagesForTeam() {
+    msgState.messages = [];
+    msgState.renderKey = '';
+    msgState.lastSeenTs = state.team ? loadSeenTs(state.team) : 0;
+    state.teamEvents = [];
+    if (teamScoreNum) teamScoreNum.textContent = '—';
+    if (hintMsgList) hintMsgList.innerHTML = '';
+    if (hintMsgEmpty) hintMsgEmpty.hidden = false;
+    updateUnreadUi();
+    if (state.team) { pollMessages(); pollTeamState(); }
+  }
+
+  /* 🏆 우리 팀 점수 — 관리자 현황판과 같은 기준:
+     승인(approved)된 이벤트만 · QR 코드(힌트·탈출·보물)는 코드당 1번 · 수동/보너스는 points 합산
+     (사진·동영상 인증 점수는 총합에 합산하지 않음) */
+  function scoreForEvents(events) {
+    var seenCode = {};
+    var total = 0;
+    (events || []).forEach(function (e) {
+      if (!e) return;
+      var st = e.status || 'approved';
+      if (st !== 'approved') return;   // pending / rejected 제외
+      var code = String(e.code || '');
+      if (code === 'media') return;     // 인증 미디어 이벤트는 총합 미포함
+      var isCore = false, corePts = 0;
+      if (TREASURES[code]) { isCore = true; corePts = Number(TREASURES[code].points) || 0; }
+      else if (HINT_CODES.indexOf(code) >= 0 || code === ESCAPE_CODE) { isCore = true; corePts = 0; }
+      if (isCore) {
+        if (seenCode[code]) return;
+        seenCode[code] = true;
+        total += corePts;
+      } else {
+        total += Number(e.points) || 0;
+      }
+    });
+    return total;
+  }
+
+  function updateTeamScore() {
+    if (!teamScoreNum) return;
+    teamScoreNum.textContent = String(scoreForEvents(state.teamEvents));
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     ⏳ 보물 점수 승인 상태 확인 (4초 폴링)
+     · APPS_SCRIPT_URL 설정 시 : doGet?action=teamState → 우리 팀 이벤트 상태만
+     · 로컬 테스트 모드 : localStorage 'recreation_events_local' (admin.html 과 공유)
+     ══════════════════════════════════════════════════════════════════════ */
+  function toTeamStateItem(e) {
+    var st = String(e && e.status != null ? e.status : '').trim().toLowerCase();
+    if (st !== 'pending' && st !== 'rejected') st = 'approved';
+    return {
+      id: String(e && e.id || ''),
+      code: String(e && e.code || ''),
+      status: st,
+      points: Number(e && e.points) || 0,
+      label: String(e && e.label || ''),
+      ts: Number(e && e.ts) || 0
+    };
+  }
+
+  function fetchTeamState() {
+    var team = state.team;
+    if (!team || !TEAMS[team]) return Promise.resolve([]);
+    if (!APPS_SCRIPT_URL) {
+      var arr = readJSON(LOCAL_EVENTS_KEY, []);
+      if (!Array.isArray(arr)) arr = [];
+      return Promise.resolve(arr.filter(function (e) { return e && e.team === team; }).map(toTeamStateItem));
+    }
+    var url = APPS_SCRIPT_URL + '?action=teamState&team=' + encodeURIComponent(team) + '&t=' + Date.now();
+    return fetch(url, { cache: 'no-store' }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.text();
+    }).then(function (txt) {
+      var data = JSON.parse(txt);
+      if (!data || !data.ok || !Array.isArray(data.events)) throw new Error('bad response');
+      return data.events.map(toTeamStateItem);
+    });
+  }
+
+  var teamStateBusy = false;
+  function pollTeamState() {
+    if (!state.team || teamStateBusy) return Promise.resolve();
+    if (typeof document !== 'undefined' && document.hidden) return Promise.resolve();
+    var teamAtStart = state.team;
+    teamStateBusy = true;
+    return fetchTeamState().then(function (list) {
+      teamStateBusy = false;
+      if (state.team !== teamAtStart) return;
+      applyTeamState(list);
+    }).catch(function () {
+      teamStateBusy = false;   // 네트워크 오류는 조용히 넘어가고 다음 폴링에 다시 시도
+    });
+  }
+
+  function applyTeamState(list) {
+    state.teamEvents = Array.isArray(list) ? list : [];
+    updateTeamScore();   // 🏆 우리 팀 점수 실시간 반영
+
+    // 기기 기록(HISTORY_KEY)의 보물 이벤트 상태를 최신 상태로 맞춤
+    var hist = readJSON(HISTORY_KEY, []);
+    var histChanged = false;
+    if (Array.isArray(hist)) {
+      var byId = {};
+      state.teamEvents.forEach(function (e) { if (e && e.id) byId[e.id] = e; });
+      hist.forEach(function (h) {
+        if (!h || h.team !== state.team) return;
+        var e = byId[h.id];
+        if (e && e.status && h.status !== e.status) { h.status = e.status; histChanged = true; }
+      });
+      if (histChanged) { writeJSON(HISTORY_KEY, hist); renderHistory(); }
+    }
+
+    // 지금 결과 화면에 보이는 보물 카드가 있으면 상태에 맞게 자동 전환
+    if (state.view === 'result' && state.currentCode && TREASURE_CODES.indexOf(state.currentCode) >= 0 && state.currentEventId) {
+      var cur = null;
+      for (var i = 0; i < state.teamEvents.length; i++) {
+        if (state.teamEvents[i].id === state.currentEventId) { cur = state.teamEvents[i]; break; }
+      }
+      if (cur && cur.status && cur.status !== state.currentTreasureStatus) {
+        state.currentTreasureStatus = cur.status;
+        resultCard.innerHTML = renderTreasureCard(state.currentCode, cur.status);
+        if (cur.status === 'approved') {
+          vibrate([60, 50, 120]);
+          setSendStatus('ok', '🎉 승인 완료! +' + (Number(cur.points) || TREASURES[state.currentCode].points) + '점 획득!');
+        } else if (cur.status === 'rejected') {
+          vibrate(160);
+          setSendStatus('warn', '❌ 이번 요청은 반려되었어요. 다시 시도할 수 있어요.');
+        }
+      }
+    }
+  }
+
+  function setHintStatus(msg, kind) {
+    if (!hintStatus) return;
+    hintStatus.className = 'hint-compose-note' + (kind ? ' is-' + kind : '');
+    if (hintStatusText) hintStatusText.textContent = msg || '';
+  }
+
+  function updateHintCount() {
+    if (hintCount) hintCount.textContent = String((hintInput.value || '').length) + '/' + MSG_MAX_LEN;
+  }
+
+  function refreshHintSendBtn() {
+    if (!hintSendBtn) return;
+    hintSendBtn.disabled = msgState.sending;
+    hintSendBtn.textContent = msgState.sending ? '보내는 중…' : '전송';
+  }
+
+  async function sendParticipantMessage(text) {
+    if (!state.team || msgState.sending) return;
+    var t = String(text == null ? '' : text).replace(/\r\n/g, '\n').replace(/^\s+|\s+$/g, '');
+    if (!t) { setHintStatus('메시지를 입력해 주세요.', 'error'); return; }
+    if (t.length > MSG_MAX_LEN) { setHintStatus('메시지는 500자까지 보낼 수 있어요.', 'error'); return; }
+    msgState.sending = true;
+    refreshHintSendBtn();
+    setHintStatus('');
+    var ts = Date.now();
+    var msg = {
+      id: 'g' + ts.toString(36) + '-' + Math.random().toString(36).slice(2, 8),
+      ts: ts, iso: new Date(ts).toISOString(),
+      team: state.team, sender: 'participant', text: t
+    };
+    try {
+      if (APPS_SCRIPT_URL) {
+        var res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST', redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'msgSend', sender: 'participant', team: msg.team, text: msg.text, ts: msg.ts, iso: msg.iso, id: msg.id })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        var txt = await res.text();
+        var out = null;
+        try { out = JSON.parse(txt); } catch (e) { out = null; }
+        if (!out || !out.ok) {
+          var code = String((out && out.error) || 'server error');
+          throw new Error(code === 'unauthorized' || code.indexOf('unknown action') >= 0 ? '진행자 서버(Apps Script)가 아직 새 버전이 아니에요' : code);
+        }
+      } else {
+        appendLocalMessage(msg);
+      }
+      hintInput.value = '';
+      updateHintCount();
+      setHintStatus('보냈어요! 진행자가 확인하면 여기에 답장이 와요.', 'ok');
+      msgState.renderKey = '';
+      await pollMessages();
+    } catch (err) {
+      var m = (err && err.message) || '네트워크';
+      setHintStatus('전송에 실패했어요. 잠시 후 다시 시도해 주세요. (' + m + ')', 'error');
+    } finally {
+      msgState.sending = false;
+      refreshHintSendBtn();
+    }
+  }
+
+  function openHintChat() {
+    if (!state.team) {
+      setupPanel.hidden = false;
+      renderSetupChips();
+      setupPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showFeedback('먼저 팀을 선택해 주세요.');
+      return;
+    }
+    stopCamera();
+    showNotice('');
+    msgState.open = true;
+    hintTeamChip.textContent = TEAMS[state.team];
+    hintTeamChip.className = 'mini-chip team-' + teamNum(state.team);
+    hintModeNote.textContent = APPS_SCRIPT_URL ? '우리 팀 ↔ 진행자 1:1 대화 · 4초마다 자동 확인' : '로컬 테스트 모드 · 같은 기기의 admin.html 대화함과 공유돼요';
+    hintInput.value = '';
+    updateHintCount();
+    setHintStatus('');
+    msgState.renderKey = '';
+    renderHintMessages();
+    hintModal.hidden = false;
+    markMessagesSeen();
+    pollMessages();
+    setTimeout(function () { try { hintInput.focus(); } catch (e) {} }, 60);
+  }
+
+  function closeHintChat() {
+    if (!msgState.open) return;
+    msgState.open = false;
+    hintModal.hidden = true;
+  }
+
+  hintChatBtn.addEventListener('click', openHintChat);
+  msgBanner.addEventListener('click', openHintChat);
+  hintCloseBtn.addEventListener('click', closeHintChat);
+  hintModal.addEventListener('click', function (ev) { if (ev.target === hintModal) closeHintChat(); });
+  hintQuickRow.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-quick]');
+    if (!b) return;
+    sendParticipantMessage(b.getAttribute('data-quick'));
+  });
+  hintForm.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    sendParticipantMessage(hintInput.value);
+  });
+  hintInput.addEventListener('input', function () {
+    updateHintCount();
+    setHintStatus('');
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && msgState.open) closeHintChat();
+  });
+  window.addEventListener('storage', function (ev) {
+    if (ev.key === LOCAL_MESSAGES_KEY) pollMessages();
+    if (ev.key === LOCAL_EVENTS_KEY) pollTeamState();
+  });
+
+  /* ══════════════════════════════════════════════════════════════════════
      초기화
      ══════════════════════════════════════════════════════════════════════ */
   function init() {
@@ -2480,6 +3175,11 @@ h1 {
 
     renderHistory();
     if (HAS_BACKEND) flushPending();
+
+    // 💬 진행자 메시지 · ⏳ 보물 승인 상태 — 팀이 정해져 있으면 4초마다 폴링 시작
+    resetMessagesForTeam();
+    setInterval(function () { pollMessages(); pollTeamState(); }, MSG_POLL_MS);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { pollMessages(); pollTeamState(); } });
 
     // ?scan=1 이면 (팀 선택이 이미 저장된 경우) 카메라를 자동으로 켜 본다.
     if (PARAMS.get('scan') === '1' && state.team && state.view === 'scanner') {

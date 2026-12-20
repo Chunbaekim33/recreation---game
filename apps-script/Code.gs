@@ -14,17 +14,31 @@
  *
  *  하는 일
  *   · doPost action='event'    : 힌트·탈출·보물·수동점수 이벤트를 시트(Events)에 기록
+ *                                · kind='treasure'(보물 QR)은 status='pending'(승인 대기)으로 저장
+ *                                · 그 외(힌트·탈출·수동 점수)는 status='approved'
+ *   · doPost action='eventReview' : 관리자(PIN 확인)가 보물 이벤트를 승인/거절
+ *                                (id + decision 'approved'|'rejected' → Events 시트의 status 갱신)
  *   · doPost action='media'    : 사진·동영상을 내 드라이브의 비공개 폴더
  *                                '레크레이션_인증미디어'에 저장하고 시트(Media)에 기록
  *   · doPost action='mediaAck' : 관리자(PIN 확인)가 인증 미디어에 점수 인정/확인됨 표시
  *                                (Media 시트의 ackStatus/ackPoints 만 갱신 — 총합 점수 이벤트에는 넣지 않음)
  *   · doPost action='mediaDelete' : 관리자(PIN 확인)가 인증 미디어 1건 삭제
  *                                (드라이브 파일은 휴지통으로 + Media 시트 행 삭제)
- *   · doGet  pin=...           : PIN 이 맞을 때만 이벤트·미디어 목록 반환
- *        · action=poll(기본)  → { events, media }
+ *   · doPost action='msgSend'  : 참가자↔관리자 힌트 요청·제공 메시지를 시트(Messages)에 기록
+ *                                · sender='participant' : team(team1~team3) + text(최대 500자)
+ *                                · sender='admin'       : PIN 필수! team(team1~team3|all) + text
+ *   · doGet  pin=...           : PIN 이 맞을 때만 이벤트·미디어·메시지 목록 반환
+ *        · action=poll(기본)  → { events, media, messages }
  *        · action=events      → { events }
  *        · action=media       → { media }
+ *        · action=messages    → { messages }
  *        · action=mediaBlob&id=... → 해당 파일을 base64 로 반환 (관리자만)
+ *   · doGet  action=teamMessages&team=team1|team2|team3 : (참가자용 · PIN 불필요)
+ *        → 그 팀에게 온 메시지(team === team 또는 team === 'all')만 반환.
+ *          다른 팀 메시지·이벤트·미디어는 절대 반환하지 않습니다.
+ *   · doGet  action=teamState&team=team1|team2|team3 : (참가자용 · PIN 불필요)
+ *        → 그 팀 이벤트의 최소 상태 [{ id, code, status, points, label, ts }]만 반환
+ *          (보물 승인/거절 여부·우리 팀 점수 실시간 확인용 · 다른 팀 것은 절대 반환하지 않음)
  *   ※ PIN 이 틀리면 어떤 데이터도 반환하지 않습니다 (ok:false, error:'unauthorized').
  *   ※ 사진·동영상은 스크립트 소유자의 구글 드라이브에만 비공개로 저장되며,
  *     참가자 페이지(index.html)는 목록을 조회할 수 없습니다.
@@ -36,19 +50,23 @@ var ADMIN_PIN = '0313';                       // 관리자 비밀번호 (config.
 var SPREADSHEET_NAME = '레크레이션_진행현황';   // 처음 실행 때 자동 생성될 스프레드시트 이름
 var EVENTS_SHEET_NAME = 'Events';
 var MEDIA_SHEET_NAME = 'Media';
+var MESSAGES_SHEET_NAME = 'Messages';
 var MEDIA_FOLDER_NAME = '레크레이션_인증미디어'; // 사진·동영상이 저장될 내 드라이브 폴더(비공개)
 var MAX_MEDIA_BYTES = 30 * 1024 * 1024;        // 업로드 1건 최대 용량(원본 기준, 약 30MB)
 var MAX_EVENT_ROWS = 3000;
+var MAX_MESSAGE_LEN = 500;                     // 힌트 요청·메시지 1건 최대 글자 수
+var MESSAGE_TEAMS = ['team1', 'team2', 'team3']; // 메시지를 주고받을 수 있는 팀
 
 var EVENT_HEADERS = [
   'id', 'ts', 'iso', 'team', 'teamName', 'dept', 'deptName',
-  'code', 'kind', 'label', 'points', 'device', 'source'
+  'code', 'kind', 'label', 'points', 'device', 'source', 'status'
 ];
 var MEDIA_HEADERS = [
   'id', 'ts', 'iso', 'team', 'teamName', 'dept', 'deptName',
   'mission', 'memo', 'kind', 'mime', 'filename', 'size',
   'fileId', 'driveUrl', 'ackStatus', 'ackPoints', 'ackTs'
 ];
+var MESSAGE_HEADERS = ['id', 'ts', 'iso', 'team', 'sender', 'text'];
 
 /* ══════════════════════════════════════════════════════════════════════════
    진입점
@@ -56,16 +74,38 @@ var MEDIA_HEADERS = [
 function doGet(e) {
   try {
     var p = (e && e.parameter) || {};
+    var action = String(p.action || 'poll');
+
+    // 참가자용 — PIN 없이 '우리 팀에게 온 메시지'(team === team 또는 team === 'all')만 반환
+    if (action === 'teamMessages') {
+      var team = String(p.team || '');
+      if (MESSAGE_TEAMS.indexOf(team) < 0) {
+        return jsonOut_({ ok: false, error: 'invalid team' });
+      }
+      return jsonOut_({ ok: true, ts: Date.now(), messages: getTeamMessages_(team) });
+    }
+
+    // 참가자용 — PIN 없이 해당 팀 이벤트의 최소 상태만 반환 (보물 승인 여부·우리 팀 점수용)
+    if (action === 'teamState') {
+      var stTeam = String(p.team || '');
+      if (MESSAGE_TEAMS.indexOf(stTeam) < 0) {
+        return jsonOut_({ ok: false, error: 'invalid team' });
+      }
+      return jsonOut_({ ok: true, ts: Date.now(), team: stTeam, events: getTeamState_(stTeam) });
+    }
+
     if (String(p.pin || '') !== ADMIN_PIN) {
       return jsonOut_({ ok: false, error: 'unauthorized' });
     }
-    var action = String(p.action || 'poll');
 
     if (action === 'events') {
       return jsonOut_({ ok: true, events: getEvents_() });
     }
     if (action === 'media') {
       return jsonOut_({ ok: true, media: getMedia_() });
+    }
+    if (action === 'messages') {
+      return jsonOut_({ ok: true, messages: getMessages_() });
     }
     if (action === 'mediaBlob') {
       var id = String(p.id || '');
@@ -89,7 +129,8 @@ function doGet(e) {
         ok: true,
         ts: Date.now(),
         events: getEvents_(),
-        media: getMedia_()
+        media: getMedia_(),
+        messages: getMessages_()
       });
     }
     return jsonOut_({ ok: false, error: 'unknown action: ' + action });
@@ -126,6 +167,15 @@ function doPost(e) {
       }
       return handleMediaDelete_(body);
     }
+    if (action === 'msgSend') {
+      return handleMessageSend_(body);
+    }
+    if (action === 'eventReview') {
+      if (String(body.pin || '') !== ADMIN_PIN) {
+        return jsonOut_({ ok: false, error: 'unauthorized' });
+      }
+      return handleEventReview_(body);
+    }
     return jsonOut_({ ok: false, error: 'unknown action: ' + action });
   } catch (err) {
     return jsonOut_({ ok: false, error: String(err && err.message ? err.message : err) });
@@ -141,7 +191,10 @@ function handleEvent_(body) {
 
   var ts = toNumber_(body.ts, Date.now());
   var id = String(body.id || ('e' + ts.toString(36) + '-' + Math.random().toString(36).slice(2, 8)));
-  var sheet = getSheet_(EVENTS_SHEET_NAME, EVENT_HEADERS);
+  var sheet = getEventsSheet_();
+  // ⏳ 보물 QR(kind='treasure')은 진행자 승인 대기(pending) — 나머지(힌트·탈출·수동 점수)는 approved
+  var kindStr = String(body.kind || '');
+  var status = kindStr === 'treasure' ? 'pending' : 'approved';
   var rec = {
     id: id,
     ts: ts,
@@ -151,11 +204,12 @@ function handleEvent_(body) {
     dept: text_(body.dept || ''),
     deptName: text_(body.deptName || ''),
     code: text_(body.code || ''),
-    kind: text_(body.kind || ''),
+    kind: text_(kindStr),
     label: text_(body.label || ''),
     points: toNumber_(body.points, 0),
     device: text_(body.device || ''),
-    source: text_(body.source || 'participant')
+    source: text_(body.source || 'participant'),
+    status: status
   };
 
   var lock = LockService.getScriptLock();
@@ -165,7 +219,44 @@ function handleEvent_(body) {
   } finally {
     lock.releaseLock();
   }
-  return jsonOut_({ ok: true, id: id, ts: ts });
+  return jsonOut_({ ok: true, id: id, ts: ts, status: status });
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   action = eventReview — 관리자가 보물 이벤트를 승인/거절 (PIN 검증은 doPost 에서)
+   ══════════════════════════════════════════════════════════════════════════ */
+function handleEventReview_(body) {
+  var id = String(body.id || '');
+  var decision = String(body.decision || '');
+  if (!id) return jsonOut_({ ok: false, error: 'missing id' });
+  if (decision !== 'approved' && decision !== 'rejected') {
+    return jsonOut_({ ok: false, error: 'invalid decision' });
+  }
+  var sheet = getEventsSheet_();
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    var values = sheet.getDataRange().getValues();
+    if (values.length < 2) return jsonOut_({ ok: false, error: 'not found' });
+    var headers = values[0].map(function (h) { return String(h); });
+    var colId = headers.indexOf('id');
+    var colStatus = headers.indexOf('status');
+    if (colId < 0 || colStatus < 0) return jsonOut_({ ok: false, error: 'sheet layout error' });
+    for (var r = 1; r < values.length; r++) {
+      if (String(values[r][colId]) === id) {
+        sheet.getRange(r + 1, colStatus + 1).setValue(decision);
+        return jsonOut_({
+          ok: true, id: id, decision: decision, status: decision,
+          team: String(values[r][headers.indexOf('team')] || ''),
+          code: String(values[r][headers.indexOf('code')] || ''),
+          points: toNumber_(values[r][headers.indexOf('points')], 0)
+        });
+      }
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  return jsonOut_({ ok: false, error: 'not found' });
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -317,10 +408,65 @@ function handleMediaDelete_(body) {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
+   action = msgSend — 참가자 힌트 요청 · 관리자 답장/전체 공지 기록
+   · sender='participant' : team 은 team1/team2/team3 만, PIN 불필요
+   · sender='admin'       : PIN(ADMIN_PIN) 필수, team 은 team1/team2/team3/all
+   · text 는 공백만 있으면 거부, 500자 초과 거부
+   ══════════════════════════════════════════════════════════════════════════ */
+function handleMessageSend_(body) {
+  var sender = String(body.sender || '');
+  var team = String(body.team || '');
+  if (sender !== 'participant' && sender !== 'admin') {
+    return jsonOut_({ ok: false, error: 'invalid sender' });
+  }
+  if (sender === 'admin') {
+    if (String(body.pin || '') !== ADMIN_PIN) {
+      return jsonOut_({ ok: false, error: 'unauthorized' });
+    }
+    if (MESSAGE_TEAMS.indexOf(team) < 0 && team !== 'all') {
+      return jsonOut_({ ok: false, error: 'invalid team' });
+    }
+  } else {
+    if (MESSAGE_TEAMS.indexOf(team) < 0) {
+      return jsonOut_({ ok: false, error: 'invalid team' });
+    }
+  }
+
+  var rawText = String(body.text == null ? '' : body.text).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  var text = rawText.replace(/^\s+|\s+$/g, '');
+  if (!text) return jsonOut_({ ok: false, error: 'missing text' });
+  if (rawText.length > MAX_MESSAGE_LEN) return jsonOut_({ ok: false, error: 'text too long' });
+
+  var ts = toNumber_(body.ts, Date.now());
+  var id = String(body.id || ('g' + ts.toString(36) + '-' + Math.random().toString(36).slice(2, 8)))
+    .replace(/[^A-Za-z0-9_-]/g, '').slice(0, 48);
+  if (!id) id = 'g' + ts.toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+
+  var sheet = getSheet_(MESSAGES_SHEET_NAME, MESSAGE_HEADERS);
+  var rec = {
+    id: text_(id),
+    ts: ts,
+    iso: text_(body.iso || new Date(ts).toISOString()),
+    team: text_(team),
+    sender: text_(sender),
+    text: text_(text)
+  };
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    sheet.appendRow(MESSAGE_HEADERS.map(function (h) { return rec[h]; }));
+  } finally {
+    lock.releaseLock();
+  }
+  return jsonOut_({ ok: true, id: id, ts: ts, team: team, sender: sender });
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
    읽기 헬퍼
    ══════════════════════════════════════════════════════════════════════════ */
 function getEvents_() {
-  var sheet = getSheet_(EVENTS_SHEET_NAME, EVENT_HEADERS);
+  var sheet = getEventsSheet_();
   var values = sheet.getDataRange().getValues();
   if (values.length < 2) return [];
   var headers = values[0].map(function (h) { return String(h); });
@@ -334,9 +480,31 @@ function getEvents_() {
     obj.id = String(obj.id || '');
     obj.ts = toNumber_(obj.ts, 0);
     obj.points = toNumber_(obj.points, 0);
+    // 구버전 호환: status 가 없거나 빈 값이면 'approved' 로 간주
+    var st = String(obj.status == null ? '' : obj.status).trim().toLowerCase();
+    obj.status = (st === 'pending' || st === 'rejected') ? st : 'approved';
     out.push(obj);
   }
   out.sort(function (a, b) { return a.ts - b.ts; });
+  return out;
+}
+
+// 참가자용 — 해당 팀 이벤트 상태만 최소 필드로 반환 (다른 팀·미디어·메시지 없음)
+function getTeamState_(team) {
+  var all = getEvents_();
+  var out = [];
+  for (var i = 0; i < all.length; i++) {
+    var e = all[i];
+    if (e.team !== team) continue;
+    out.push({
+      id: String(e.id || ''),
+      code: String(e.code || ''),
+      status: String(e.status || 'approved'),
+      points: toNumber_(e.points, 0),
+      label: String(e.label || ''),
+      ts: toNumber_(e.ts, 0)
+    });
+  }
   return out;
 }
 
@@ -360,6 +528,43 @@ function getMedia_() {
     out.push(obj);
   }
   out.sort(function (a, b) { return b.ts - a.ts; });
+  return out;
+}
+
+function getMessages_() {
+  var sheet = getSheet_(MESSAGES_SHEET_NAME, MESSAGE_HEADERS);
+  var values = sheet.getDataRange().getValues();
+  if (values.length < 2) return [];
+  var headers = values[0].map(function (h) { return String(h); });
+  var out = [];
+  for (var r = 1; r < values.length; r++) {
+    var row = values[r];
+    if (!row[0] && !row[5]) continue;
+    var obj = {};
+    for (var c = 0; c < headers.length; c++) obj[headers[c]] = row[c];
+    var text = String(obj.text == null ? '' : obj.text);
+    // text_() 가 붙인 앞의 ' (수식 방지용)는 꺼내 올 때 제거
+    if (/^'[=+\-@]/.test(text)) text = text.slice(1);
+    out.push({
+      id: String(obj.id || ''),
+      ts: toNumber_(obj.ts, 0),
+      iso: String(obj.iso || ''),
+      team: String(obj.team || ''),
+      sender: String(obj.sender || '') === 'admin' ? 'admin' : 'participant',
+      text: text
+    });
+  }
+  out.sort(function (a, b) { return a.ts - b.ts; });
+  return out;
+}
+
+// 참가자용 — 해당 팀에게 온 메시지(우리 팀 + 전체 공지)만. 다른 팀 메시지는 제외.
+function getTeamMessages_(team) {
+  var all = getMessages_();
+  var out = [];
+  for (var i = 0; i < all.length; i++) {
+    if (all[i].team === team || all[i].team === 'all') out.push(all[i]);
+  }
   return out;
 }
 
@@ -403,6 +608,22 @@ function getSheet_(name, headers) {
     sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
     sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold');
     sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function getEventsSheet_() {
+  var sheet = getSheet_(EVENTS_SHEET_NAME, EVENT_HEADERS);
+  // 기존 Events 시트에 status 열이 없으면 마지막 열에 자동 추가
+  // (그 전에 쌓인 행의 빈 status 는 getEvents_ 에서 'approved' 로 간주)
+  var lastCol = Math.max(1, sheet.getLastColumn());
+  var headerRow = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
+  var hasStatus = false;
+  for (var i = 0; i < headerRow.length; i++) {
+    if (String(headerRow[i]) === 'status') { hasStatus = true; break; }
+  }
+  if (!hasStatus) {
+    sheet.getRange(1, lastCol + 1).setValue('status').setFontWeight('bold');
   }
   return sheet;
 }
