@@ -30,6 +30,6 @@
      참가자 페이지(index.html)와 관리자 페이지(admin.html)에 함께 적용됩니다.
    ══════════════════════════════════════════════════════════════════════════ */
 
-window.APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx74EZRVRAuS_0J92vLXAq_gdvfX7bI5IjUbe_iE_lZq_D0uNbl7n9Yqa6Z0pM90kI0/exec';
+window.APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx6EYv2v4cY_Aj_msQuV0EiiWTBqqpwcmqzbxRrORNKyCiwhLUARz3HnxiFcn5YBBy0rw/exec';
 window.ADMIN_PIN = '0313';
 window.FIREBASE_DB_URL = '';
