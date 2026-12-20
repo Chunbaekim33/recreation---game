@@ -1,0 +1,200 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Code.gs resetAll mock test</title>
+<style>body{font:14px/1.5 monospace;padding:16px;background:#111;color:#eee}#summary{font-weight:bold;margin-top:12px;padding:8px;background:#222}</style>
+<pre id="out">running…</pre>
+<script src="apps-script/Code.gs"></script>
+<script>
+(function () {
+  var results = [];
+  function check(name, cond, detail) { results.push((cond ? 'PASS' : 'FAIL') + ' · ' + name + (detail ? ' — ' + detail : '')); }
+
+  /* ───── Google Apps Script mocks ───── */
+  function makeRange(sheet, row, col, nr, nc) {
+    nr = nr || 1; nc = nc || 1;
+    return {
+      getValues: function () {
+        var out = [];
+        for (var r = 0; r < nr; r++) {
+          var src = sheet.rows[row - 1 + r] || [];
+          var line = [];
+          for (var c = 0; c < nc; c++) line.push(src[col - 1 + c] != null ? src[col - 1 + c] : '');
+          out.push(line);
+        }
+        return out;
+      },
+      setValues: function (vals) {
+        for (var r = 0; r < nr; r++) {
+          var target = row - 1 + r;
+          while (sheet.rows.length <= target) sheet.rows.push([]);
+          for (var c = 0; c < nc; c++) sheet.rows[target][col - 1 + c] = vals[r][c];
+        }
+        return this;
+      },
+      setValue: function (v) {
+        var target = row - 1;
+        while (sheet.rows.length <= target) sheet.rows.push([]);
+        sheet.rows[target][col - 1] = v;
+        return this;
+      },
+      setFontWeight: function (w) { if (row === 1) sheet.headerFormat[String(col) + ':' + String(nc)] = w; return this; }
+    };
+  }
+  function makeSheet(name) {
+    var sheet = {
+      name: name, rows: [], headerFormat: {}, deleteRowsCalls: [], deleteRowCalls: [], frozenRows: 0,
+      getLastRow: function () { return sheet.rows.length; },
+      getLastColumn: function () { var m = 0; sheet.rows.forEach(function (r) { if (r && r.length > m) m = r.length; }); return m; },
+      getDataRange: function () { return { getValues: function () { return sheet.rows.map(function (r) { return r.slice(); }); } }; },
+      getRange: function (row, col, nr, nc) { return makeRange(sheet, row, col, nr, nc); },
+      appendRow: function (arr) { sheet.rows.push(arr.slice()); },
+      deleteRows: function (start, count) {
+        sheet.deleteRowsCalls.push([start, count]);
+        if (start === 1 && count >= sheet.rows.length) throw new Error('cannot delete all rows incl header');
+        sheet.rows.splice(start - 1, count);
+      },
+      deleteRow: function (r) { sheet.deleteRowCalls.push(r); sheet.rows.splice(r - 1, 1); },
+      setFrozenRows: function (n) { sheet.frozenRows = n; }
+    };
+    return sheet;
+  }
+  var ss = {
+    sheets: {},
+    getSheetByName: function (n) { return ss.sheets[n] || null; },
+    insertSheet: function (n) { ss.sheets[n] = makeSheet(n); return ss.sheets[n]; }
+  };
+  function seed(name, headers, rowCount) {
+    var sh = ss.insertSheet(name);
+    sh.rows.push(headers.slice());
+    sh.headerFormat['1:' + headers.length] = 'bold';
+    for (var i = 0; i < rowCount; i++) {
+      var row = [];
+      for (var c = 0; c < headers.length; c++) row.push(name + '-r' + (i + 1) + '-c' + c);
+      sh.rows.push(row);
+    }
+    return sh;
+  }
+  var shEvents = seed('Events', EVENT_HEADERS, 4);
+  var shMedia = seed('Media', MEDIA_HEADERS, 2);
+  var shMessages = seed('Messages', MESSAGE_HEADERS, 3);
+  var shSettings = seed('Settings', SETTINGS_HEADERS, 0);
+  shSettings.appendRow(['gameStartTs', Date.now() - 60000, Date.now()]);
+  shSettings.appendRow(['gameDurationSec', 900, Date.now()]);
+
+  var files = [
+    { name: 'a.jpg', trashed: false, setCalls: 0, isTrashed: function () { return this.trashed; }, setTrashed: function (v) { this.setCalls++; this.trashed = !!v; } },
+    { name: 'b.mp4', trashed: false, setCalls: 0, isTrashed: function () { return this.trashed; }, setTrashed: function (v) { this.setCalls++; this.trashed = !!v; } },
+    { name: 'already-trashed.jpg', trashed: true, setCalls: 0, isTrashed: function () { return this.trashed; }, setTrashed: function (v) { this.setCalls++; this.trashed = !!v; } }
+  ];
+  var folder = {
+    isTrashed: function () { return false; },
+    getFiles: function () { var i = 0; return { hasNext: function () { return i < files.length; }, next: function () { return files[i++]; } }; }
+  };
+  var lockLog = { waits: 0, releases: 0 };
+  window.LockService = { getScriptLock: function () { return { waitLock: function () { lockLog.waits++; }, releaseLock: function () { lockLog.releases++; } }; } };
+  window.PropertiesService = {
+    getScriptProperties: function () {
+      var p = { SPREADSHEET_ID: 'test-ss' };
+      return { getProperty: function (k) { return p[k] || null; }, setProperty: function (k, v) { p[k] = v; } };
+    }
+  };
+  window.SpreadsheetApp = {
+    openById: function (id) { if (id !== 'test-ss') throw new Error('bad id'); return ss; },
+    create: function () { return ss; },
+    getActiveSpreadsheet: function () { return null; },
+    flush: function () { window.__flushed = (window.__flushed || 0) + 1; }
+  };
+  var foldersSearched = 0;
+  window.DriveApp = {
+    getFoldersByName: function (n) {
+      foldersSearched++;
+      var list = (n === MEDIA_FOLDER_NAME) ? [folder] : [];
+      var i = 0;
+      return { hasNext: function () { return i < list.length; }, next: function () { return list[i++]; } };
+    },
+    createFolder: function () { throw new Error('should not create folder during reset'); }
+  };
+  window.ContentService = {
+    MimeType: { JSON: 'application/json' },
+    createTextOutput: function (t) {
+      var o = { text: t, mime: '', setMimeType: function (m) { o.mime = m; return o; }, getContent: function () { return o.text; } };
+      return o;
+    }
+  };
+
+  function post(body) { return JSON.parse(doPost({ postData: { contents: JSON.stringify(body) } }).getContent()); }
+  function get(params) { return JSON.parse(doGet({ parameter: params }).getContent()); }
+
+  // 1) wrong PIN
+  var r0 = post({ action: 'resetAll', pin: '9999' });
+  check('wrong PIN -> unauthorized', r0.ok === false && r0.error === 'unauthorized', JSON.stringify(r0));
+  check('wrong PIN leaves data untouched', shEvents.getLastRow() === 5 && shMedia.getLastRow() === 3 && shMessages.getLastRow() === 4, 'events rows=' + shEvents.getLastRow());
+  check('wrong PIN does not lock', lockLog.waits === 0, 'waits=' + lockLog.waits);
+
+  // 2) before reset
+  var preState = get({ action: 'teamState', team: 'team1' });
+  check('pre-reset teamState ok & resetTs=0', preState.ok === true && preState.resetTs === 0 && Array.isArray(preState.events), JSON.stringify({ resetTs: preState.resetTs }));
+
+  // 3) correct PIN reset
+  var r1 = post({ action: 'resetAll', pin: ADMIN_PIN });
+  check('resetAll ok', r1.ok === true, JSON.stringify(r1));
+  check('cleared counts events=4 media=2 messages=3 files=2', r1.cleared && r1.cleared.events === 4 && r1.cleared.media === 2 && r1.cleared.messages === 3 && r1.cleared.files === 2, JSON.stringify(r1.cleared));
+  check('response resetTs is positive number', typeof r1.resetTs === 'number' && r1.resetTs > 0);
+  check('Events: only header remains', shEvents.getLastRow() === 1, 'rows=' + shEvents.getLastRow());
+  check('Media: only header remains', shMedia.getLastRow() === 1);
+  check('Messages: only header remains', shMessages.getLastRow() === 1);
+  check('deleteRows called with (2, lastRow-1)', JSON.stringify(shEvents.deleteRowsCalls) === '[[2,4]]' && JSON.stringify(shMedia.deleteRowsCalls) === '[[2,2]]' && JSON.stringify(shMessages.deleteRowsCalls) === '[[2,3]]', JSON.stringify([shEvents.deleteRowsCalls, shMedia.deleteRowsCalls, shMessages.deleteRowsCalls]));
+  check('header row bold formatting kept', shEvents.headerFormat['1:14'] === 'bold' && shMedia.headerFormat['1:18'] === 'bold' && shMessages.headerFormat['1:6'] === 'bold', JSON.stringify([shEvents.headerFormat, shMedia.headerFormat, shMessages.headerFormat]));
+  check('header values unchanged', shEvents.rows[0].join(',') === EVENT_HEADERS.join(',') && shMedia.rows[0].join(',') === MEDIA_HEADERS.join(',') && shMessages.rows[0].join(',') === MESSAGE_HEADERS.join(','));
+  check('drive: 2 active files trashed, already-trashed untouched', files[0].trashed === true && files[0].setCalls === 1 && files[1].trashed === true && files[1].setCalls === 1 && files[2].setCalls === 0, JSON.stringify(files.map(function (f) { return [f.name, f.trashed, f.setCalls]; })));
+  var smap = getSettingsMap_();
+  check('Settings gameStartTs=0', Number(smap.gameStartTs) === 0, String(smap.gameStartTs));
+  check('Settings gameDurationSec=900', Number(smap.gameDurationSec) === 900, String(smap.gameDurationSec));
+  check('Settings lastResetTs=resetTs', Number(smap.lastResetTs) === r1.resetTs, String(smap.lastResetTs));
+  check('lock waited & released', lockLog.waits === 1 && lockLog.releases === 1, JSON.stringify(lockLog));
+  check('folder searched by name', foldersSearched >= 1, String(foldersSearched));
+
+  // 4) after reset reads
+  var st = get({ action: 'teamState', team: 'team1' });
+  check('post-reset teamState events=[]', st.ok === true && Array.isArray(st.events) && st.events.length === 0, JSON.stringify(st.events));
+  check('post-reset teamState resetTs & idle timer', st.resetTs === r1.resetTs && st.gameStartTs === 0 && st.gameDurationSec === 900, JSON.stringify({ resetTs: st.resetTs, g: st.gameStartTs, d: st.gameDurationSec }));
+  var pl = get({ action: 'poll', pin: ADMIN_PIN });
+  check('post-reset poll empty + resetTs', pl.ok === true && pl.events.length === 0 && pl.media.length === 0 && pl.messages.length === 0 && pl.resetTs === r1.resetTs && pl.gameStartTs === 0, JSON.stringify({ e: pl.events.length, m: pl.media.length, msg: pl.messages.length, resetTs: pl.resetTs }));
+  var wrongPoll = get({ action: 'poll', pin: '0000' });
+  check('poll wrong PIN unauthorized', wrongPoll.ok === false && wrongPoll.error === 'unauthorized');
+
+  // 5) sheets usable again after reset
+  var ev = post({ action: 'event', team: 'team1', code: 'H7K2M4', kind: 'hint', label: 'test', points: 0, id: 'evt1', ts: 1766235000123 });
+  check('event append after reset ok', ev.ok === true && shEvents.getLastRow() === 2, JSON.stringify(ev));
+  check('appended event row lands under correct headers', shEvents.rows[1][EVENT_HEADERS.indexOf('status')] === 'approved' && shEvents.rows[1][EVENT_HEADERS.indexOf('id')] === 'evt1', JSON.stringify(shEvents.rows[1].slice(0, 3)));
+  var msg = post({ action: 'msgSend', sender: 'participant', team: 'team1', text: '안녕', id: 'msg1', ts: 1766235000456 });
+  check('msgSend after reset ok', msg.ok === true && shMessages.getLastRow() === 2, JSON.stringify(msg));
+  var st2 = get({ action: 'teamState', team: 'team1' });
+  check('teamState returns new event after reset', st2.events.length === 1 && st2.events[0].id === 'evt1' && st2.resetTs === r1.resetTs, JSON.stringify(st2.events));
+
+  // 6) second reset (empty Media sheet -> deleteRows not called for it)
+  var r2 = post({ action: 'resetAll', pin: ADMIN_PIN });
+  check('second reset counts 1,0,1,0', r2.ok === true && r2.cleared.events === 1 && r2.cleared.media === 0 && r2.cleared.messages === 1 && r2.cleared.files === 0, JSON.stringify(r2.cleared));
+  check('empty Media sheet not deleteRows-ed again', shMedia.deleteRowsCalls.length === 1, JSON.stringify(shMedia.deleteRowsCalls));
+  check('new resetTs advanced or equal', r2.resetTs >= r1.resetTs);
+
+  // 7) no media folder present
+  window.DriveApp.getFoldersByName = function () { return { hasNext: function () { return false; }, next: function () { return null; } }; };
+  var r3 = post({ action: 'resetAll', pin: ADMIN_PIN });
+  check('reset without media folder ok', r3.ok === true && r3.cleared.files === 0, JSON.stringify(r3));
+
+  // 8) running timer cleared by resetAll
+  post({ action: 'gameControl', pin: ADMIN_PIN, command: 'start' });
+  var gs = get({ action: 'teamState', team: 'team1' });
+  check('gameControl start sets gameStartTs>0', gs.gameStartTs > 0, String(gs.gameStartTs));
+  var r4 = post({ action: 'resetAll', pin: ADMIN_PIN });
+  var gs2 = get({ action: 'teamState', team: 'team1' });
+  check('resetAll clears running timer to 0', r4.ok === true && gs2.gameStartTs === 0, JSON.stringify({ start: gs2.gameStartTs }));
+
+  document.getElementById('out').textContent = results.join('\n');
+  var failed = results.filter(function (r) { return r.indexOf('FAIL') === 0; }).length;
+  document.title = failed ? ('FAIL ' + failed) : 'PASS';
+  var box = document.createElement('div'); box.id = 'summary'; box.textContent = document.title + ' (' + results.length + ' checks)';
+  document.body.appendChild(box);
+})();
+</script>
