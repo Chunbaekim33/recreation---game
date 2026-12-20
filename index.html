@@ -466,6 +466,42 @@ h1 {
 .hint-card .lead { color: #4a3517; }
 
 .hint-card h2 { padding-right: 68px; }
+/* 🔐 방탈출 힌트 — 지령(미션)을 먼저 풀어야 힌트가 열린다 */
+.hint-mission-card h2 { padding-right: 0; }
+.hint-mission-box {
+  margin: 4px 0 10px;
+  padding: 12px 13px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .55);
+  border: 1.5px dashed #b08a3e;
+  text-align: left;
+}
+.hint-mission-tag {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #8a5a12;
+  color: #fff8e4;
+  font-size: 11px;
+  font-weight: 800;
+}
+.hint-mission-text {
+  margin: 0;
+  font-family: var(--font-read);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.5;
+  color: #2b1d08;
+  word-break: keep-all;
+}
+.hint-mission-note { margin: 0 0 12px; font-size: 12px; font-weight: 700; color: #85672f; line-height: 1.45; }
+.hint-mission-card .quiz-form input { background: #fffaf0; border-color: #b08a3e; color: #2b1d08; }
+.hint-mission-card .quiz-form input::placeholder { color: #9b7b45; }
+.hint-mission-card .quiz-form input:focus { outline: 2px solid #8a5a12; }
+.hint-mission-card .quiz-feedback { color: #b42318; }
+.hint-mission-card .tip-note { color: #4a3517; background: rgba(255, 255, 255, .45); }
+.hint-card .unlock-banner { color: #15803d; background: rgba(21, 128, 61, .14); border-color: rgba(21, 128, 61, .55); }
 
 /* 힌트 카드 — 청년부 파트 + 중고등부 파트를 한 화면에 나란히 */
 .hint-parts {
@@ -1278,6 +1314,31 @@ body.is-map-lightbox { overflow: hidden; }
 .quiz-answer b { color: var(--amber); }
 .quiz-result-card .quiz-meta { margin-top: 10px; }
 .quiz-rescan-note { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
+.quiz-hint-row { margin: 0 0 10px; }
+.quiz-hint-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 8px 13px; border-radius: 999px;
+  border: 1.5px solid rgba(255, 200, 87, .6);
+  background: rgba(255, 200, 87, .12);
+  color: var(--amber); font-family: inherit; font-size: 13px; font-weight: 800;
+  cursor: pointer;
+}
+.quiz-hint-btn:active { transform: scale(.97); }
+.quiz-hint-box {
+  margin: 0 0 12px; padding: 11px 13px; border-radius: 13px;
+  background: rgba(255, 200, 87, .1); border: 1.5px dashed rgba(255, 200, 87, .55);
+  color: #ffe6b0; font-size: 14px; font-weight: 600; line-height: 1.5;
+  word-break: keep-all;
+}
+.quiz-hint-box[hidden] { display: none; }
+.quiz-hint-box b { color: var(--amber); margin-right: 4px; }
+.quiz-verse {
+  display: inline-block; margin: 6px 0 10px; padding: 8px 14px;
+  border-radius: 12px; background: rgba(89, 227, 232, .12);
+  border: 1.5px solid rgba(89, 227, 232, .45);
+  color: #dcfcff; font-size: 14px; font-weight: 700;
+}
+.quiz-verse b { color: var(--cyan); }
 
 /* Tab 3: 💬 메시지 */
 .msg-panel .hint-msg-list.tab-msg-list { min-height: 46dvh; max-height: 58dvh; }
@@ -1708,6 +1769,13 @@ body.is-locked { overflow: hidden; }
   var DEFAULT_GAME_DURATION_SEC = 900;   // 15분
   /* 📖 성경 퀴즈 진행 상태(시도 횟수 · 완료 결과) — 기기(팀별)에 저장 */
   var QUIZ_STATE_PREFIX = 'rec_quiz_state_';
+  /* 🔐 방탈출 힌트 해금 상태(지령 정답 입력 후) — 기기(팀별 + 코드별)에 저장 */
+  var HINT_UNLOCK_PREFIX = 'rec_hint_unlocked_';
+  /* 📢 5분 전 자동 전체 공지 — 게임 진행 중 남은 시간 300초 이하가 되는 순간 팀+gameStartTs 기준 1회만 */
+  var FIVE_MIN_NOTICE_SEC = 300;
+  var FIVE_MIN_NOTICE_TEXT = '⏰ 남은 시간 5분! 서둘러 주세요!';
+  var FIVE_MIN_FLAG_PREFIX = 'rec_5min_notice_';
+  var AUTO_NOTICE_KEY_PREFIX = 'rec_auto_notice_';
   /* 🔄 서버 전체 초기화(resetTs) 감지용 — 마지막으로 확인한 서버 초기화 시각 */
   var RESET_SEEN_KEY = 'rec_last_reset_ts';
 
@@ -1738,12 +1806,39 @@ body.is-locked { overflow: hidden; }
   var ESCAPE_PASSWORD = '5271';   // QR이 아니라 탈출 인증 화면에서 직접 누르는 4자리 숫자 비밀번호 (그대로 유지)
 
   function teamNum(id) { return String(id || '').replace(/^team/, '') || '1'; }
-  function normAnswer(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ''); }
+  /* 채점 정규화 — 띄어쓰기 · 대소문자 · 문장부호/특수문자(괄호·점·쉼표 등)를 모두 무시하고 비교 */
+  function normAnswer(s) {
+    var t = String(s == null ? '' : s);
+    if (t.normalize) { try { t = t.normalize('NFC'); } catch (e) {} }
+    return t.toLowerCase().replace(/[^0-9a-z가-힣ㄱ-ㅎㅏ-ㅣ]/g, '');
+  }
   function isQuizCorrect(spot, input) {
     var n = normAnswer(input);
-    if (!n || !spot || !Array.isArray(spot.answers)) return false;
-    for (var i = 0; i < spot.answers.length; i++) {
-      if (normAnswer(spot.answers[i]) === n) return true;
+    if (!n || !spot) return false;
+    var list = Array.isArray(spot.answers) ? spot.answers : [];
+    for (var i = 0; i < list.length; i++) {
+      if (normAnswer(list[i]) === n) return true;
+    }
+    // 정답 자체는 허용 답안 목록에 없어도 항상 정답으로 인정
+    return normAnswer(spot.answer) === n;
+  }
+  function spotNoLabel(spot) { return '#' + pad2(Number(spot && spot.no) || 0); }
+
+  /* 🔐 방탈출 힌트 #1·#2·#3 — QR을 찍으면 먼저 지령(미션)이 뜨고, 정답을 맞혀야 힌트가 열린다.
+     해금 상태는 기기 localStorage(팀별 + 코드별)에 저장되어 재스캔 시 바로 열린 상태로 보인다. */
+  function hintUnlockKey(code) { return HINT_UNLOCK_PREFIX + (state.team || '') + '_' + String(code || '').toUpperCase(); }
+  function isHintUnlocked(code) {
+    try { return localStorage.getItem(hintUnlockKey(code)) === '1'; } catch (e) { return false; }
+  }
+  function setHintUnlocked(code) {
+    try { localStorage.setItem(hintUnlockKey(code), '1'); } catch (e) {}
+  }
+  function isHintMissionCorrect(hint, input) {
+    var n = normAnswer(input);
+    if (!n || !hint) return false;
+    var list = Array.isArray(hint.missionAnswers) ? hint.missionAnswers : [];
+    for (var i = 0; i < list.length; i++) {
+      if (normAnswer(list[i]) === n) return true;
     }
     return false;
   }
@@ -1757,6 +1852,8 @@ body.is-locked { overflow: hidden; }
       kicker: '방탈출 힌트 · 첫 번째 자물쇠',
       title: '두 단서 합치기!',
       tag: '청년부 + 중고등부 단서',
+      mission: '과거 청년부 추억 암호 + 현재 중고등부 암호를 합친 4자리 숫자는?',
+      missionAnswers: ['1234'],
       lead: '청년부 친구는 왼쪽 단서, 중고등부 친구는 오른쪽 단서를 읽어 주고 1 → 2 → 3 → 4 순서로 숫자를 맞춰 보세요!',
       label: '🔐 방탈출 힌트 #1 · 첫 번째 자물쇠',
       parts: [
@@ -1789,6 +1886,8 @@ body.is-locked { overflow: hidden; }
       kicker: '방탈출 힌트 · 두 번째 자물쇠',
       title: '세대 교차 퀴즈!',
       tag: '세대 교차 퀴즈 ①~④',
+      mission: '세대 교차 퀴즈 ①~④를 모두 풀고 얻은 두 번째 자물쇠의 4자리 숫자는?',
+      missionAnswers: ['2345'],
       lead: '중고등부 퀴즈 ①·②와 청년부 퀴즈 ③·④를 한 화면에서 함께 풀어요! 서로 문제를 내고 답을 맞혀 1 → 2 → 3 → 4 순서로 숫자를 모아 보세요.',
       label: '🔐 방탈출 힌트 #2 · 두 번째 자물쇠',
       parts: [
@@ -1821,6 +1920,8 @@ body.is-locked { overflow: hidden; }
       kicker: '방탈출 힌트 · 세 번째 자물쇠',
       title: '세대 합동 마지막 단서!',
       tag: '청년부 + 중고등부 합동',
+      mission: '청년부와 중고등부가 번갈아 모은 마지막 단서, 세 번째 자물쇠의 4자리 숫자는?',
+      missionAnswers: ['3456'],
       lead: '청년부 친구와 중고등부 친구가 번갈아 단서를 읽어 주고, 1 → 2 → 3 → 4 순서로 마지막 4자리 숫자를 함께 완성해 보세요!',
       label: '🔐 방탈출 힌트 #3 · 세 번째 자물쇠',
       parts: [
@@ -2817,10 +2918,7 @@ body.is-locked { overflow: hidden; }
     }
 
     if (HINT_CODES.indexOf(code) >= 0) {
-      resultCard.innerHTML = renderHintCard(code);
-      var H = HINTS[code];
-      var rec = recordOnce(code, 'hint', H.label, 0);
-      if (rec.duplicate) setSendStatus('dup', '이 팀에서 이미 기록된 힌트예요 · 중복으로 보내지 않았어요.');
+      openHintCode(code);
       return;
     }
     if (TREASURE_CODES.indexOf(code) >= 0) {
@@ -2853,7 +2951,84 @@ body.is-locked { overflow: hidden; }
     }
   }
 
-  function renderHintCard(code) {
+  /* 🔐 방탈출 힌트 QR 입장 — 아직 지령을 못 풀었으면 지령(문제) 카드, 해금했으면 바로 힌트 카드 */
+  function openHintCode(code) {
+    var H = HINTS[code];
+    if (!H) return;
+    if (isHintUnlocked(code)) {
+      resultCard.innerHTML = renderHintCard(code, { unlocked: true, rescan: true });
+      var rec = recordOnce(code, 'hint', H.label, 0);
+      if (rec.duplicate) setSendStatus('dup', '이 팀에서 이미 기록된 힌트예요 · 중복으로 보내지 않았어요.');
+      else setSendStatus('ok', '🔓 이미 해금한 힌트예요! 단서를 다시 확인해 보세요.');
+      return;
+    }
+    renderHintMissionCard(code, '');
+    setSendStatus('', '');
+  }
+
+  function renderHintMissionCard(code, feedbackMsg) {
+    var H = HINTS[code];
+    resultCard.innerHTML =
+      '<div class="card hint-card hint-mission-card">' +
+        '<div class="card-head">' +
+          '<span class="qr-chip">QR #' + esc(code) + '</span>' +
+          '<span class="dept-tag">방탈출 지령</span>' +
+        '</div>' +
+        '<p class="kicker">' + esc(H.kicker) + '</p>' +
+        '<h2>먼저 지령을 풀어야<br>힌트가 열려요!</h2>' +
+        '<p class="lead">아래 지령의 정답을 입력하면 <b>🔓 힌트 해금!</b> 카드가 열려요.</p>' +
+        '<div class="hint-mission-box">' +
+          '<span class="hint-mission-tag">📜 지령</span>' +
+          '<p class="hint-mission-text">' + esc(H.mission) + '</p>' +
+        '</div>' +
+        '<p class="hint-mission-note">※ 지금은 임시 예시 지령이에요 · 실제 방탈출 문제로 교체될 예정이에요.</p>' +
+        '<form class="quiz-form" id="hintMissionForm" autocomplete="off">' +
+          '<input id="hintMissionAnswer" type="text" maxlength="20" placeholder="지령 정답 입력" aria-label="방탈출 지령 정답 입력" autocomplete="off" autocorrect="off" spellcheck="false">' +
+          '<button type="submit" class="btn primary" id="hintMissionSubmitBtn">지령 풀기</button>' +
+        '</form>' +
+        '<p class="quiz-feedback" id="hintMissionFeedback" role="status">' + esc(feedbackMsg || '') + '</p>' +
+        '<p class="tip-note">정답을 맞히면 이 QR의 힌트 카드(단서 숫자)가 열리고, 다음부터는 스캔하면 바로 열려요!</p>' +
+      '</div>';
+    var f = document.getElementById('hintMissionForm');
+    if (f) f.addEventListener('submit', onHintMissionSubmit);
+    var inp = document.getElementById('hintMissionAnswer');
+    if (inp && !feedbackMsg) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60);
+  }
+
+  function onHintMissionSubmit(ev) {
+    ev.preventDefault();
+    var code = state.currentCode;
+    var H = HINTS[code];
+    if (!H || HINT_CODES.indexOf(code) < 0) return;
+    if (isQuizTimeEnded()) {
+      showQuizEndedCard();
+      showToast('⏰ 제한 시간이 종료되었어요!');
+      return;
+    }
+    var inp = document.getElementById('hintMissionAnswer');
+    var fb = document.getElementById('hintMissionFeedback');
+    var val = inp ? String(inp.value || '') : '';
+    if (!normAnswer(val)) {
+      if (fb) fb.textContent = '답을 입력해 주세요.';
+      if (inp) { try { inp.focus(); } catch (e) {} }
+      return;
+    }
+    if (isHintMissionCorrect(H, val)) {
+      setHintUnlocked(code);
+      vibrate([60, 50, 120]);
+      resultCard.innerHTML = renderHintCard(code, { unlocked: true, justUnlocked: true });
+      var rec = recordOnce(code, 'hint', H.label, 0);
+      if (rec.duplicate) setSendStatus('dup', '이 팀에서 이미 기록된 힌트예요 · 중복으로 보내지 않았어요.');
+      else setSendStatus('ok', '🔓 힌트 해금! 단서 숫자를 확인해 보세요.');
+      return;
+    }
+    vibrate(160);
+    if (inp) { try { inp.value = ''; inp.focus(); } catch (e) {} }
+    if (fb) fb.textContent = '아직 지령이 풀리지 않았어요. 다시 확인해 주세요!';
+  }
+
+  function renderHintCard(code, opts) {
+    opts = opts || {};
     var H = HINTS[code];
     var parts = H.parts.map(function (P) {
       var tiles = P.tiles.map(function (t) {
@@ -2879,6 +3054,7 @@ body.is-locked { overflow: hidden; }
     }).join('');
     return '<div class="card hint-card">' +
       '<div class="card-head"><span class="qr-chip">QR #' + esc(code) + '</span><span class="dept-tag">' + esc(H.tag) + '</span></div>' +
+      (opts.unlocked ? '<div class="unlock-banner">🔓 힌트 해금!</div>' : '') +
       '<p class="kicker">' + esc(H.kicker) + '</p>' +
       '<h2>' + esc(H.title) + '</h2>' +
       '<p class="lead">' + esc(H.lead) + '</p>' +
@@ -3060,6 +3236,17 @@ body.is-locked { overflow: hidden; }
   }
 
   resultCard.addEventListener('click', function (ev) {
+    var hintBtn = ev.target.closest('#quizHintBtn');
+    if (hintBtn) {
+      var hintBox = document.getElementById('quizHintBox');
+      if (hintBox) {
+        var openHint = hintBox.hidden;
+        hintBox.hidden = !openHint;
+        hintBtn.setAttribute('aria-expanded', openHint ? 'true' : 'false');
+        hintBtn.textContent = openHint ? '💡 힌트 숨기기' : '💡 힌트 보기';
+      }
+      return;
+    }
     var mapBtn = ev.target.closest('[data-goto-map]');
     if (mapBtn) {
       switchTab('map');
@@ -3532,7 +3719,8 @@ body.is-locked { overflow: hidden; }
     lastSeenTs: 0,
     allSeen: {},              // 이미 알림·열람한 전체 공지 id
     allPopupTimer: 0,
-    allPopupHideTimer: 0
+    allPopupHideTimer: 0,
+    popupLockUntil: 0
   };
 
   function normalizeMessages(raw) {
@@ -3554,7 +3742,8 @@ body.is-locked { overflow: hidden; }
         iso: r.iso || '',
         team: team,
         sender: String(r.sender || '') === 'admin' ? 'admin' : 'participant',
-        text: text
+        text: text,
+        auto: !!r.auto
       });
     });
     out.sort(function (a, b) { return a.ts - b.ts; });
@@ -3672,8 +3861,77 @@ body.is-locked { overflow: hidden; }
       saveSeenTs(state.team, maxTs);
     }
     markAllNoticesSeen(msgState.messages);
-    if (msgState.open) hideAllNoticePopup();   // 채팅방에서 바로 보고 있으면 팝업은 닫는다
+    // 채팅방에서 바로 보고 있으면 팝업은 닫는다 (단, 5분 전 공지처럼 방금 띄운 팝업은 3초간 유지)
+    if (msgState.open && Date.now() >= (msgState.popupLockUntil || 0)) hideAllNoticePopup();
     updateUnreadUi();
+  }
+
+  /* ───── 5분 전 자동 전체 공지 ─────
+     · 타이머가 300초 이하로 떨어지는 순간(진행 중 · 남은 시간 > 0) 팀+gameStartTs 기준 1회만
+     · 상단 전체 공지 플로팅 배너(3초) + 채팅방(💬 메시지)에 빨간 테두리 전체 공지 1회 추가
+     · 발송 여부·채팅 메시지는 localStorage 에 남겨 새로고침해도 중복 발송되지 않는다 */
+  function fiveMinFlagKey() {
+    return FIVE_MIN_FLAG_PREFIX + (state.team || '') + '_' + (Number(state.game.gameStartTs) || 0);
+  }
+  function hasSentFiveMinNotice() {
+    try { return localStorage.getItem(fiveMinFlagKey()) === '1'; } catch (e) { return false; }
+  }
+  function markFiveMinNoticeSent() {
+    try { localStorage.setItem(fiveMinFlagKey(), '1'); } catch (e) {}
+  }
+  function autoNoticesKey() { return AUTO_NOTICE_KEY_PREFIX + (state.team || ''); }
+  function readAutoNotices() {
+    var arr = readJSON(autoNoticesKey(), []);
+    return Array.isArray(arr) ? arr : [];
+  }
+  function saveAutoNotices(arr) {
+    writeJSON(autoNoticesKey(), (arr || []).slice(-50));
+  }
+  function mergeAutoNotices(list) {
+    var out = (list || []).slice();
+    var ids = {};
+    out.forEach(function (m) { if (m && m.id) ids[m.id] = true; });
+    var gStart = Number(state.game.gameStartTs) || 0;
+    readAutoNotices().forEach(function (a) {
+      if (!a || !a.id) return;
+      if ((Number(a.gameStartTs) || 0) !== gStart) return;   // 지난 게임의 자동 공지는 숨김
+      if (ids[a.id]) return;
+      ids[a.id] = true;
+      out.push({ id: String(a.id), ts: Number(a.ts) || 0, iso: a.iso || '', team: 'all', sender: 'admin', text: String(a.text || ''), auto: true });
+    });
+    out.sort(function (x, y) { return (Number(x.ts) || 0) - (Number(y.ts) || 0); });
+    return out;
+  }
+  function sendFiveMinNotice() {
+    if (!state.team || hasSentFiveMinNotice()) return false;
+    var gStart = Number(state.game.gameStartTs) || 0;
+    markFiveMinNoticeSent();
+    var ts = Date.now();
+    var id = 'auto5min-' + state.team + '-' + gStart;
+    var rec = { id: id, gameStartTs: gStart, ts: ts, iso: new Date(ts).toISOString(), text: FIVE_MIN_NOTICE_TEXT };
+    var arr = readAutoNotices().filter(function (a) { return a && a.id !== id; });
+    arr.push(rec);
+    saveAutoNotices(arr);
+    // 이미 알림·열람한 전체 공지로 표시해 다음 폴링에서 중복 팝업이 뜨지 않게
+    msgState.allSeen[id] = true;
+    saveAllSeen(msgState.allSeen);
+    // 채팅방(💬 메시지)에 빨간 테두리 전체 공지 메시지로 1회 추가
+    if (!Array.isArray(msgState.messages)) msgState.messages = [];
+    // 지난 게임의 자동 공지는 정리하고 이번 게임(gameStartTs) 공지만 남긴다
+    msgState.messages = msgState.messages.filter(function (m) { return m && (!m.auto || m.id === id); });
+    if (!msgState.messages.some(function (m) { return m && m.id === id; })) {
+      msgState.messages.push({ id: id, ts: ts, iso: rec.iso, team: 'all', sender: 'admin', text: FIVE_MIN_NOTICE_TEXT, auto: true });
+    }
+    msgState.messages.sort(function (x, y) { return (Number(x.ts) || 0) - (Number(y.ts) || 0); });
+    msgState.renderKey = '';
+    renderHintMessages();
+    if (msgState.open) markMessagesSeen(); else updateUnreadUi();
+    if (lockOverlay && !lockOverlay.hidden && lockMsgBox && !lockMsgBox.hidden) renderLockMessages();
+    // 📢 상단 전체 공지 플로팅 배너 — "전체 공지: ⏰ 남은 시간 5분! 서둘러 주세요!" 3초간
+    msgState.popupLockUntil = Date.now() + ALL_NOTICE_SHOW_MS + 150;
+    showAllNoticePopup(FIVE_MIN_NOTICE_TEXT);
+    vibrate([80, 60, 80]);
+    return true;
   }
 
   /* 팀별 메시지·전체 공지 모두 하단 💬 메시지 탭의 빨간 안 읽음 뱃지로만 표시
@@ -3715,7 +3973,7 @@ body.is-locked { overflow: hidden; }
   }
 
   function applyMessages(list) {
-    msgState.messages = list;
+    msgState.messages = mergeAutoNotices(list);
     renderHintMessages();
     if (msgState.open) {
       markMessagesSeen();   // 보고 있는 동안에는 바로 읽음 처리
@@ -3911,7 +4169,7 @@ body.is-locked { overflow: hidden; }
     try {
       for (var i = localStorage.length - 1; i >= 0; i--) {
         var k = localStorage.key(i);
-        if (k && k.indexOf(QUIZ_STATE_PREFIX) === 0) localStorage.removeItem(k);
+        if (k && (k.indexOf(QUIZ_STATE_PREFIX) === 0 || k.indexOf(HINT_UNLOCK_PREFIX) === 0 || k.indexOf(FIVE_MIN_FLAG_PREFIX) === 0 || k.indexOf(AUTO_NOTICE_KEY_PREFIX) === 0)) localStorage.removeItem(k);
       }
     } catch (e) {}
     msgState.allSeen = {};
@@ -4035,6 +4293,10 @@ body.is-locked { overflow: hidden; }
         timerPill.className = 'timer-pill is-running' + (secs <= 60 ? ' is-warn' : '');
       }
     }
+    // 📢 5분 전 전체 공지 — 게임 진행 중 남은 시간이 300초 이하로 떨어지는 순간 1회만
+    if (state.team && info.status === 'running' && info.remainingMs > 0 && info.remainingMs <= FIVE_MIN_NOTICE_SEC * 1000) {
+      if (!hasSentFiveMinNotice()) sendFiveMinNotice();
+    }
     var shouldLock = !!state.team && info.status === 'ended';
     if (shouldLock !== !lockOverlay.hidden) updateLockOverlay(true);
     if (info.status !== lastTimerStatus) {
@@ -4114,7 +4376,7 @@ body.is-locked { overflow: hidden; }
         ? '<span class="spot-state is-done">✅ 완료 (+' + (Number(r.points) || 0) + '점)</span>'
         : '<span class="spot-state">미완료</span>';
       return '<button type="button" class="spot-card' + (r ? ' is-done' : '') + '" data-spot-code="' + esc(s.code) + '" data-spot-id="' + esc(s.id) + '">' +
-        '<span class="spot-no">#' + s.no + '</span>' +
+        '<span class="spot-no">' + spotNoLabel(s) + '</span>' +
         '<span class="spot-body"><span class="spot-where">' + esc(s.where) + '</span></span>' +
         badge + '</button>';
     }).join('');
@@ -4180,7 +4442,7 @@ body.is-locked { overflow: hidden; }
   function recordQuizCompletion(spot, attempt, correct) {
     var points = correct ? quizPointsForAttempt(attempt) : 5;
     var desc = correct ? (attempt + '차 시도 정답') : '3회 오답 참여';
-    var label = '📖 ' + spot.id + ' · ' + spot.floor + ' ' + desc + ' +' + points + '점';
+    var label = '📖 ' + spotNoLabel(spot) + ' · ' + spot.floor + ' ' + desc + ' +' + points + '점';
     var evt = buildEvent(spot.code, 'quiz', label, points);
     evt.status = 'approved';
     evt.spotId = spot.id;
@@ -4237,6 +4499,14 @@ body.is-locked { overflow: hidden; }
   }
 
   function renderQuizQuestionCard(spot, attempt, feedbackMsg) {
+    // 💡 힌트 — 1차 오답 시(2차 시도부터) 자동 표시 · 💡 힌트 보기 버튼으로 언제든 켜고 끌 수 있음
+    var showHint = attempt >= 2;
+    var hintHtml = spot.hint
+      ? ('<div class="quiz-hint-row">' +
+          '<button type="button" class="quiz-hint-btn" id="quizHintBtn" aria-expanded="' + (showHint ? 'true' : 'false') + '" aria-controls="quizHintBox">' + (showHint ? '💡 힌트 숨기기' : '💡 힌트 보기') + '</button>' +
+        '</div>' +
+        '<div class="quiz-hint-box" id="quizHintBox"' + (showHint ? '' : ' hidden') + '><b>💡 힌트</b>' + esc(spot.hint) + '</div>')
+      : '';
     var pips = [1, 2, 3].map(function (n) {
       var cls = 'attempt-pip';
       if (n < attempt) cls += ' is-used';
@@ -4249,9 +4519,10 @@ body.is-locked { overflow: hidden; }
           '<span class="qr-chip">QR #' + esc(spot.code) + '</span>' +
           '<span class="level-badge level-' + esc(spot.level) + '">' + esc(spot.levelLabel) + '</span>' +
         '</div>' +
-        '<p class="kicker">📖 성경 퀴즈 · 스팟 #' + spot.no + ' · ' + attempt + '차 시도</p>' +
+        '<p class="kicker">📖 성경 퀴즈 · 스팟 ' + spotNoLabel(spot) + ' · ' + attempt + '차 시도</p>' +
         '<p class="quiz-meta">📍 ' + esc(spot.floor + ' · ' + spot.zone) + ' — ' + esc(spot.where) + '</p>' +
         '<p class="quiz-question">' + esc(spot.q) + '</p>' +
+        hintHtml +
         '<div class="attempt-pips" aria-label="기회 3번">' + pips + '</div>' +
         '<form class="quiz-form" id="quizForm" autocomplete="off">' +
           '<input id="quizAnswer" type="text" maxlength="60" placeholder="정답을 입력하세요" aria-label="성경 퀴즈 정답 입력" autocomplete="off" autocorrect="off" spellcheck="false">' +
@@ -4319,7 +4590,7 @@ body.is-locked { overflow: hidden; }
     var correct = !!res.correct;
     var points = Number(res.points) || 0;
     var attempt = Number(res.solvedAttempt) || 0;
-    var kicker = '📖 성경 퀴즈 · 스팟 #' + spot.no;
+    var kicker = '📖 성경 퀴즈 · 스팟 ' + spotNoLabel(spot);
     var title, lead;
     if (correct) {
       title = '정답이에요!';
@@ -4346,6 +4617,8 @@ body.is-locked { overflow: hidden; }
         '<h2>' + title + '</h2>' +
         '<p class="lead">' + lead + '</p>' +
         '<div class="quiz-answer">정답: <b>' + esc(spot.answer) + '</b></div>' +
+        (spot.verse ? '<div class="quiz-verse">📖 성경 구절: <b>' + esc(spot.verse) + '</b></div>' : '') +
+        (spot.hint ? '<p class="quiz-meta">💡 힌트: ' + esc(spot.hint) + '</p>' : '') +
         '<p class="quiz-meta">📍 ' + esc(spot.floor + ' · ' + spot.zone) + ' — ' + esc(spot.where) + '</p>' +
         rescanNote +
         '<div class="unlock-banner">✅ 지도에 완료로 표시됐어요</div>' +
