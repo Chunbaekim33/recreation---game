@@ -23,12 +23,13 @@
  *                                                    gameDurationSec=900(15분) 저장
  *                                · command='reset' → 해당 팀 teamXStartTs=0 으로 초기화
  *                                → { ok:true, team, command, teamTimers:{ team1, team2, team3 }, gameDurationSec, ... }
- *   · doPost action='resetAll'  : 관리자(PIN 확인)가 전체 초기화(점수·사진·메시지·타이머)
- *                                · Events·Media·Messages 시트의 2행 이하 데이터 삭제 (1행 헤더·서식 유지)
+ *   · doPost action='resetAll'  : 관리자(PIN 확인)가 전체 초기화(점수·사진·메시지·팀 간 교신·타이머)
+ *                                · Events·Media·Messages·ChatMedia 시트의 2행 이하 데이터 삭제 (1행 헤더·서식 유지)
  *                                · 드라이브 '레크레이션_인증미디어' 폴더의 모든 파일을 휴지통으로 이동
+ *                                  (미션 인증 사진·동영상 + 팀 간 교신 사진·무전 파일 모두)
  *                                · Settings 시트 team1StartTs·team2StartTs·team3StartTs·gameStartTs=0,
  *                                  lastResetTs=지금 으로 초기화
- *                                → { ok:true, cleared:{ events, media, messages, files }, resetTs }
+ *                                → { ok:true, cleared:{ events, media, messages, chatMedia, files }, resetTs }
  *   · doPost action='eventReview' : 관리자(PIN 확인)가 보물 이벤트를 승인/거절
  *                                (id + decision 'approved'|'rejected' → Events 시트의 status 갱신)
  *   · doPost action='media'    : 사진·동영상을 내 드라이브의 비공개 폴더
@@ -37,18 +38,30 @@
  *                                (Media 시트의 ackStatus/ackPoints 만 갱신 — 총합 점수 이벤트에는 넣지 않음)
  *   · doPost action='mediaDelete' : 관리자(PIN 확인)가 인증 미디어 1건 삭제
  *                                (드라이브 파일은 휴지통으로 + Media 시트 행 삭제)
- *   · doPost action='msgSend'  : 참가자↔관리자 힌트 요청·제공 메시지를 시트(Messages)에 기록
- *                                · sender='participant' : team(team1~team3) + text(최대 500자)
- *                                · sender='admin'       : PIN 필수! team(team1~team3|all) + text
+ *   · doPost action='msgSend'  : 메시지 기록 (Messages 시트 · 새 열은 자동 추가되어 구버전 시트와 호환)
+ *                                · sender='participant' : team(team1~team3) + text(최대 500자)  [우리 팀 ↔ 관리자]
+ *                                · sender='admin'       : PIN 필수! team(team1~team3|all) + text [진행자 답장·전체 공지]
+ *                                · sender='team'        : 팀 간 1:1 비밀 교신 (PIN 불필요)
+ *                                    fromTeam → toTeam (team1~team3, 서로 다른 팀) + msgType('text'|'photo'|'voice')
+ *                                    · text  : text(최대 500자)
+ *                                    · photo : data(base64 리사이즈 JPEG, 최대 5MB) + mime
+ *                                    · voice : data(base64 오디오, 최대 5MB) + mime + durationSec(최대 60초)
+ *                                    사진·무전 파일은 드라이브 폴더에 저장하고 ChatMedia 시트에 기록하며,
+ *                                    Messages 시트 행에는 mediaId·mime·durationSec·size·filename 만 남긴다.
  *   · doGet  pin=...           : PIN 이 맞을 때만 이벤트·미디어·메시지 목록 반환
- *        · action=poll(기본)  → { events, media, messages }
+ *        · action=poll(기본)  → { events, media, messages }  (messages 에 팀 간 교신도 포함 — 관리자 모니터링용)
  *        · action=events      → { events }
  *        · action=media       → { media }
  *        · action=messages    → { messages }
  *        · action=mediaBlob&id=... → 해당 파일을 base64 로 반환 (관리자만)
+ *   · doGet  action=chatMedia&id=...&team=team1|team2|team3 : (팀 간 교신 사진·무전 파일 · PIN 불필요)
+ *        → 그 파일이 오간 두 팀(fromTeam / toTeam) 중 하나이거나 관리자 PIN 이 맞을 때만 base64 로 반환.
+ *          제3의 팀에게는 절대 반환하지 않습니다. (모바일 브라우저에서 바로 재생/표시되도록 data URL 용)
  *   · doGet  action=teamMessages&team=team1|team2|team3 : (참가자용 · PIN 불필요)
- *        → 그 팀에게 온 메시지(team === team 또는 team === 'all')만 반환.
- *          다른 팀 메시지·이벤트·미디어는 절대 반환하지 않습니다.
+ *        → 그 팀이 볼 수 있는 메시지만 반환:
+ *          ① 관리자↔우리 팀(team === team) · 전체 공지(team === 'all')
+ *          ② 우리 팀 ↔ 다른 팀 1:1 교신(fromTeam === team 또는 toTeam === team)
+ *          제3의 팀끼리 오간 교신·다른 팀 메시지·이벤트·미디어는 절대 반환하지 않습니다.
  *   · doGet  action=teamState&team=team1|team2|team3 : (참가자용 · PIN 불필요)
  *        → 그 팀 이벤트의 최소 상태 [{ id, code, status, points, label, ts }]와
  *          그 팀의 게임 타이머 { gameStartTs(=teamXStartTs), gameDurationSec, resetTs },
@@ -67,12 +80,15 @@ var SPREADSHEET_NAME = '레크레이션_진행현황';   // 처음 실행 때 �
 var EVENTS_SHEET_NAME = 'Events';
 var MEDIA_SHEET_NAME = 'Media';
 var MESSAGES_SHEET_NAME = 'Messages';
+var CHAT_MEDIA_SHEET_NAME = 'ChatMedia';        // 팀 간 1:1 교신의 사진·무전 파일 기록
 var SETTINGS_SHEET_NAME = 'Settings';           // 게임 타이머 설정(gameStartTs·gameDurationSec) 저장
 var MEDIA_FOLDER_NAME = '레크레이션_인증미디어'; // 사진·동영상이 저장될 내 드라이브 폴더(비공개)
 var DEFAULT_GAME_DURATION_SEC = 900;            // 15분 게임 타이머(초)
 var MAX_MEDIA_BYTES = 30 * 1024 * 1024;        // 업로드 1건 최대 용량(원본 기준, 약 30MB)
 var MAX_EVENT_ROWS = 3000;
 var MAX_MESSAGE_LEN = 500;                     // 힌트 요청·메시지 1건 최대 글자 수
+var MAX_CHAT_MEDIA_BYTES = 5 * 1024 * 1024;    // 팀 간 교신 사진·무전 1건 최대 용량 (약 5MB)
+var MAX_VOICE_SEC = 60;                        // 무전(보이스) 최대 길이(초) — 화면에서는 15초 권장
 var MESSAGE_TEAMS = ['team1', 'team2', 'team3']; // 메시지를 주고받을 수 있는 팀
 
 var EVENT_HEADERS = [
@@ -84,7 +100,15 @@ var MEDIA_HEADERS = [
   'mission', 'memo', 'kind', 'mime', 'filename', 'size',
   'fileId', 'driveUrl', 'ackStatus', 'ackPoints', 'ackTs'
 ];
-var MESSAGE_HEADERS = ['id', 'ts', 'iso', 'team', 'sender', 'text'];
+// 구버전 6열(id·ts·iso·team·sender·text) 뒤에 팀 간 교신용 열을 덧붙인다 (시트 헤더는 자동 보강)
+var MESSAGE_HEADERS = [
+  'id', 'ts', 'iso', 'team', 'sender', 'text',
+  'fromTeam', 'toTeam', 'msgType', 'mediaId', 'mime', 'durationSec', 'size', 'filename'
+];
+var CHAT_MEDIA_HEADERS = [
+  'id', 'ts', 'iso', 'fromTeam', 'toTeam', 'kind', 'mime', 'filename', 'size',
+  'durationSec', 'fileId', 'driveUrl'
+];
 var SETTINGS_HEADERS = ['key', 'value', 'updatedAt'];
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -95,7 +119,7 @@ function doGet(e) {
     var p = (e && e.parameter) || {};
     var action = String(p.action || 'poll');
 
-    // 참가자용 — PIN 없이 '우리 팀에게 온 메시지'(team === team 또는 team === 'all')만 반환
+    // 참가자용 — PIN 없이 '우리 팀이 볼 수 있는 메시지'(관리자 대화 + 전체 공지 + 우리 팀이 낀 팀 간 1:1 교신)만 반환
     if (action === 'teamMessages') {
       var team = String(p.team || '');
       if (MESSAGE_TEAMS.indexOf(team) < 0) {
@@ -120,6 +144,30 @@ function doGet(e) {
         gameStartTs: stGame.teamTimers[stTeam] || 0,
         gameDurationSec: stGame.gameDurationSec,
         resetTs: stGame.resetTs
+      });
+    }
+
+    // 팀 간 1:1 교신 사진·무전 파일 — 그 파일이 오간 두 팀(또는 관리자 PIN)만 받을 수 있다.
+    // 모바일 Safari/Chrome 의 <audio>·<img> 에서 바로 재생·표시되도록 base64 로 내려준다.
+    if (action === 'chatMedia') {
+      var cmId = String(p.id || '');
+      if (!cmId) return jsonOut_({ ok: false, error: 'missing id' });
+      var cmItem = findChatMediaById_(cmId);
+      if (!cmItem) return jsonOut_({ ok: false, error: 'not found' });
+      var cmAdmin = String(p.pin || '') === ADMIN_PIN;
+      var cmTeam = String(p.team || '');
+      var cmAllowed = cmAdmin ||
+        (MESSAGE_TEAMS.indexOf(cmTeam) >= 0 && (cmTeam === cmItem.fromTeam || cmTeam === cmItem.toTeam));
+      if (!cmAllowed) return jsonOut_({ ok: false, error: 'unauthorized' });
+      var cmFile = DriveApp.getFileById(cmItem.fileId);
+      var cmBlob = cmFile.getBlob();
+      var cmBytes = cmBlob.getBytes();
+      return jsonOut_({
+        ok: true,
+        id: cmItem.id,
+        mime: cmItem.mime || cmBlob.getContentType() || 'application/octet-stream',
+        size: cmBytes.length,
+        data: Utilities.base64Encode(cmBytes)
       });
     }
 
@@ -202,6 +250,7 @@ function doPost(e) {
       return handleMediaDelete_(body);
     }
     if (action === 'msgSend') {
+      if (String(body.sender || '') === 'team') return handleTeamChatSend_(body);
       return handleMessageSend_(body);
     }
     if (action === 'eventReview') {
@@ -355,7 +404,8 @@ function handleResetAll_() {
   try {
     var eventsCleared = clearSheetRows_(getEventsSheet_());
     var mediaCleared = clearSheetRows_(getSheet_(MEDIA_SHEET_NAME, MEDIA_HEADERS));
-    var messagesCleared = clearSheetRows_(getSheet_(MESSAGES_SHEET_NAME, MESSAGE_HEADERS));
+    var messagesCleared = clearSheetRows_(getMessagesSheet_());
+    var chatMediaCleared = clearSheetRows_(getSheet_(CHAT_MEDIA_SHEET_NAME, CHAT_MEDIA_HEADERS));
 
     var filesCleared = 0;
     var folder = findMediaFolder_();
@@ -382,7 +432,7 @@ function handleResetAll_() {
 
     return jsonOut_({
       ok: true,
-      cleared: { events: eventsCleared, media: mediaCleared, messages: messagesCleared, files: filesCleared },
+      cleared: { events: eventsCleared, media: mediaCleared, messages: messagesCleared, chatMedia: chatMediaCleared, files: filesCleared },
       resetTs: resetTs,
       ts: resetTs
     });
@@ -582,24 +632,167 @@ function handleMessageSend_(body) {
     .replace(/[^A-Za-z0-9_-]/g, '').slice(0, 48);
   if (!id) id = 'g' + ts.toString(36) + '-' + Math.random().toString(36).slice(2, 8);
 
-  var sheet = getSheet_(MESSAGES_SHEET_NAME, MESSAGE_HEADERS);
+  var sheet = getMessagesSheet_();
   var rec = {
     id: text_(id),
     ts: ts,
     iso: text_(body.iso || new Date(ts).toISOString()),
     team: text_(team),
     sender: text_(sender),
-    text: text_(text)
+    text: text_(text),
+    fromTeam: '',
+    toTeam: '',
+    msgType: 'text',
+    mediaId: '',
+    mime: '',
+    durationSec: 0,
+    size: 0,
+    filename: ''
   };
 
   var lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
-    sheet.appendRow(MESSAGE_HEADERS.map(function (h) { return rec[h]; }));
+    appendMessageRow_(sheet, rec);
   } finally {
     lock.releaseLock();
   }
   return jsonOut_({ ok: true, id: id, ts: ts, team: team, sender: sender });
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   action = msgSend (sender='team') — 팀 간 1:1 비밀 교신 (텍스트 · 사진 · 무전)
+   · fromTeam → toTeam (team1~team3, 서로 다른 팀) · PIN 불필요
+   · msgType: 'text'(기본) | 'photo' | 'voice'
+   · photo/voice 는 data(base64) 를 드라이브 폴더에 저장하고 ChatMedia 시트에 기록한 뒤
+     Messages 시트에는 mediaId·mime·durationSec·size·filename 만 남긴다.
+   · 이 메시지는 fromTeam 과 toTeam 에게만 반환된다 (getTeamMessages_ · 제3팀 절대 불가).
+   ══════════════════════════════════════════════════════════════════════════ */
+function handleTeamChatSend_(body) {
+  var fromTeam = String(body.fromTeam || '');
+  var toTeam = String(body.toTeam || '');
+  if (MESSAGE_TEAMS.indexOf(fromTeam) < 0 || MESSAGE_TEAMS.indexOf(toTeam) < 0) {
+    return jsonOut_({ ok: false, error: 'invalid team' });
+  }
+  if (fromTeam === toTeam) {
+    return jsonOut_({ ok: false, error: 'same team' });
+  }
+
+  var msgType = String(body.msgType || 'text').toLowerCase();
+  if (msgType !== 'text' && msgType !== 'photo' && msgType !== 'voice') {
+    return jsonOut_({ ok: false, error: 'invalid msgType' });
+  }
+
+  var ts = toNumber_(body.ts, Date.now());
+  var iso = text_(body.iso || new Date(ts).toISOString());
+  var msgId = String(body.id || ('g' + ts.toString(36) + '-' + Math.random().toString(36).slice(2, 8)))
+    .replace(/[^A-Za-z0-9_-]/g, '').slice(0, 48);
+  if (!msgId) msgId = 'g' + ts.toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+
+  var textVal = '';
+  if (msgType === 'text') {
+    var rawText = String(body.text == null ? '' : body.text).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    textVal = rawText.replace(/^\s+|\s+$/g, '');
+    if (!textVal) return jsonOut_({ ok: false, error: 'missing text' });
+    if (rawText.length > MAX_MESSAGE_LEN) return jsonOut_({ ok: false, error: 'text too long' });
+  }
+
+  var media = null;
+  if (msgType === 'photo' || msgType === 'voice') {
+    var data = String(body.data || '');
+    if (!data) return jsonOut_({ ok: false, error: 'missing data' });
+    var comma = data.indexOf(',');
+    if (comma >= 0 && data.slice(0, comma).indexOf('base64') >= 0) data = data.slice(comma + 1);
+
+    var wantMime = String(body.mime || (msgType === 'photo' ? 'image/jpeg' : 'audio/webm')).slice(0, 100);
+    if (msgType === 'photo' && wantMime.toLowerCase().indexOf('image/') !== 0) {
+      return jsonOut_({ ok: false, error: 'invalid image mime' });
+    }
+    if (msgType === 'voice' && wantMime.toLowerCase().indexOf('audio/') !== 0) {
+      return jsonOut_({ ok: false, error: 'invalid audio mime' });
+    }
+
+    var bytes;
+    try {
+      bytes = Utilities.base64Decode(data);
+    } catch (err) {
+      return jsonOut_({ ok: false, error: 'invalid base64 data' });
+    }
+    if (bytes.length > MAX_CHAT_MEDIA_BYTES) return jsonOut_({ ok: false, error: 'file too large' });
+
+    var durationSec = 0;
+    if (msgType === 'voice') {
+      durationSec = Math.round(toNumber_(body.durationSec, 0) * 10) / 10;
+      if (!(durationSec > 0)) durationSec = 1;
+      if (durationSec > MAX_VOICE_SEC) durationSec = MAX_VOICE_SEC;
+    }
+
+    var ext = extFromMime_(wantMime, msgType);
+    var origName = sanitizeName_(String(body.filename || '').replace(/\.[^.\/\\]+$/, '')).slice(0, 40) ||
+      (msgType === 'photo' ? 'chat_photo' : 'chat_voice');
+    var mediaId = 'cm' + ts.toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+    var fileName = Utilities.formatDate(new Date(ts), Session.getScriptTimeZone(), 'yyyyMMdd_HHmmss') +
+      '_chat_' + fromTeam + '_to_' + toTeam + '_' + origName + '.' + ext;
+
+    var folder = getMediaFolder_();
+    var blob = Utilities.newBlob(bytes, wantMime, fileName);
+    var file = folder.createFile(blob);
+    try { file.setDescription('레크레이션 팀 간 교신 ' + msgType + ' · ' + fromTeam + ' → ' + toTeam); } catch (ignore) {}
+    var fileId = file.getId();
+    media = {
+      id: mediaId,
+      ts: ts,
+      iso: iso,
+      fromTeam: fromTeam,
+      toTeam: toTeam,
+      kind: msgType,
+      mime: wantMime,
+      filename: origName + '.' + ext,
+      size: bytes.length,
+      durationSec: durationSec,
+      fileId: fileId,
+      driveUrl: 'https://drive.google.com/file/d/' + fileId + '/view'
+    };
+  }
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    if (media) {
+      var cmSheet = getSheet_(CHAT_MEDIA_SHEET_NAME, CHAT_MEDIA_HEADERS);
+      cmSheet.appendRow(CHAT_MEDIA_HEADERS.map(function (h) { return media[h]; }));
+    }
+    var sheet = getMessagesSheet_();
+    var rec = {
+      id: text_(msgId),
+      ts: ts,
+      iso: iso,
+      team: text_(fromTeam),
+      sender: 'team',
+      text: text_(textVal || ''),
+      fromTeam: text_(fromTeam),
+      toTeam: text_(toTeam),
+      msgType: text_(msgType),
+      mediaId: text_(media ? media.id : ''),
+      mime: text_(media ? media.mime : ''),
+      durationSec: media ? media.durationSec : 0,
+      size: media ? media.size : 0,
+      filename: text_(media ? media.filename : '')
+    };
+    appendMessageRow_(sheet, rec);
+  } finally {
+    lock.releaseLock();
+  }
+
+  var out = { ok: true, id: msgId, ts: ts, sender: 'team', fromTeam: fromTeam, toTeam: toTeam, msgType: msgType };
+  if (media) {
+    out.mediaId = media.id;
+    out.mime = media.mime;
+    out.durationSec = media.durationSec;
+    out.size = media.size;
+    out.filename = media.filename;
+  }
+  return jsonOut_(out);
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -691,7 +884,7 @@ function getMedia_() {
 }
 
 function getMessages_() {
-  var sheet = getSheet_(MESSAGES_SHEET_NAME, MESSAGE_HEADERS);
+  var sheet = getMessagesSheet_();
   var values = sheet.getDataRange().getValues();
   if (values.length < 2) return [];
   var headers = values[0].map(function (h) { return String(h); });
@@ -704,27 +897,73 @@ function getMessages_() {
     var text = String(obj.text == null ? '' : obj.text);
     // text_() 가 붙인 앞의 ' (수식 방지용)는 꺼내 올 때 제거
     if (/^'[=+\-@]/.test(text)) text = text.slice(1);
+    var senderRaw = String(obj.sender || '');
+    var sender = senderRaw === 'admin' ? 'admin' : (senderRaw === 'team' ? 'team' : 'participant');
+    var fromTeam = String(obj.fromTeam || '');
+    var toTeam = String(obj.toTeam || '');
+    if (sender !== 'team' && fromTeam && toTeam) sender = 'team';   // 새 열만 있고 sender 가 비어 있는 경우 보정
+    var msgType = String(obj.msgType || '').toLowerCase();
+    if (msgType !== 'photo' && msgType !== 'voice') msgType = 'text';
     out.push({
       id: String(obj.id || ''),
       ts: toNumber_(obj.ts, 0),
       iso: String(obj.iso || ''),
       team: String(obj.team || ''),
-      sender: String(obj.sender || '') === 'admin' ? 'admin' : 'participant',
-      text: text
+      sender: sender,
+      text: text,
+      fromTeam: fromTeam,
+      toTeam: toTeam,
+      msgType: msgType,
+      mediaId: String(obj.mediaId || ''),
+      mime: String(obj.mime || ''),
+      durationSec: toNumber_(obj.durationSec, 0),
+      size: toNumber_(obj.size, 0),
+      filename: String(obj.filename || '')
     });
   }
   out.sort(function (a, b) { return a.ts - b.ts; });
   return out;
 }
 
-// 참가자용 — 해당 팀에게 온 메시지(우리 팀 + 전체 공지)만. 다른 팀 메시지는 제외.
+// 참가자용 — 해당 팀이 볼 수 있는 메시지만:
+//  ① 관리자↔우리 팀(team === team) · 전체 공지(team === 'all')
+//  ② 우리 팀 ↔ 다른 팀 1:1 교신 (fromTeam === team 또는 toTeam === team)
+//  제3의 팀끼리 오간 교신은 절대 포함하지 않는다.
 function getTeamMessages_(team) {
   var all = getMessages_();
   var out = [];
   for (var i = 0; i < all.length; i++) {
-    if (all[i].team === team || all[i].team === 'all') out.push(all[i]);
+    var m = all[i];
+    if (m.sender === 'team') {
+      if (m.fromTeam === team || m.toTeam === team) out.push(m);
+    } else if (m.team === team || m.team === 'all') {
+      out.push(m);
+    }
   }
   return out;
+}
+
+// 팀 간 교신 파일(ChatMedia 시트)에서 id 로 1건 찾기
+function findChatMediaById_(id) {
+  if (!id) return null;
+  var sheet = getSheet_(CHAT_MEDIA_SHEET_NAME, CHAT_MEDIA_HEADERS);
+  var values = sheet.getDataRange().getValues();
+  if (values.length < 2) return null;
+  var headers = values[0].map(function (h) { return String(h); });
+  var colId = headers.indexOf('id');
+  if (colId < 0) return null;
+  for (var r = 1; r < values.length; r++) {
+    if (String(values[r][colId]) === id) {
+      var obj = {};
+      for (var c = 0; c < headers.length; c++) obj[headers[c]] = values[r][c];
+      obj.id = String(obj.id || '');
+      obj.ts = toNumber_(obj.ts, 0);
+      obj.size = toNumber_(obj.size, 0);
+      obj.durationSec = toNumber_(obj.durationSec, 0);
+      return obj;
+    }
+  }
+  return null;
 }
 
 function findMediaById_(id) {
@@ -785,6 +1024,39 @@ function getEventsSheet_() {
     sheet.getRange(1, lastCol + 1).setValue('status').setFontWeight('bold');
   }
   return sheet;
+}
+
+// 메시지 시트 — 구버전 6열 시트(id·ts·iso·team·sender·text)에도 새 열을 뒤에 자동으로 붙여 호환 유지
+function getMessagesSheet_() {
+  var sheet = getSheet_(MESSAGES_SHEET_NAME, MESSAGE_HEADERS);
+  ensureSheetHeaders_(sheet, MESSAGE_HEADERS);
+  return sheet;
+}
+
+// 시트 1행 헤더에 headers 목록 중 없는 열 이름을 뒤에 추가
+function ensureSheetHeaders_(sheet, headers) {
+  var lastCol = Math.max(1, sheet.getLastColumn());
+  var headerRow = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) { return String(h || '').trim(); });
+  for (var i = 0; i < headers.length; i++) {
+    if (headerRow.indexOf(headers[i]) < 0) {
+      lastCol++;
+      sheet.getRange(1, lastCol).setValue(headers[i]).setFontWeight('bold');
+      headerRow.push(headers[i]);
+    }
+  }
+  return true;
+}
+
+// 시트의 실제 헤더 이름 순서에 맞춰 한 행을 추가 (열 순서가 달라도 안전)
+function appendMessageRow_(sheet, rec) {
+  var lastCol = Math.max(1, sheet.getLastColumn());
+  var headerRow = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
+  var row = headerRow.map(function (h) {
+    var key = String(h || '').trim();
+    if (Object.prototype.hasOwnProperty.call(rec, key)) return rec[key];
+    return '';
+  });
+  sheet.appendRow(row);
 }
 
 /* ───── Settings 시트 (게임 타이머 설정) ───── */
@@ -882,9 +1154,15 @@ function extFromMime_(mime, kind) {
   if (m.indexOf('png') >= 0) return 'png';
   if (m.indexOf('webp') >= 0) return 'webp';
   if (m.indexOf('gif') >= 0) return 'gif';
-  if (m.indexOf('quicktime') >= 0) return 'mov';
+  if (m.indexOf('wav') >= 0) return 'wav';
   if (m.indexOf('webm') >= 0) return 'webm';
+  if (m.indexOf('ogg') >= 0) return 'ogg';
+  if (m.indexOf('mpeg') >= 0 || m.indexOf('mp3') >= 0) return 'mp3';
+  if (m.indexOf('quicktime') >= 0) return 'mov';
   if (m.indexOf('3gp') >= 0) return '3gp';
-  if (m.indexOf('mp4') >= 0) return 'mp4';
+  if (m.indexOf('mp4') >= 0 || m.indexOf('m4a') >= 0 || m.indexOf('aac') >= 0) {
+    return kind === 'voice' ? 'm4a' : 'mp4';
+  }
+  if (kind === 'voice') return 'webm';
   return kind === 'video' ? 'mp4' : 'jpg';
 }

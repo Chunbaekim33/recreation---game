@@ -139,6 +139,25 @@ GitHub Pages 로 배포되며, 참가자 폰에서 **실시간 카메라 QR 스�
 - `APPS_SCRIPT_URL` 이 비어 있는 **로컬 테스트 모드**에서는 `localStorage` 의 `recreation_messages_local` 을 공유해
   같은 기기·브라우저에서 `index.html` 과 `admin.html` 이 대화를 주고받습니다.
 
+## 🎙️ 팀 간 1:1 채팅 · 사진 · 무전 (참가자 `💬 메시지` 탭)
+
+- `💬 메시지` 탭 상단의 채널 버튼으로 **`📢 관리자`** 와 **다른 팀들**(1팀 접속 시 `2팀`, `3팀`)을 오가며 대화합니다.
+  - 팀 간 교신은 **그 두 팀에게만** 보이고 제3의 팀에는 전혀 보이지 않아요(스포 방지). 기존 `📢 관리자` 대화와 `📢 전체 공지`(3초 팝업 + 빨간 테두리)는 그대로예요.
+- **📷 사진**: 입력란 옆 `📷` 버튼 → 사진 선택 → 미션 사진과 같은 방식(최대 1280px · JPEG 0.75)으로 줄여 전송. 말풍선 썸네일을 누르면 크게 보기(라이트박스).
+- **🎙️ 무전**: 입력란 옆 `🎙️ 무전` 버튼을 탭하면 녹음 시작(최대 15초, 경과 시간 · 취소 · 전송 버튼 표시), 다시 탭하거나 `전송`을 누르면 보냅니다.
+  - `MediaRecorder` 지원 형식을 자동 선택(iOS Safari `audio/mp4`, Android Chrome `audio/webm;codecs=opus`)하고,
+    어느 기기 브라우저에서나 바로 재생되도록 **16kHz 모노 WAV**로 변환해서 전송합니다(변환 실패 시 녹음 원본 그대로).
+  - 마이크 권한 거부 · 미지원 브라우저에서는 안내 문구를 보여 줍니다.
+  - 채팅창에는 `🎙️ 무전 (N초)` + 오디오 플레이어 말풍선으로 표시됩니다.
+- **안 읽음 배지**: 보고 있지 않은 채널(또는 다른 탭)에 새 교신이 오면 채널 버튼과 하단 `💬 메시지` 탭에 빨간 숫자 배지가 뜹니다.
+- **관리자 모니터링**: `admin.html` 의 `💬 팀별 힌트 요청 · 메시지` 섹션에 **`🔀 팀 간 교신`** 탭과 `전체 / 1↔2 / 1↔3 / 2↔3` 필터가 있습니다. 모든 팀 간 대화·사진·무전을 실시간으로 보고, 사진 확대와 무전 재생도 됩니다.
+- 연동(Apps Script `Code.gs` 새 버전 필요):
+  - 전송 `action='msgSend'` + `sender:'team'` + `fromTeam`, `toTeam`, `msgType`(`text` | `photo` | `voice`) + `text` 또는 `data`(base64) · `mime` · `durationSec`
+  - 조회 `doGet?action=teamMessages&team=팀` → 그 팀이 낀 교신만 / 파일 `doGet?action=chatMedia&id=...&team=팀`(또는 `pin`) → base64(데이터 URL 용)
+  - 서버 저장: `Messages` 시트(새 열 자동 추가) + `ChatMedia` 시트 + 드라이브 `레크레이션_인증미디어` 폴더(전체 초기화 시 함께 정리)
+- **서버 반영 방법**: `https://chunbaekim33.github.io/recreation---game/apps-script/copy.html` 에서 새 `Code.gs`를 복사 → script.google.com 편집기에 붙여넣고 저장 → `배포 → 배포 관리 → 수정 → 새 버전 → 배포`(기존 주소 유지).
+- 테스트용: 주소 끝에 `?script=` 를 붙이면(`index.html?script=` / `admin.html?script=`) 로컬 모드로 띄워 서버 없이 확인할 수 있습니다.
+
 ## 🔒 관리자 비밀번호 잠금 (admin.html)
 
 - `admin.html` 을 열면 바로 잠금 화면이 뜨고, `config.js` 의 `ADMIN_PIN`(기본 **`0313`**)을 입력해야만 현황판이 열립니다.

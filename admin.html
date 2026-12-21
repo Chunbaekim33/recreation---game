@@ -655,6 +655,22 @@ h1 {
 .msg-compose-note { margin: 7px 2px 0; font-size: 11.5px; color: var(--muted); min-height: 17px; }
 .msg-compose-note.is-error { color: var(--danger); }
 .msg-compose-note.is-ok { color: var(--green); }
+.msg-compose[hidden] { display: none; }
+
+/* ───── 🔀 팀 간 비밀 교신 모니터링 ───── */
+.teamchat-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.teamchat-tabs[hidden] { display: none; }
+.msg-row.is-teamchat { align-self: flex-start; max-width: 86%; }
+.msg-row.is-teamchat .msg-bubble { background: rgba(255, 95, 162, .13); border: 1px solid rgba(255, 95, 162, .5); color: #ffe0ee; border-bottom-left-radius: 5px; }
+.msg-bubble.is-photo { padding: 4px !important; background: rgba(255, 255, 255, .04) !important; border-style: solid !important; }
+.msg-bubble.is-voice { background: rgba(255, 95, 162, .1) !important; border-style: solid !important; padding: 8px 10px !important; }
+.msg-photo-btn { display: block; border: 0; padding: 0; background: none; cursor: zoom-in; border-radius: 10px; overflow: hidden; }
+.msg-photo-btn img { display: block; width: 190px; max-width: 100%; max-height: 220px; object-fit: cover; border-radius: 10px; background: #05030f; }
+.msg-voice { display: flex; flex-direction: column; gap: 4px; min-width: 210px; }
+.msg-voice-label { font-size: 12px; font-weight: 800; }
+.msg-voice audio { width: 240px; max-width: 100%; height: 36px; display: block; }
+.msg-media-status { display: inline-block; font-size: 12px; color: var(--muted); padding: 5px 6px; }
+.lightbox-body audio { width: min(92vw, 420px); display: block; margin: 0 auto; }
 
 /* ───── 라이트박스 ───── */
 .lightbox {
@@ -828,12 +844,19 @@ h1 {
       <h2>💬 팀별 힌트 요청 · 메시지</h2>
       <span class="count" id="msgCount"></span>
     </div>
-    <p class="msg-sep-note">💡 참가자가 <b>💬 진행자에게 힌트 요청</b>으로 보낸 메시지가 팀별로 여기에 나타나요. 탭을 고르고 아래에서 바로 <b>답장(힌트)</b>을 보내면 그 팀 화면에 4초 안에 표시돼요.</p>
+    <p class="msg-sep-note">💡 참가자가 <b>💬 진행자에게 힌트 요청</b>으로 보낸 메시지가 팀별로 여기에 나타나요. 탭을 고르고 아래에서 바로 <b>답장(힌트)</b>을 보내면 그 팀 화면에 4초 안에 표시돼요. <b>🔀 팀 간 교신</b> 탭에서는 팀들이 서로 주고받은 1:1 비밀 메시지·사진·무전을 모두 볼 수 있어요.</p>
     <div class="msg-tabs" id="msgTabs" role="tablist" aria-label="팀별 메시지함">
       <button type="button" class="filter-chip msg-tab is-active" data-msg-tab="team1" role="tab" aria-selected="true">1팀 <span class="tab-badge" data-msg-badge="team1" hidden>0</span></button>
       <button type="button" class="filter-chip msg-tab" data-msg-tab="team2" role="tab" aria-selected="false">2팀 <span class="tab-badge" data-msg-badge="team2" hidden>0</span></button>
       <button type="button" class="filter-chip msg-tab" data-msg-tab="team3" role="tab" aria-selected="false">3팀 <span class="tab-badge" data-msg-badge="team3" hidden>0</span></button>
       <button type="button" class="filter-chip msg-tab" data-msg-tab="all" role="tab" aria-selected="false">📢 전체 공지</button>
+      <button type="button" class="filter-chip msg-tab" data-msg-tab="teamchat" role="tab" aria-selected="false">🔀 팀 간 교신 <span class="tab-badge" data-msg-badge="teamchat" hidden>0</span></button>
+    </div>
+    <div class="teamchat-tabs" id="teamchatTabs" role="group" aria-label="팀 간 교신 필터" hidden>
+      <button type="button" class="filter-chip is-active" data-pair="all">전체</button>
+      <button type="button" class="filter-chip" data-pair="team1-team2">1↔2</button>
+      <button type="button" class="filter-chip" data-pair="team1-team3">1↔3</button>
+      <button type="button" class="filter-chip" data-pair="team2-team3">2↔3</button>
     </div>
     <div class="msg-thread" id="msgThread" aria-live="polite"></div>
     <p class="msg-empty" id="msgEmpty">아직 주고받은 메시지가 없어요.</p>
@@ -906,6 +929,15 @@ h1 {
   </div>
 </div>
 
+<!-- 🔀 팀 간 교신 사진·무전 크게 보기 -->
+<div class="lightbox" id="adminChatLightbox" hidden role="dialog" aria-modal="true" aria-label="팀 간 교신 미디어 크게 보기">
+  <div class="lightbox-inner">
+    <button type="button" class="lightbox-close" id="adminChatLightboxClose" aria-label="닫기">✕</button>
+    <div class="lightbox-body" id="adminChatLightboxBody"></div>
+    <p class="lightbox-caption" id="adminChatLightboxCaption"></p>
+  </div>
+</div>
+
 <script src="spots.js"></script>
 <script src="config.js"></script>
 <script>
@@ -920,7 +952,8 @@ h1 {
      - ADMIN_PIN: 페이지 잠금 비밀번호 (config.js 의 window.ADMIN_PIN, 기본 0313)
      ══════════════════════════════════════════════════════════════════════ */
   var PARAMS = new URLSearchParams(window.location.search);
-  var APPS_SCRIPT_URL = String(window.APPS_SCRIPT_URL || PARAMS.get('script') || '').trim();
+  /* ?script=... 로 Apps Script 주소를 임시 지정 가능 — ?script= (빈 값) 이면 로컬/데모 모드로 띄운다 */
+  var APPS_SCRIPT_URL = (PARAMS.has('script') ? String(PARAMS.get('script') || '') : String(window.APPS_SCRIPT_URL || '')).trim();
   var FIREBASE_DB_URL = String(window.FIREBASE_DB_URL || PARAMS.get('db') || '').trim().replace(/\/+$/, '');
   var ADMIN_PIN = String(window.ADMIN_PIN || '0313');
   var HAS_SCRIPT = !!APPS_SCRIPT_URL;
@@ -929,8 +962,12 @@ h1 {
 
   /* 로컬 테스트 모드 인증 미디어 저장소 — index.html 과 같은 IndexedDB/키를 공유 */
   var MEDIA_DB_NAME = 'recreation_media_db';
+  var MEDIA_DB_VERSION = 2;                 // v2: 팀 간 교신 사진·무전용 'chat_media' 스토어 추가
   var MEDIA_STORE = 'media';
+  var CHAT_MEDIA_STORE = 'chat_media';
   var LOCAL_MEDIA_KEY = 'recreation_media_local';
+  var LOCAL_CHAT_MEDIA_KEY = 'recreation_chat_media_local';   // IndexedDB 를 못 쓸 때의 보조 저장소
+  var CHAT_SEEN_PREFIX = 'rec_chat_seen_';
   var SESSION_KEY = 'rec_admin_session';
   /* 💬 힌트 요청·메시지 — 로컬 테스트 모드에서는 index.html 과 이 키를 공유 */
   var LOCAL_MESSAGES_KEY = 'recreation_messages_local';
@@ -981,6 +1018,9 @@ h1 {
   var mediaFilter = $('#mediaFilter'), mediaGrid = $('#mediaGrid'), mediaEmpty = $('#mediaEmpty'), mediaCount = $('#mediaCount');
   var lightbox = $('#lightbox'), lightboxBody = $('#lightboxBody'), lightboxCaption = $('#lightboxCaption'), lightboxClose = $('#lightboxClose');
   var lightboxDeleteBtn = $('#lightboxDeleteBtn'), lightboxDelNote = $('#lightboxDelNote');
+  var adminChatLightbox = $('#adminChatLightbox'), adminChatLightboxBody = $('#adminChatLightboxBody');
+  var adminChatLightboxCaption = $('#adminChatLightboxCaption'), adminChatLightboxClose = $('#adminChatLightboxClose');
+  var teamchatTabs = $('#teamchatTabs');
   var approvePanel = $('#approvePanel'), approveList = $('#approveList'), approveEmpty = $('#approveEmpty');
   var approveBadge = $('#approveBadge'), approveCount = $('#approveCount');
   var msgTabs = $('#msgTabs'), msgThread = $('#msgThread'), msgEmpty = $('#msgEmpty'), msgCount = $('#msgCount');
@@ -1510,8 +1550,9 @@ h1 {
   function clearLocalMediaStore() {
     return openMediaDB().then(function (db) {
       return new Promise(function (resolve) {
-        var tx = db.transaction(MEDIA_STORE, 'readwrite');
+        var tx = db.transaction([MEDIA_STORE, CHAT_MEDIA_STORE], 'readwrite');
         tx.objectStore(MEDIA_STORE).clear();
+        tx.objectStore(CHAT_MEDIA_STORE).clear();
         tx.oncomplete = function () { db.close(); resolve(true); };
         tx.onerror = function () { db.close(); resolve(false); };
         tx.onabort = function () { db.close(); resolve(false); };
@@ -1520,13 +1561,13 @@ h1 {
   }
 
   function clearLocalResetCaches() {
-    var keys = [LOCAL_KEY, LOCAL_MEDIA_KEY, LOCAL_MESSAGES_KEY, LOCAL_GAME_KEY, ADMIN_MSG_SEEN_KEY,
+    var keys = [LOCAL_KEY, LOCAL_MEDIA_KEY, LOCAL_CHAT_MEDIA_KEY, LOCAL_MESSAGES_KEY, LOCAL_GAME_KEY, ADMIN_MSG_SEEN_KEY,
       'rec_history', 'rec_pending', 'rec_msg_all_seen', 'rec_last_reset_ts'];
     try {
       keys.forEach(function (k) { localStorage.removeItem(k); });
       for (var i = localStorage.length - 1; i >= 0; i--) {
         var k = localStorage.key(i);
-        if (k && (k.indexOf('rec_quiz_state_') === 0 || k.indexOf('rec_msg_seen_') === 0)) localStorage.removeItem(k);
+        if (k && (k.indexOf('rec_quiz_state_') === 0 || k.indexOf('rec_msg_seen_') === 0 || k.indexOf(CHAT_SEEN_PREFIX) === 0)) localStorage.removeItem(k);
       }
     } catch (e) {}
     return clearLocalMediaStore();
@@ -1541,7 +1582,17 @@ h1 {
     msgSeen = {};
     reviewDone = {};
     mediaBlobCache = {}; mediaBlobLoading = {}; mediaBlobFailed = {};
+    chatMediaCache = {};
+    chatPairFilter = 'all';
+    msgTab = 'team1';
+    Array.prototype.forEach.call(document.querySelectorAll('#msgTabs .msg-tab'), function (t) {
+      var on = t.getAttribute('data-msg-tab') === 'team1';
+      t.classList.toggle('is-active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    updateMsgTargetUi();
     closeLightbox();
+    closeAdminChatLightbox();
     renderEvents([]);            // 팀 카드 0점 · 통계 · 승인 대기 · 타임라인 비우기
     setMedia([], HAS_SCRIPT ? 'script' : 'local');   // 인증함 비우기
     setMessages([]);             // 메시지함 비우기
@@ -1647,12 +1698,16 @@ h1 {
   function openMediaDB() {
     return new Promise(function (resolve, reject) {
       if (!('indexedDB' in window)) { reject(new Error('indexedDB unavailable')); return; }
-      var req = indexedDB.open(MEDIA_DB_NAME, 1);
+      var req = indexedDB.open(MEDIA_DB_NAME, MEDIA_DB_VERSION);
       req.onupgradeneeded = function () {
         var db = req.result;
         if (!db.objectStoreNames.contains(MEDIA_STORE)) {
           var os = db.createObjectStore(MEDIA_STORE, { keyPath: 'id' });
           os.createIndex('ts', 'ts', { unique: false });
+        }
+        if (!db.objectStoreNames.contains(CHAT_MEDIA_STORE)) {
+          var osChat = db.createObjectStore(CHAT_MEDIA_STORE, { keyPath: 'id' });
+          osChat.createIndex('ts', 'ts', { unique: false });
         }
       };
       req.onsuccess = function () { resolve(req.result); };
@@ -1697,6 +1752,17 @@ h1 {
         tx.onabort = function () { db.close(); resolve(false); };
       });
     }).catch(function () { return false; });
+  }
+  /* 로컬 모드 — 팀 간 교신 사진·무전 (index.html 이 'chat_media' 스토어에 저장한 것 읽기) */
+  function idbGetChatMedia(id) {
+    return openMediaDB().then(function (db) {
+      return new Promise(function (resolve) {
+        var tx = db.transaction(CHAT_MEDIA_STORE, 'readonly');
+        var req = tx.objectStore(CHAT_MEDIA_STORE).get(id);
+        req.onsuccess = function () { db.close(); resolve(req.result || null); };
+        req.onerror = function () { db.close(); resolve(null); };
+      });
+    }).catch(function () { return null; });
   }
 
   function loadLocalMedia() {
@@ -2243,6 +2309,24 @@ h1 {
   var msgSending = false;
   var msgSeen = readJSON(ADMIN_MSG_SEEN_KEY, {});
   if (!msgSeen || typeof msgSeen !== 'object') msgSeen = {};
+  var MSG_BADGE_TABS = ['team1', 'team2', 'team3', 'teamchat'];
+  var chatPairFilter = 'all';        // 'all' | 'team1-team2' | 'team1-team3' | 'team2-team3'
+  var chatMediaCache = {};          // mediaId → { src, loading, failed, error, cbs }
+
+  function isTeamChatMsg(m) { return !!m && (m.sender === 'team' || (!!m.fromTeam && !!m.toTeam)); }
+  function pairKeyFor(fromTeam, toTeam) {
+    return [String(fromTeam || ''), String(toTeam || '')].sort().join('-');
+  }
+  function pairLabel(pair) {
+    var parts = String(pair || '').split('-');
+    if (parts.length !== 2) return pair || '';
+    return (TEAMS[parts[0]] || parts[0]) + ' ↔ ' + (TEAMS[parts[1]] || parts[1]);
+  }
+  function fmtVoiceDur(sec) {
+    var n = Number(sec) || 0;
+    if (n < 1) n = 1;
+    return Math.round(n) + '초';
+  }
 
   function normalizeMessages(raw) {
     if (!Array.isArray(raw)) return [];
@@ -2250,16 +2334,35 @@ h1 {
     var out = [];
     raw.forEach(function (r) {
       if (!r || typeof r !== 'object') return;
+      var senderRaw = String(r.sender || '');
+      var sender = senderRaw === 'admin' ? 'admin' : (senderRaw === 'team' ? 'team' : 'participant');
+      var fromTeam = String(r.fromTeam || '');
+      var toTeam = String(r.toTeam || '');
+      if (sender !== 'team' && fromTeam && toTeam) sender = 'team';
+      var msgType = String(r.msgType || '').toLowerCase();
+      if (msgType !== 'photo' && msgType !== 'voice') msgType = 'text';
       var team = String(r.team || '');
-      if (team !== 'all' && !TEAMS[team]) return;
       var text = String(r.text == null ? '' : r.text);
-      if (!text) return;
+      var mediaId = String(r.mediaId || '');
+      var dataUrl = typeof r.dataUrl === 'string' ? r.dataUrl : '';
+      if (sender === 'team') {
+        if (!TEAMS[fromTeam] || !TEAMS[toTeam] || fromTeam === toTeam) return;
+        if (msgType === 'text' && !text) return;
+        if (msgType !== 'text' && !mediaId && !dataUrl) return;
+      } else {
+        if (team !== 'all' && !TEAMS[team]) return;
+        if (msgType === 'text' && !text) return;
+      }
       var id = String(r.id || ('m' + (Number(r.ts) || 0)));
       if (seen[id]) return;
       seen[id] = true;
       out.push({
         id: id, ts: Number(r.ts) || 0, iso: r.iso || '', team: team,
-        sender: String(r.sender || '') === 'admin' ? 'admin' : 'participant', text: text
+        sender: sender, text: text,
+        fromTeam: fromTeam, toTeam: toTeam, msgType: msgType,
+        mediaId: mediaId, mime: String(r.mime || ''), durationSec: Number(r.durationSec) || 0,
+        size: Number(r.size) || 0, filename: String(r.filename || ''),
+        dataUrl: dataUrl
       });
     });
     out.sort(function (a, b) { return a.ts - b.ts; });
@@ -2272,12 +2375,17 @@ h1 {
     messageItems.forEach(function (m) { prevIds[m.id] = true; });
     var fresh = [];
     list.forEach(function (m) {
-      if (m.sender === 'participant' && !prevIds[m.id] && m.ts > Date.now() - 120000) fresh.push(m);
+      if ((m.sender === 'participant' || m.sender === 'team') && !prevIds[m.id] && m.ts > Date.now() - 120000) fresh.push(m);
     });
     messageItems = list;
     if (msgLoadedOnce) {
       fresh.forEach(function (m) {
-        toast('💬 ' + (TEAMS[m.team] || m.team) + ' 새 메시지: ' + m.text.replace(/\s+/g, ' ').slice(0, 24));
+        if (m.sender === 'team') {
+          var kindLabel = m.msgType === 'photo' ? '📷 사진' : (m.msgType === 'voice' ? '🎙️ 무전' : m.text.replace(/\s+/g, ' ').slice(0, 20));
+          toast('🔀 ' + (TEAMS[m.fromTeam] || m.fromTeam) + ' → ' + (TEAMS[m.toTeam] || m.toTeam) + ' 새 교신: ' + kindLabel);
+        } else {
+          toast('💬 ' + (TEAMS[m.team] || m.team) + ' 새 메시지: ' + m.text.replace(/\s+/g, ' ').slice(0, 24));
+        }
       });
     }
     msgLoadedOnce = true;
@@ -2285,28 +2393,48 @@ h1 {
   }
 
   function teamMessagesFor(tab) {
+    if (tab === 'teamchat') {
+      return messageItems.filter(function (m) {
+        if (!isTeamChatMsg(m)) return false;
+        if (chatPairFilter === 'all') return true;
+        return pairKeyFor(m.fromTeam, m.toTeam) === chatPairFilter;
+      });
+    }
     return messageItems.filter(function (m) {
+      if (isTeamChatMsg(m)) return false;
       return tab === 'all' ? m.team === 'all' : (m.team === tab || m.team === 'all');
     });
   }
 
-  function unreadCountFor(team) {
-    if (MSG_TEAMS.indexOf(team) < 0) return 0;
-    var seenTs = Number(msgSeen[team]) || 0;
+  function unreadCountFor(tab) {
+    if (tab === 'teamchat') {
+      var seenTc = Number(msgSeen.teamchat) || 0;
+      var nt = 0;
+      messageItems.forEach(function (m) { if (isTeamChatMsg(m) && m.ts > seenTc) nt++; });
+      return nt;
+    }
+    if (MSG_TEAMS.indexOf(tab) < 0) return 0;
+    var seenTs = Number(msgSeen[tab]) || 0;
     var n = 0;
     messageItems.forEach(function (m) {
-      if (m.sender === 'participant' && m.team === team && m.ts > seenTs) n++;
+      if (!isTeamChatMsg(m) && m.sender === 'participant' && m.team === tab && m.ts > seenTs) n++;
     });
     return n;
   }
 
   function markTabSeen(tab) {
-    if (MSG_TEAMS.indexOf(tab) < 0) return;
-    var maxTs = Number(msgSeen[tab]) || 0;
-    messageItems.forEach(function (m) {
-      if (m.sender === 'participant' && m.team === tab && m.ts > maxTs) maxTs = m.ts;
-    });
-    if (maxTs > (Number(msgSeen[tab]) || 0)) {
+    var prev = Number(msgSeen[tab]) || 0;
+    var maxTs = prev;
+    if (tab === 'teamchat') {
+      messageItems.forEach(function (m) { if (isTeamChatMsg(m) && m.ts > maxTs) maxTs = m.ts; });
+    } else if (MSG_TEAMS.indexOf(tab) >= 0) {
+      messageItems.forEach(function (m) {
+        if (!isTeamChatMsg(m) && m.sender === 'participant' && m.team === tab && m.ts > maxTs) maxTs = m.ts;
+      });
+    } else {
+      return;
+    }
+    if (maxTs > prev) {
       msgSeen[tab] = maxTs;
       writeJSON(ADMIN_MSG_SEEN_KEY, msgSeen);
     }
@@ -2315,52 +2443,193 @@ h1 {
   function paintMsgBadges() {
     if (!msgTabs) return;
     var totalUnread = 0;
-    MSG_TEAMS.forEach(function (t) {
+    MSG_BADGE_TABS.forEach(function (t) {
       var n = (t === msgTab && !appRoot.hidden) ? 0 : unreadCountFor(t);
       totalUnread += n;
       var tabBtn = msgTabs.querySelector('[data-msg-tab="' + t + '"]');
       var badge = msgTabs.querySelector('[data-msg-badge="' + t + '"]');
       if (tabBtn) tabBtn.classList.toggle('has-unread', n > 0);
-      if (badge) { badge.hidden = n === 0; badge.textContent = String(n); }
+      if (badge) { badge.hidden = n === 0; badge.textContent = n > 99 ? '99+' : String(n); }
     });
     if (msgCount) {
-      msgCount.textContent = '전체 ' + messageItems.length + '건' + (totalUnread ? ' · 새 요청 ' + totalUnread + '건' : '');
+      var teamChatN = messageItems.filter(isTeamChatMsg).length;
+      var adminN = messageItems.length - teamChatN;
+      msgCount.textContent = '전체 ' + messageItems.length + '건' +
+        (teamChatN ? ' · 🔀 팀 간 교신 ' + teamChatN + '건' : '') +
+        (totalUnread ? ' · 새 요청 ' + totalUnread + '건' : '');
     }
   }
+
+  /* ───── 🔀 팀 간 교신 사진·무전 불러오기 (Apps Script chatMedia · 로컬 chat_media 스토어) ───── */
+  function resolveAdminChatMedia(m, cb) {
+    var id = m.mediaId;
+    if (!id) { try { cb('', 'missing media'); } catch (e) {} return; }
+    if (m.dataUrl) { chatMediaCache[id] = { src: m.dataUrl }; try { cb(m.dataUrl); } catch (e) {} return; }
+    var c = chatMediaCache[id];
+    if (c && c.src) { try { cb(c.src); } catch (e) {} return; }
+    if (c && c.loading) { if (typeof cb === 'function') c.cbs.push(cb); return; }
+    if (c && c.failed) { try { cb('', c.error || 'failed'); } catch (e) {} return; }
+    c = chatMediaCache[id] = { loading: true, cbs: (typeof cb === 'function' ? [cb] : []) };
+    function flush(src, err) {
+      if (src) { c.src = src; c.loading = false; c.failed = false; }
+      else { c.loading = false; c.failed = true; c.error = err || 'failed'; }
+      var list = c.cbs || [];
+      c.cbs = [];
+      list.forEach(function (fn) { try { fn(src, err); } catch (e) {} });
+    }
+    if (HAS_SCRIPT) {
+      var url = APPS_SCRIPT_URL + '?action=chatMedia&id=' + encodeURIComponent(id) +
+        '&pin=' + encodeURIComponent(ADMIN_PIN) + '&t=' + Date.now();
+      fetch(url, { cache: 'no-store' }).then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      }).then(function (txt) {
+        var out = null;
+        try { out = JSON.parse(txt); } catch (e) { out = null; }
+        if (!out || !out.ok || !out.data) throw new Error((out && out.error) || 'chatMedia error');
+        flush('data:' + (out.mime || m.mime || 'application/octet-stream') + ';base64,' + out.data, '');
+      }).catch(function (err) {
+        flush('', (err && err.message) || '네트워크');
+      });
+      return;
+    }
+    idbGetChatMedia(id).then(function (rec) {
+      if (rec && rec.dataUrl) { flush(rec.dataUrl, ''); return; }
+      var arr = readJSON(LOCAL_CHAT_MEDIA_KEY, []);
+      var found = '';
+      if (Array.isArray(arr)) {
+        for (var i = 0; i < arr.length; i++) { if (arr[i] && arr[i].id === id && arr[i].dataUrl) { found = arr[i].dataUrl; break; } }
+      }
+      if (found) flush(found, ''); else flush('', 'not found');
+    }).catch(function () { flush('', 'not found'); });
+  }
+
+  function findMessageByMediaId(id) {
+    for (var i = 0; i < messageItems.length; i++) {
+      if (messageItems[i].mediaId === id) return messageItems[i];
+    }
+    return null;
+  }
+
+  function fillAdminChatSlot(el, m, src) {
+    if (m.msgType === 'photo') {
+      el.innerHTML = '<button type="button" class="msg-photo-btn" data-admin-chat-photo="' + esc(m.mediaId) + '" aria-label="사진 크게 보기">' +
+        '<img alt="교신 사진" src="' + esc(src) + '"></button>';
+    } else {
+      el.innerHTML = '<div class="msg-voice">' +
+        '<span class="msg-voice-label">🎙️ 무전 (' + esc(fmtVoiceDur(m.durationSec)) + ')</span>' +
+        '<audio controls preload="metadata" playsinline src="' + esc(src) + '"></audio></div>';
+    }
+    el.setAttribute('data-hydrated', '1');
+  }
+
+  function hydrateAdminChatMedia() {
+    if (!msgThread) return;
+    var slots = msgThread.querySelectorAll('[data-admin-chat-media]');
+    Array.prototype.forEach.call(slots, function (el) {
+      if (el.getAttribute('data-hydrated') === '1') return;
+      var id = el.getAttribute('data-admin-chat-media');
+      var m = findMessageByMediaId(id);
+      if (!m) return;
+      var c = chatMediaCache[id];
+      if (c && c.src) { fillAdminChatSlot(el, m, c.src); return; }
+      if (c && c.failed) {
+        el.innerHTML = '<span class="msg-media-status">⚠️ ' + (m.msgType === 'photo' ? '사진' : '무전') + '을 불러오지 못했어요</span>';
+        el.setAttribute('data-hydrated', '1');
+        return;
+      }
+      el.innerHTML = '<span class="msg-media-status">' + (m.msgType === 'photo' ? '📷 사진' : ('🎙️ 무전 (' + fmtVoiceDur(m.durationSec) + ')')) + ' 불러오는 중…</span>';
+      resolveAdminChatMedia(m, function (src) {
+        var c2 = chatMediaCache[id];
+        if (c2 && c2.src) fillAdminChatSlot(el, m, c2.src);
+        else {
+          el.innerHTML = '<span class="msg-media-status">⚠️ ' + (m.msgType === 'photo' ? '사진' : '무전') + '을 불러오지 못했어요</span>';
+          el.setAttribute('data-hydrated', '1');
+        }
+      });
+    });
+  }
+
+  function openAdminChatLightbox(m, src) {
+    if (!adminChatLightbox || !m || !src) return;
+    adminChatLightboxBody.innerHTML = m.msgType === 'photo'
+      ? '<img alt="교신 사진 크게 보기" src="' + esc(src) + '">'
+      : '<audio controls autoplay preload="metadata" src="' + esc(src) + '"></audio>';
+    adminChatLightboxCaption.textContent = (TEAMS[m.fromTeam] || m.fromTeam) + ' → ' + (TEAMS[m.toTeam] || m.toTeam) +
+      (m.msgType === 'voice' ? ' · 🎙️ 무전 (' + fmtVoiceDur(m.durationSec) + ')' : ' · 📷 사진') + ' · ' + fmtShort(m.ts);
+    adminChatLightbox.hidden = false;
+  }
+  function closeAdminChatLightbox() {
+    if (!adminChatLightbox || adminChatLightbox.hidden) return;
+    adminChatLightbox.hidden = true;
+    adminChatLightboxBody.innerHTML = '';
+  }
+  if (adminChatLightboxClose) adminChatLightboxClose.addEventListener('click', closeAdminChatLightbox);
+  if (adminChatLightbox) adminChatLightbox.addEventListener('click', function (ev) { if (ev.target === adminChatLightbox) closeAdminChatLightbox(); });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && adminChatLightbox && !adminChatLightbox.hidden) closeAdminChatLightbox();
+  });
+  if (msgThread) msgThread.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-admin-chat-photo]');
+    if (!b) return;
+    var id = b.getAttribute('data-admin-chat-photo');
+    var m = findMessageByMediaId(id);
+    var c = chatMediaCache[id];
+    if (m && c && c.src) openAdminChatLightbox(m, c.src);
+  });
 
   function renderMessagesPanel() {
     if (!msgThread) return;
     if (!appRoot.hidden) markTabSeen(msgTab);   // 보고 있는 탭은 읽음 처리
     var list = teamMessagesFor(msgTab);
-    var key = msgTab + '|' + list.map(function (m) { return m.id + ':' + m.ts; }).join('|');
+    var key = msgTab + '|' + chatPairFilter + '|' + list.map(function (m) { return m.id + ':' + m.ts + ':' + m.msgType + ':' + m.mediaId; }).join('|');
     if (key !== msgRenderKey) {
       msgRenderKey = key;
       msgThread.innerHTML = list.map(function (m) {
-        var isParticipant = m.sender === 'participant';
-        var cls, who;
-        if (m.team === 'all') { cls = 'is-notice'; who = '📢 전체 공지 · 진행자'; }
-        else if (isParticipant) { cls = 'is-participant t-' + teamNum(m.team); who = (TEAMS[m.team] || m.team) + ' · 참가자'; }
+        var cls, who, inner;
+        if (isTeamChatMsg(m)) {
+          cls = 'is-teamchat t-' + teamNum(m.fromTeam);
+          who = '🔀 ' + (TEAMS[m.fromTeam] || m.fromTeam) + ' → ' + (TEAMS[m.toTeam] || m.toTeam);
+          if (m.msgType === 'photo') who += ' · 📷 사진';
+          else if (m.msgType === 'voice') who += ' · 🎙️ 무전 (' + fmtVoiceDur(m.durationSec) + ')';
+        } else if (m.team === 'all') { cls = 'is-notice'; who = '📢 전체 공지 · 진행자'; }
+        else if (m.sender === 'participant') { cls = 'is-participant t-' + teamNum(m.team); who = (TEAMS[m.team] || m.team) + ' · 참가자'; }
         else { cls = 'is-admin'; who = '💬 진행자 → ' + (TEAMS[m.team] || m.team); }
+        if (m.msgType === 'photo') {
+          inner = '<div class="msg-bubble is-photo" data-admin-chat-media="' + esc(m.mediaId) + '"><span class="msg-media-status">📷 사진 불러오는 중…</span></div>';
+        } else if (m.msgType === 'voice') {
+          inner = '<div class="msg-bubble is-voice" data-admin-chat-media="' + esc(m.mediaId) + '"><span class="msg-media-status">🎙️ 무전 (' + esc(fmtVoiceDur(m.durationSec)) + ') 불러오는 중…</span></div>';
+        } else {
+          inner = '<div class="msg-bubble">' + esc(m.text) + '</div>';
+        }
         return '<div class="msg-row ' + cls + '" data-msg-id="' + esc(m.id) + '">' +
-          '<span class="msg-meta">' + esc(who) + ' · ' + fmtShort(m.ts) + '</span>' +
-          '<div class="msg-bubble">' + esc(m.text) + '</div>' +
-          '</div>';
+          '<span class="msg-meta">' + esc(who) + ' · ' + fmtShort(m.ts) + '</span>' + inner + '</div>';
       }).join('');
       msgThread.scrollTop = msgThread.scrollHeight;
     }
+    hydrateAdminChatMedia();
     if (msgEmpty) {
       msgEmpty.hidden = list.length > 0;
-      msgEmpty.textContent = msgTab === 'all'
-        ? '아직 보낸 전체 공지가 없어요. 아래에서 모든 팀에게 공지를 보내 보세요.'
-        : ((TEAMS[msgTab] || msgTab) + '에서 보낸 힌트 요청이 아직 없어요.');
+      if (msgTab === 'teamchat') {
+        msgEmpty.textContent = chatPairFilter === 'all'
+          ? '아직 팀 간 비밀 교신이 없어요. 참가자 화면에서 다른 팀에게 글·사진·무전을 보내면 여기에 바로 나타나요.'
+          : (pairLabel(chatPairFilter) + ' 사이 교신이 아직 없어요.');
+      } else {
+        msgEmpty.textContent = msgTab === 'all'
+          ? '아직 보낸 전체 공지가 없어요. 아래에서 모든 팀에게 공지를 보내 보세요.'
+          : ((TEAMS[msgTab] || msgTab) + '에서 보낸 힌트 요청이 아직 없어요.');
+      }
     }
     paintMsgBadges();
   }
 
   function updateMsgTargetUi() {
+    var isTeamChat = msgTab === 'teamchat';
+    if (teamchatTabs) teamchatTabs.hidden = !isTeamChat;
+    if (msgForm) msgForm.hidden = isTeamChat;
     if (!msgInput || !msgSendBtn) return;
     var isAll = msgTab === 'all';
-    msgInput.placeholder = isAll ? '모든 팀에게 보낼 전체 공지 (최대 500자)' : ((TEAMS[msgTab] || '') + '에게 보낼 답장·힌트 (최대 500자)');
+    msgInput.placeholder = isTeamChat ? '' : (isAll ? '모든 팀에게 보낼 전체 공지 (최대 500자)' : ((TEAMS[msgTab] || '') + '에게 보낼 답장·힌트 (최대 500자)'));
     msgSendBtn.textContent = isAll ? '📢 전체 공지 보내기' : '💬 답장 보내기';
     msgSendBtn.classList.toggle('is-notice-btn', isAll);
   }
@@ -2430,7 +2699,20 @@ h1 {
         t.setAttribute('aria-selected', on ? 'true' : 'false');
       });
       msgRenderKey = '';
+      setMsgStatus('');
       updateMsgTargetUi();
+      renderMessagesPanel();
+    });
+  }
+  if (teamchatTabs) {
+    teamchatTabs.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-pair]');
+      if (!b) return;
+      chatPairFilter = b.getAttribute('data-pair') || 'all';
+      Array.prototype.forEach.call(teamchatTabs.querySelectorAll('.filter-chip'), function (c) {
+        c.classList.toggle('is-active', c === b);
+      });
+      msgRenderKey = '';
       renderMessagesPanel();
     });
   }
