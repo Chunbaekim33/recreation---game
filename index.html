@@ -1002,6 +1002,33 @@ h1 {
 .chat-channel-btn .channel-badge[hidden] { display: none; }
 .chat-channel-btn.has-unread { border-color: #ff3b5c; color: #ffdbe2; }
 .chat-channel-note { margin: 0 0 10px; font-size: 11.5px; line-height: 1.5; color: var(--muted); }
+/* 🎟️ 팀별 관리자 문의권 · 팀 간 소통권 상태바 */
+.quota-bar { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 8px; }
+.quota-badge {
+  display: inline-flex; align-items: center; gap: 4px; flex: 1 1 130px; min-width: 0;
+  padding: 8px 10px; border-radius: 12px; border: 1.5px solid var(--line-strong);
+  background: rgba(255, 255, 255, .05); color: var(--text);
+  font-family: var(--font-read); font-size: 12.5px; font-weight: 800; line-height: 1.25;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.quota-badge.quota-admin { border-color: rgba(89, 227, 232, .55); background: rgba(89, 227, 232, .1); color: #dcfcff; }
+.quota-badge.quota-team { border-color: rgba(255, 95, 162, .55); background: rgba(255, 95, 162, .1); color: #ffe0ee; }
+.quota-badge.is-zero { border-color: rgba(255, 130, 147, .7); background: rgba(255, 130, 147, .12); color: var(--danger); }
+.quota-limit-note {
+  margin: 0 0 8px; padding: 9px 11px; border-radius: 12px;
+  border: 1px solid rgba(255, 130, 147, .55); background: rgba(255, 130, 147, .1);
+  color: #ffdbe2; font-size: 12.5px; font-weight: 700; line-height: 1.45;
+}
+.quota-limit-note[hidden] { display: none; }
+.hint-quick-chip.is-locked, .hint-compose input:disabled { opacity: .45; cursor: not-allowed; }
+.chat-tool-btn.is-locked { opacity: .35; }
+.hint-msg-bubble.is-quota { background: rgba(255, 200, 87, .1) !important; border: 1px dashed rgba(255, 200, 87, .5) !important; color: #ffe6b0 !important; }
+/* 🎟️ 보충 QR 결과 카드 */
+.bonus-qr-card { text-align: center; background: linear-gradient(165deg, #141f3a 0%, #0d1226 70%); border-color: rgba(89, 227, 232, .55); }
+.bonus-qr-card.is-team { border-color: rgba(255, 95, 162, .55); background: linear-gradient(165deg, #2a1438 0%, #160c26 70%); }
+.bonus-qr-card.is-used { opacity: .92; border-color: var(--line-strong); }
+.bonus-qr-card .bonus-quota-summary { display: inline-flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
+.bonus-qr-card .bonus-quota-summary span { padding: 7px 11px; border-radius: 999px; border: 1px solid var(--line-strong); background: rgba(0, 0, 0, .3); font-size: 12.5px; font-weight: 800; }
 .hint-msg-row.is-team .hint-msg-bubble { background: rgba(255, 95, 162, .13); border: 1px solid rgba(255, 95, 162, .5); color: #ffe0ee; border-bottom-left-radius: 5px; }
 .hint-msg-row.is-teamchat.is-participant .hint-msg-bubble { border-bottom-right-radius: 5px; }
 .hint-msg-bubble.is-photo { background: transparent !important; border: 0 !important; padding: 0 !important; }
@@ -1678,6 +1705,13 @@ body.is-locked { overflow: hidden; }
       </div>
       <p class="hint-compose-note msg-mode-note" id="hintModeNote">우리 팀 ↔ 진행자 1:1 대화</p>
 
+      <!-- 🎟️ 팀별 관리자 문의권 · 팀 간 소통권 잔여 횟수 상태바 -->
+      <div class="quota-bar" id="quotaBar" aria-live="polite" aria-label="남은 문의권과 소통권">
+        <span class="quota-badge quota-admin" id="quotaAdminBadge">🛡️ 관리자 문의권: 2회</span>
+        <span class="quota-badge quota-team" id="quotaTeamBadge">📡 팀 간 소통권: 1회</span>
+      </div>
+      <p class="quota-limit-note" id="quotaLimitNote" role="status" hidden></p>
+
       <!-- 💬 채널 선택: [📢 관리자] + 다른 팀들 ([2팀] [3팀]) — 팀 간 교신은 두 팀에게만 보여요 -->
       <div class="chat-channel-row" id="chatChannelRow" role="tablist" aria-label="메시지 채널"></div>
       <p class="chat-channel-note" id="chatChannelNote">진행자와의 1:1 대화예요. 전체 공지도 이 채널에 떠요.</p>
@@ -1849,6 +1883,11 @@ body.is-locked { overflow: hidden; }
   var PENDING_KEY = 'rec_pending';
   var TEAM_KEY = 'rec_team';
   var DEVICE_KEY = 'rec_device';
+  /* 🎟️ 팀별 관리자 문의권(adminQuota) · 팀 간 소통권(teamQuota) — 로컬/구버전 서버 대체 저장소(admin.html 과 공유) */
+  var LOCAL_QUOTAS_KEY = 'recreation_quotas_local';
+  var DEFAULT_ADMIN_QUOTA = 2;
+  var DEFAULT_TEAM_QUOTA = 1;
+  var QUOTA_MAX = 99;
   /* 💬 진행자 힌트 요청·메시지 — 로컬 테스트 모드에서는 admin.html 과 이 키를 공유 */
   var LOCAL_MESSAGES_KEY = 'recreation_messages_local';
   var MSG_SEEN_PREFIX = 'rec_msg_seen_';
@@ -1898,6 +1937,22 @@ body.is-locked { overflow: hidden; }
   var HINT_CODES = ['H7K2M4', 'P3R8N6', 'K5N8T3'];
   var TREASURE_CODES = ['G4T7V9', 'Z8B3L5', 'C6J9D2'];
   var ESCAPE_CODE = 'X9Q5W2';
+  /* 🎟️ 보충 QR 2종 — 팀당 1회 사용 가능 (M4A9Q1 관리자 문의권 +1 · T6C8P2 팀 간 소통권 +1) */
+  var BONUS_CODES = ['M4A9Q1', 'T6C8P2'];
+  var BONUS_QRS = {
+    'M4A9Q1': {
+      kind: 'admin', emoji: '🛡️', label: '🛡️ 관리자 문의권 +1회',
+      title: '관리자 문의권 +1회 충전!',
+      desc: '📢 관리자 채널에서 진행자에게 메시지를 1건 더 보낼 수 있어요.',
+      after: '🛡️ 관리자 문의권이 1회 늘었어요!'
+    },
+    'T6C8P2': {
+      kind: 'team', emoji: '📡', label: '📡 팀 간 소통권 +1회',
+      title: '팀 간 소통권 +1회 충전!',
+      desc: '다른 팀 채널에서 글 · 📷 사진 · 🎙️ 무전을 1건 더 보낼 수 있어요.',
+      after: '📡 팀 간 소통권이 1회 늘었어요!'
+    }
+  };
   /* 📖 24개 성경 퀴즈 스팟 (spots.js) */
   var BIBLE_FLOORS = (Array.isArray(window.BIBLE_FLOORS) ? window.BIBLE_FLOORS : []).slice();
   var BIBLE_SPOTS = (Array.isArray(window.BIBLE_SPOTS) ? window.BIBLE_SPOTS : []).slice();
@@ -1906,7 +1961,7 @@ body.is-locked { overflow: hidden; }
     if (s && s.code) QUIZ_BY_CODE[String(s.code).toUpperCase()] = s;
   });
   var QUIZ_CODES = Object.keys(QUIZ_BY_CODE);
-  var KNOWN_CODES = HINT_CODES.concat([ESCAPE_CODE], TREASURE_CODES, QUIZ_CODES);
+  var KNOWN_CODES = HINT_CODES.concat([ESCAPE_CODE], TREASURE_CODES, BONUS_CODES, QUIZ_CODES);
   var ESCAPE_PASSWORD = '5271';   // QR이 아니라 탈출 인증 화면에서 직접 누르는 4자리 숫자 비밀번호 (그대로 유지)
 
   function teamNum(id) { return String(id || '').replace(/^team/, '') || '1'; }
@@ -2096,6 +2151,7 @@ body.is-locked { overflow: hidden; }
     currentTreasureStatus: '',    // 'pending' | 'approved' | 'rejected'
     teamEvents: [],               // 팀 이벤트 상태 (action=teamState · 로컬 공유 저장소)
     mediaAwardPoints: 0,          // 📸 인증 미디어 인정(awarded) 점수 합계 — 팀 총합에 합산
+    quota: { adminQuota: DEFAULT_ADMIN_QUOTA, teamQuota: DEFAULT_TEAM_QUOTA, unlockedHints: [], usedBonusQrs: [] },
     game: { gameStartTs: 0, gameDurationSec: DEFAULT_GAME_DURATION_SEC, clockOffset: 0 }
   };
 
@@ -2118,6 +2174,7 @@ body.is-locked { overflow: hidden; }
   var hintMsgList = $('#hintMsgList'), hintMsgEmpty = $('#hintMsgEmpty');
   var hintQuickRow = $('#hintQuickRow'), hintForm = $('#hintForm'), hintInput = $('#hintInput');
   var hintSendBtn = $('#hintSendBtn'), hintStatus = $('#hintStatus'), hintStatusText = $('#hintStatusText'), hintCount = $('#hintCount');
+  var quotaBar = $('#quotaBar'), quotaAdminBadge = $('#quotaAdminBadge'), quotaTeamBadge = $('#quotaTeamBadge'), quotaLimitNote = $('#quotaLimitNote');
   /* 하단 3탭 · 지도 · 전 탭 공통 요약 바 · 토스트 */
   var bottomNav = $('#bottomNav'), navMsgBadge = $('#navMsgBadge');
   /* 💬 채널 전환 · 팀 간 교신 사진·무전 */
@@ -2159,6 +2216,59 @@ body.is-locked { overflow: hidden; }
   }
   function writeJSON(key, val) {
     try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; }
+  }
+
+  /* ───── 🎟️ 문의권·소통권 저장소 도우미 ─────
+     · 로컬 테스트 모드 / 구버전 Apps Script 대체용: localStorage 'recreation_quotas_local'
+       { team1: { adminQuota, teamQuota, unlockedHints:[], usedBonusQrs:[] }, ... } (admin.html 과 공유)
+     · 새 Apps Script 모드에서는 서버 응답(quota)을 state.quota 에 반영하고 같은 키에 거울처럼 저장해 둔다 */
+  function defaultQuotaObj() {
+    return { adminQuota: DEFAULT_ADMIN_QUOTA, teamQuota: DEFAULT_TEAM_QUOTA, unlockedHints: [], usedBonusQrs: [] };
+  }
+  function normalizeQuotaList(arr) {
+    var out = [];
+    if (!Array.isArray(arr)) return out;
+    arr.forEach(function (x) {
+      var c = String(x == null ? '' : x).trim().toUpperCase();
+      if (c && out.indexOf(c) < 0) out.push(c);
+    });
+    return out;
+  }
+  function normalizeQuotaObj(raw) {
+    var d = defaultQuotaObj();
+    if (!raw || typeof raw !== 'object') return d;
+    var aq = Number(raw.adminQuota), tq = Number(raw.teamQuota);
+    d.adminQuota = (isFinite(aq) && aq >= 0) ? Math.floor(aq) : DEFAULT_ADMIN_QUOTA;
+    d.teamQuota = (isFinite(tq) && tq >= 0) ? Math.floor(tq) : DEFAULT_TEAM_QUOTA;
+    d.unlockedHints = normalizeQuotaList(raw.unlockedHints);
+    d.usedBonusQrs = normalizeQuotaList(raw.usedBonusQrs);
+    return d;
+  }
+  function readLocalQuotasAll() {
+    var o = readJSON(LOCAL_QUOTAS_KEY, {});
+    return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+  }
+  function readLocalTeamQuota(team) {
+    var all = readLocalQuotasAll();
+    return normalizeQuotaObj(all[team]);
+  }
+  function writeLocalTeamQuota(team, q) {
+    if (!team) return;
+    var all = readLocalQuotasAll();
+    all[team] = normalizeQuotaObj(q);
+    writeJSON(LOCAL_QUOTAS_KEY, all);
+  }
+  /* 로컬 저장소의 그 팀 quota 를 바꾸고 state.quota 에도 반영 */
+  function mutateLocalQuota(team, fn) {
+    var q = readLocalTeamQuota(team);
+    var result = fn(q);
+    q = normalizeQuotaObj(q);
+    writeLocalTeamQuota(team, q);
+    if (state.team === team) {
+      state.quota = q;
+      updateQuotaUi();
+    }
+    return { quota: q, result: result };
   }
   function getDeviceId() {
     var id = null;
@@ -3030,6 +3140,10 @@ body.is-locked { overflow: hidden; }
       openHintCode(code);
       return;
     }
+    if (BONUS_CODES.indexOf(code) >= 0) {
+      openBonusQr(code);
+      return;
+    }
     if (TREASURE_CODES.indexOf(code) >= 0) {
       // ⏳ 보물 승인제 — 이미 pending/approved 인 요청이 있으면 중복 전송하지 않고 그 상태를 보여 줌
       var active = findActiveTreasureEvent(code);
@@ -3127,8 +3241,18 @@ body.is-locked { overflow: hidden; }
       vibrate([60, 50, 120]);
       resultCard.innerHTML = renderHintCard(code, { unlocked: true, justUnlocked: true });
       var rec = recordOnce(code, 'hint', H.label, 0);
+      var unlockMsg = rec.duplicate
+        ? '🔓 힌트 해금! 단서 숫자를 확인해 보세요.'
+        : '🔓 힌트 해금! 단서 숫자를 확인해 보세요.';
       if (rec.duplicate) setSendStatus('dup', '이 팀에서 이미 기록된 힌트예요 · 중복으로 보내지 않았어요.');
-      else setSendStatus('ok', '🔓 힌트 해금! 단서 숫자를 확인해 보세요.');
+      else setSendStatus('ok', unlockMsg);
+      grantHintUnlockQuota(code).then(function (qr) {
+        if (state.currentCode !== code) return;
+        if (qr && qr.ok && qr.granted) {
+          vibrate(40);
+          setSendStatus('ok', unlockMsg + ' · 🛡️ 관리자 문의권 +1 · 📡 팀 간 소통권 +1');
+        }
+      });
       return;
     }
     vibrate(160);
@@ -3845,6 +3969,198 @@ body.is-locked { overflow: hidden; }
                                 doPost action=msgSend (sender:'participant')
      · 로컬 테스트 모드 : localStorage 'recreation_messages_local' 을 admin.html 과 공유
      ══════════════════════════════════════════════════════════════════════ */
+  /* ───── 🎟️ 문의권·소통권 UI · 서버 응답 반영 ───── */
+  function applyQuota(q) {
+    if (!q || typeof q !== 'object') return;
+    state.quota = normalizeQuotaObj(q);
+    if (state.team) writeLocalTeamQuota(state.team, state.quota);
+    updateQuotaUi();
+  }
+  function quotaLockedForChannel(ch) {
+    var q = state.quota || defaultQuotaObj();
+    if (ch === 'admin') return !(q.adminQuota > 0);
+    return !(q.teamQuota > 0);
+  }
+  function quotaLimitMessage(ch) {
+    return ch === 'admin'
+      ? '관리자 문의권이 0회예요. 힌트를 풀거나 보충 QR을 찍어 주세요.'
+      : '팀 간 소통권이 0회예요. 힌트를 풀거나 보충 QR을 찍어 주세요.';
+  }
+  function refreshHintSendBtn() {
+    if (!hintSendBtn) return;
+    var locked = quotaLockedForChannel(msgState.channel || 'admin');
+    hintSendBtn.disabled = msgState.sending || locked;
+    hintSendBtn.textContent = msgState.sending ? '보내는 중…' : '전송';
+  }
+  function updateQuotaUi() {
+    var q = state.quota || defaultQuotaObj();
+    if (quotaAdminBadge) {
+      quotaAdminBadge.textContent = '🛡️ 관리자 문의권: ' + q.adminQuota + '회';
+      quotaAdminBadge.classList.toggle('is-zero', !(q.adminQuota > 0));
+    }
+    if (quotaTeamBadge) {
+      quotaTeamBadge.textContent = '📡 팀 간 소통권: ' + q.teamQuota + '회';
+      quotaTeamBadge.classList.toggle('is-zero', !(q.teamQuota > 0));
+    }
+    var ch = msgState.channel || 'admin';
+    var locked = quotaLockedForChannel(ch);
+    if (quotaLimitNote) {
+      quotaLimitNote.hidden = !locked;
+      quotaLimitNote.textContent = locked ? quotaLimitMessage(ch) : '';
+    }
+    if (hintInput) hintInput.disabled = locked;
+    if (hintQuickRow) {
+      Array.prototype.forEach.call(hintQuickRow.querySelectorAll('.hint-quick-chip, [data-quick]'), function (b) {
+        b.disabled = locked;
+        b.classList.toggle('is-locked', locked);
+      });
+    }
+    if (chatPhotoBtn) {
+      chatPhotoBtn.disabled = locked || !!chatUploading;
+      chatPhotoBtn.classList.toggle('is-locked', locked || (ch === 'admin'));
+    }
+    if (chatVoiceBtn && !voice.recording) {
+      chatVoiceBtn.disabled = locked || !!voice.busy;
+      chatVoiceBtn.classList.toggle('is-locked', locked || (ch === 'admin'));
+    }
+    refreshHintSendBtn();
+  }
+
+  /* 힌트 첫 해금 성공 시 문의권·소통권 +1 (서버 우선 · 구버전 서버/로컬은 로컬 상태로 대체) */
+  async function grantHintUnlockQuota(code) {
+    var team = state.team;
+    if (!team) return { ok: false, granted: false };
+    if (APPS_SCRIPT_URL) {
+      var out = null, netErr = false;
+      try {
+        var res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST', redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'unlockHint', team: team, code: code, ts: Date.now() })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        var txt = await res.text();
+        try { out = JSON.parse(txt); } catch (e) { out = null; }
+      } catch (e) { netErr = true; }
+      if (!netErr && out && out.ok) {
+        if (out.quota) applyQuota(out.quota);
+        return { ok: true, granted: out.alreadyUnlocked !== true, quota: out.quota };
+      }
+      // 구버전 Apps Script(unknown action) 또는 네트워크 오류 → 로컬 상태로 대체
+      if (!netErr && !(out && out.error && String(out.error).indexOf('unknown action') >= 0)) {
+        return { ok: false, granted: false };
+      }
+    }
+    var r = mutateLocalQuota(team, function (q) {
+      if (q.unlockedHints.indexOf(code) >= 0) return false;
+      q.unlockedHints.push(code);
+      q.adminQuota = Math.min(QUOTA_MAX, q.adminQuota + 1);
+      q.teamQuota = Math.min(QUOTA_MAX, q.teamQuota + 1);
+      return true;
+    });
+    return { ok: true, local: true, granted: !!r.result, quota: r.quota };
+  }
+
+  /* ───── 🎟️ 보충 QR 2종 (M4A9Q1 · T6C8P2) — 팀당 1회 ───── */
+  function bonusQuotaSummaryHtml() {
+    var q = state.quota || defaultQuotaObj();
+    return '<div class="bonus-quota-summary">' +
+      '<span>🛡️ 관리자 문의권: ' + q.adminQuota + '회</span>' +
+      '<span>📡 팀 간 소통권: ' + q.teamQuota + '회</span>' +
+      '</div>';
+  }
+  function renderBonusQrCard(code, mode, detail) {
+    var B = BONUS_QRS[code];
+    if (!B) return;
+    var teamCls = B.kind === 'team' ? ' is-team' : '';
+    var body = '';
+    if (mode === 'ok') {
+      body = '<div class="card bonus-qr-card is-ok' + teamCls + '">' +
+        '<div class="card-head"><span class="qr-chip">QR #' + esc(code) + '</span><span class="dept-tag">보충 QR</span></div>' +
+        '<div class="big-emoji" aria-hidden="true">' + B.emoji + '</div>' +
+        '<p class="kicker">보충 QR 사용 완료!</p>' +
+        '<h2>' + esc(B.title) + '</h2>' +
+        '<div class="unlock-banner">' + esc(B.after) + '</div>' +
+        '<p class="lead">' + esc(B.desc) + '</p>' +
+        bonusQuotaSummaryHtml() +
+        '<p class="note">이 보충 QR은 이 팀에서 이미 사용했어요 · 팀당 1회만 충전됩니다.</p>' +
+        '</div>';
+    } else if (mode === 'used') {
+      body = '<div class="card bonus-qr-card is-used' + teamCls + '">' +
+        '<div class="card-head"><span class="qr-chip">QR #' + esc(code) + '</span><span class="dept-tag">보충 QR</span></div>' +
+        '<div class="big-emoji" aria-hidden="true">🔁</div>' +
+        '<p class="kicker">보충 QR 다시 찍음</p>' +
+        '<h2>이미 사용한 보충 QR이에요</h2>' +
+        '<p class="lead">' + esc(B.label) + ' 은(는) 이 팀에서 이미 1번 사용했어요.<br>보충 QR은 팀당 1회만 사용할 수 있어요.</p>' +
+        bonusQuotaSummaryHtml() +
+        '</div>';
+    } else if (mode === 'error') {
+      body = '<div class="card bonus-qr-card is-used' + teamCls + '">' +
+        '<div class="card-head"><span class="qr-chip">QR #' + esc(code) + '</span><span class="dept-tag">보충 QR</span></div>' +
+        '<div class="big-emoji" aria-hidden="true">⚠️</div>' +
+        '<p class="kicker">보충 QR 처리 실패</p>' +
+        '<h2>' + esc(B.label) + '</h2>' +
+        '<p class="lead">보충 QR을 처리하지 못했어요. 잠시 후 다시 찍어 주세요.</p>' +
+        (detail ? '<p class="note">' + esc(detail) + '</p>' : '') +
+        '</div>';
+    } else {
+      body = '<div class="card bonus-qr-card' + teamCls + '">' +
+        '<div class="big-emoji" aria-hidden="true">' + B.emoji + '</div>' +
+        '<p class="kicker">보충 QR 확인 중…</p>' +
+        '<h2>' + esc(B.label) + '</h2>' +
+        '</div>';
+    }
+    resultCard.innerHTML = body;
+  }
+  async function openBonusQr(code) {
+    var B = BONUS_QRS[code];
+    var team = state.team;
+    if (!B || !team) return;
+    setSendStatus('', '');
+    renderBonusQrCard(code, 'pending', '');
+    if (APPS_SCRIPT_URL) {
+      var out = null, netErr = '';
+      try {
+        var res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST', redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'bonusQr', team: team, code: code, ts: Date.now() })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        var txt = await res.text();
+        try { out = JSON.parse(txt); } catch (e) { out = null; }
+      } catch (e) { netErr = (e && e.message) || '네트워크'; }
+      if (out && out.ok) {
+        if (out.quota) applyQuota(out.quota);
+        vibrate([60, 50, 120]);
+        renderBonusQrCard(code, 'ok', '');
+        return;
+      }
+      if (out && out.error === 'already_used') {
+        if (out.quota) applyQuota(out.quota);
+        renderBonusQrCard(code, 'used', '');
+        return;
+      }
+      // 구버전 Apps Script(unknown action)면 아래 로컬 상태 처리로 대체
+      var unknownAction = !!(out && out.error && String(out.error).indexOf('unknown action') >= 0);
+      if (!unknownAction) {
+        renderBonusQrCard(code, 'error', netErr || (out && out.error) || '서버 오류');
+        return;
+      }
+    }
+    // 로컬 테스트 모드 / 구버전 서버 대체
+    var r = mutateLocalQuota(team, function (q) {
+      if (q.usedBonusQrs.indexOf(code) >= 0) return 'used';
+      q.usedBonusQrs.push(code);
+      if (B.kind === 'admin') q.adminQuota = Math.min(QUOTA_MAX, q.adminQuota + 1);
+      else q.teamQuota = Math.min(QUOTA_MAX, q.teamQuota + 1);
+      return 'ok';
+    });
+    if (r.result === 'used') { renderBonusQrCard(code, 'used', ''); return; }
+    vibrate([60, 50, 120]);
+    renderBonusQrCard(code, 'ok', '');
+  }
+
   var msgState = {
     open: false,
     sending: false,
@@ -3935,8 +4251,8 @@ body.is-locked { overflow: hidden; }
 
   function fetchTeamMessages() {
     var team = state.team;
-    if (!team || !TEAMS[team]) return Promise.resolve([]);
-    if (!APPS_SCRIPT_URL) return Promise.resolve(readLocalMessages(team));
+    if (!team || !TEAMS[team]) return Promise.resolve({ messages: [], quota: null });
+    if (!APPS_SCRIPT_URL) return Promise.resolve({ messages: readLocalMessages(team), quota: readLocalTeamQuota(team) });
     var url = APPS_SCRIPT_URL + '?action=teamMessages&team=' + encodeURIComponent(team) + '&t=' + Date.now();
     return fetch(url, { cache: 'no-store' }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -3945,9 +4261,12 @@ body.is-locked { overflow: hidden; }
       var data = JSON.parse(txt);
       if (!data || !data.ok || !Array.isArray(data.messages)) throw new Error('bad response');
       // 서버가 이미 우리 팀 범위만 골라 주지만, 한 번 더 확인 (제3의 팀 교신은 절대 받지 않는다)
-      return normalizeMessages(data.messages.filter(function (m) {
-        return messageVisibleToTeam(m, team);
-      }));
+      return {
+        messages: normalizeMessages(data.messages.filter(function (m) {
+          return messageVisibleToTeam(m, team);
+        })),
+        quota: data.quota || null
+      };
     });
   }
 
@@ -4194,6 +4513,7 @@ body.is-locked { overflow: hidden; }
       chatVoiceBtn.classList.toggle('is-muted', isAdmin);
       chatVoiceBtn.title = isAdmin ? '무전은 팀 간 교신 채널에서만 보낼 수 있어요' : '무전 녹음';
     }
+    updateQuotaUi();
   }
 
   /* 팀별 메시지·전체 공지·팀 간 교신 모두 하단 💬 메시지 탭과 채널 버튼의 빨간 안 읽음 뱃지로 표시
@@ -4381,9 +4701,11 @@ body.is-locked { overflow: hidden; }
     if (typeof document !== 'undefined' && document.hidden) return Promise.resolve();
     var teamAtStart = state.team;
     msgState.polling = true;
-    return fetchTeamMessages().then(function (list) {
+    return fetchTeamMessages().then(function (res) {
       msgState.polling = false;
       if (state.team !== teamAtStart) return;  // 그사이 팀이 바뀌었으면 버림
+      var list = Array.isArray(res) ? res : ((res && res.messages) || []);
+      if (res && !Array.isArray(res) && res.quota) applyQuota(res.quota);
       applyMessages(list);
     }).catch(function () {
       msgState.polling = false;   // 네트워크 오류는 조용히 넘어가고 다음 폴링에 다시 시도
@@ -4400,6 +4722,7 @@ body.is-locked { overflow: hidden; }
     hideAllNoticePopup();
     state.teamEvents = [];
     state.mediaAwardPoints = 0;
+    state.quota = state.team ? readLocalTeamQuota(state.team) : defaultQuotaObj();
     if (teamScoreNum) teamScoreNum.textContent = '—';
     if (hintMsgList) hintMsgList.innerHTML = '';
     if (hintMsgEmpty) hintMsgEmpty.hidden = false;
@@ -4409,6 +4732,7 @@ body.is-locked { overflow: hidden; }
     }
     renderChannelBar();
     updateUnreadUi();
+    updateQuotaUi();
     if (state.team) { pollMessages(); pollTeamState(); }
   }
 
@@ -4503,6 +4827,7 @@ body.is-locked { overflow: hidden; }
           gameDurationSec: lg.gameDurationSec,
           mediaAwardPoints: mediaAwardPoints,
           resetTs: 0,
+          quota: readLocalTeamQuota(team),
           ts: Date.now()
         };
       });
@@ -4521,6 +4846,7 @@ body.is-locked { overflow: hidden; }
         gameDurationSec: g.gameDurationSec,
         mediaAwardPoints: Number(data.mediaAwardPoints) || 0,
         resetTs: Number(data.resetTs) || 0,
+        quota: data.quota || null,
         ts: Number(data.ts) || Date.now()
       };
     });
@@ -4584,6 +4910,9 @@ body.is-locked { overflow: hidden; }
     state.currentSpot = null;
     state.currentEventId = null;
     state.currentTreasureStatus = '';
+    state.quota = defaultQuotaObj();
+    if (state.team) writeLocalTeamQuota(state.team, state.quota);
+    updateQuotaUi();
     mapRenderKey = '';
     renderHistory();
     renderMap(true);
@@ -4617,6 +4946,7 @@ body.is-locked { overflow: hidden; }
       state.game.gameDurationSec = g.gameDurationSec;
       state.mediaAwardPoints = Number(res.mediaAwardPoints) || 0;
       if (res.ts) state.game.clockOffset = Number(res.ts) - Date.now();
+      if (res.quota) applyQuota(res.quota);
       updateTimerUi();
     } else {
       state.mediaAwardPoints = 0;
@@ -5057,12 +5387,6 @@ body.is-locked { overflow: hidden; }
     if (hintCount) hintCount.textContent = String((hintInput.value || '').length) + '/' + MSG_MAX_LEN;
   }
 
-  function refreshHintSendBtn() {
-    if (!hintSendBtn) return;
-    hintSendBtn.disabled = msgState.sending;
-    hintSendBtn.textContent = msgState.sending ? '보내는 중…' : '전송';
-  }
-
   function setVoiceStatus(msg, kind) {
     if (!voiceStatus) return;
     if (!msg) { voiceStatus.hidden = true; voiceStatus.textContent = ''; voiceStatus.className = 'hint-compose-note'; return; }
@@ -5083,6 +5407,13 @@ body.is-locked { overflow: hidden; }
 
   async function sendParticipantMessage(text) {
     if (!state.team || msgState.sending) return;
+    var ch = msgState.channel || 'admin';
+    var isAdminCh = ch === 'admin';
+    if (quotaLockedForChannel(ch)) {
+      setHintStatus(quotaLimitMessage(ch), 'error');
+      updateQuotaUi();
+      return;
+    }
     var t = String(text == null ? '' : text).replace(/\r\n/g, '\n').replace(/^\s+|\s+$/g, '');
     if (!t) { setHintStatus('메시지를 입력해 주세요.', 'error'); return; }
     if (t.length > MSG_MAX_LEN) { setHintStatus('메시지는 500자까지 보낼 수 있어요.', 'error'); return; }
@@ -5090,8 +5421,6 @@ body.is-locked { overflow: hidden; }
     refreshHintSendBtn();
     setHintStatus('');
     var ts = Date.now();
-    var ch = msgState.channel || 'admin';
-    var isAdminCh = ch === 'admin';
     var msg = isAdminCh
       ? { id: 'g' + ts.toString(36) + '-' + Math.random().toString(36).slice(2, 8), ts: ts, iso: new Date(ts).toISOString(), team: state.team, sender: 'participant', text: t, msgType: 'text' }
       : { id: 'g' + ts.toString(36) + '-' + Math.random().toString(36).slice(2, 8), ts: ts, iso: new Date(ts).toISOString(), team: state.team, sender: 'team', fromTeam: state.team, toTeam: ch, msgType: 'text', text: t };
@@ -5110,10 +5439,21 @@ body.is-locked { overflow: hidden; }
         var out = null;
         try { out = JSON.parse(txt); } catch (e) { out = null; }
         if (!out || !out.ok) {
-          throw new Error(chatSendErrorText((out && out.error) || 'server error'));
+          var ec = (out && out.error) || 'server error';
+          if (ec === 'quota_exceeded') {
+            if (out && out.quota) applyQuota(out.quota);
+            var qe = new Error(quotaLimitMessage(ch));
+            qe.quotaExceeded = true;
+            throw qe;
+          }
+          throw new Error(chatSendErrorText(ec));
         }
+        // 새 서버는 차감된 quota 를 돌려준다 · 구버전 서버(quota 없음)는 로컬에서 차감
+        if (out.quota) applyQuota(out.quota);
+        else deductQuotaLocally(isAdminCh ? 'admin' : 'team');
       } else {
         appendLocalMessage(msg);
+        deductQuotaLocally(isAdminCh ? 'admin' : 'team');
       }
       hintInput.value = '';
       updateHintCount();
@@ -5121,12 +5461,27 @@ body.is-locked { overflow: hidden; }
       msgState.renderKey = '';
       await pollMessages();
     } catch (err) {
-      var m = (err && err.message) || '네트워크';
-      setHintStatus('전송에 실패했어요. 잠시 후 다시 시도해 주세요. (' + m + ')', 'error');
+      if (err && err.quotaExceeded) {
+        setHintStatus(err.message, 'error');
+      } else {
+        var m = (err && err.message) || '네트워크';
+        setHintStatus('전송에 실패했어요. 잠시 후 다시 시도해 주세요. (' + m + ')', 'error');
+      }
     } finally {
       msgState.sending = false;
       refreshHintSendBtn();
+      updateQuotaUi();
     }
+  }
+
+  /* 구버전 서버/로컬 모드에서 성공한 전송 1건을 로컬 quota 에서 차감 */
+  function deductQuotaLocally(kind) {
+    if (!state.team) return;
+    mutateLocalQuota(state.team, function (q) {
+      if (kind === 'admin') q.adminQuota = Math.max(0, q.adminQuota - 1);
+      else q.teamQuota = Math.max(0, q.teamQuota - 1);
+      return q;
+    });
   }
 
   /* ══════════════════════════════════════════════════════════════════════
@@ -5139,6 +5494,11 @@ body.is-locked { overflow: hidden; }
     var ch = msgState.channel || 'admin';
     if (ch === 'admin') {
       setHintStatus('사진·무전은 팀 간 교신 채널에서 보낼 수 있어요. 진행자에게는 📸 미션 사진·동영상 올리기를 이용해 주세요.', 'error');
+      return;
+    }
+    if (quotaLockedForChannel(ch)) {
+      setHintStatus(quotaLimitMessage(ch), 'error');
+      updateQuotaUi();
       return;
     }
     if (voice.recording) { setHintStatus('녹음 중에는 사진을 보낼 수 없어요.', 'error'); return; }
@@ -5189,23 +5549,37 @@ body.is-locked { overflow: hidden; }
         var txt = await res.text();
         var out = null;
         try { out = JSON.parse(txt); } catch (e) { out = null; }
-        if (!out || !out.ok) throw new Error(chatSendErrorText((out && out.error) || 'server error'));
+        if (!out || !out.ok) {
+          var ec = (out && out.error) || 'server error';
+          if (ec === 'quota_exceeded') {
+            if (out && out.quota) applyQuota(out.quota);
+            var qe = new Error(quotaLimitMessage(ch));
+            qe.quotaExceeded = true;
+            throw qe;
+          }
+          throw new Error(chatSendErrorText(ec));
+        }
         if (out.mediaId) msg.mediaId = String(out.mediaId);
+        if (out.quota) applyQuota(out.quota);
+        else deductQuotaLocally('team');
       } else {
         chatMediaCache[msg.mediaId] = { src: dataUrl };
         var saved = false;
         try { await idbPutChatMedia(msg.mediaId, { id: msg.mediaId, dataUrl: dataUrl, mime: 'image/jpeg', ts: ts }); saved = true; } catch (e) { saved = false; }
         if (!saved) msg.dataUrl = dataUrl;
         appendLocalMessage(msg);
+        deductQuotaLocally('team');
       }
       setHintStatus('📷 ' + (TEAMS[ch] || ch) + '에게 사진을 보냈어요!', 'ok');
       msgState.renderKey = '';
       await pollMessages();
     } catch (err) {
-      setHintStatus('사진 전송에 실패했어요. ' + ((err && err.message) || '다시 시도해 주세요.'), 'error');
+      if (err && err.quotaExceeded) setHintStatus(err.message, 'error');
+      else setHintStatus('사진 전송에 실패했어요. ' + ((err && err.message) || '다시 시도해 주세요.'), 'error');
     } finally {
       chatUploading = false;
-      if (chatPhotoBtn) chatPhotoBtn.disabled = false;
+      if (chatPhotoBtn) chatPhotoBtn.disabled = quotaLockedForChannel(msgState.channel || 'admin');
+      updateQuotaUi();
     }
   }
 
@@ -5248,6 +5622,11 @@ body.is-locked { overflow: hidden; }
     var ch = msgState.channel || 'admin';
     if (ch === 'admin') {
       setVoiceStatus('무전은 팀 간 교신 채널에서 보낼 수 있어요. 진행자에게는 글로 보내 주세요.', 'error');
+      return;
+    }
+    if (quotaLockedForChannel(ch)) {
+      setVoiceStatus(quotaLimitMessage(ch), 'error');
+      updateQuotaUi();
       return;
     }
     if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
@@ -5395,6 +5774,11 @@ body.is-locked { overflow: hidden; }
   async function sendVoiceBlob(blob, mime, durSec) {
     var ch = msgState.channel || 'admin';
     if (ch === 'admin') throw new Error('무전은 팀 간 교신 채널에서 보낼 수 있어요.');
+    if (quotaLockedForChannel(ch)) {
+      var qe0 = new Error(quotaLimitMessage(ch));
+      qe0.quotaExceeded = true;
+      throw qe0;
+    }
     if (blob.size > CHAT_MEDIA_MAX_BYTES) throw new Error('무전이 너무 커요.');
     var ts = Date.now();
     var suffix = ts.toString(36) + '-' + Math.random().toString(36).slice(2, 8);
@@ -5420,8 +5804,19 @@ body.is-locked { overflow: hidden; }
       var txt = await res.text();
       var out = null;
       try { out = JSON.parse(txt); } catch (e) { out = null; }
-      if (!out || !out.ok) throw new Error(chatSendErrorText((out && out.error) || 'server error'));
+      if (!out || !out.ok) {
+        var ec = (out && out.error) || 'server error';
+        if (ec === 'quota_exceeded') {
+          if (out && out.quota) applyQuota(out.quota);
+          var qe = new Error(quotaLimitMessage(ch));
+          qe.quotaExceeded = true;
+          throw qe;
+        }
+        throw new Error(chatSendErrorText(ec));
+      }
       if (out.mediaId) msg.mediaId = String(out.mediaId);
+      if (out.quota) applyQuota(out.quota);
+      else deductQuotaLocally('team');
     } else {
       var dataUrl = 'data:' + mime + ';base64,' + b64;
       chatMediaCache[msg.mediaId] = { src: dataUrl };
@@ -5438,6 +5833,7 @@ body.is-locked { overflow: hidden; }
         } catch (e) {}
       }
       appendLocalMessage(msg);
+      deductQuotaLocally('team');
     }
     setVoiceStatus('🎙️ ' + (TEAMS[ch] || ch) + '에게 무전을 보냈어요! (' + fmtVoiceDur(durSec) + ')', 'ok');
     msgState.renderKey = '';
@@ -5468,10 +5864,12 @@ body.is-locked { overflow: hidden; }
       var durSec = Math.max(1, Math.round((converted ? converted.durationSec : elapsed) * 10) / 10);
       await sendVoiceBlob(blob, outMime, durSec);
     } catch (err) {
-      setVoiceStatus('무전 전송에 실패했어요. ' + ((err && err.message) || '다시 시도해 주세요.'), 'error');
+      if (err && err.quotaExceeded) setVoiceStatus(err.message, 'error');
+      else setVoiceStatus('무전 전송에 실패했어요. ' + ((err && err.message) || '다시 시도해 주세요.'), 'error');
     } finally {
       voice.busy = false;
-      if (chatVoiceBtn) chatVoiceBtn.disabled = false;
+      if (chatVoiceBtn) chatVoiceBtn.disabled = quotaLockedForChannel(msgState.channel || 'admin');
+      updateQuotaUi();
     }
   }
 
@@ -5623,6 +6021,7 @@ body.is-locked { overflow: hidden; }
     if (ev.key === LOCAL_MESSAGES_KEY) pollMessages();
     if (ev.key === LOCAL_EVENTS_KEY) pollTeamState();
     if (ev.key === GAME_LOCAL_KEY) pollTeamState();
+    if (ev.key === LOCAL_QUOTAS_KEY) pollTeamState();
   });
 
   /* ══════════════════════════════════════════════════════════════════════

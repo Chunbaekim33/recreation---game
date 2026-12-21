@@ -40,16 +40,25 @@
  *                                (드라이브 파일은 휴지통으로 + Media 시트 행 삭제)
  *   · doPost action='msgSend'  : 메시지 기록 (Messages 시트 · 새 열은 자동 추가되어 구버전 시트와 호환)
  *                                · sender='participant' : team(team1~team3) + text(최대 500자)  [우리 팀 ↔ 관리자]
- *                                · sender='admin'       : PIN 필수! team(team1~team3|all) + text [진행자 답장·전체 공지]
+ *                                    → 관리자 문의권(adminQuota) 1회 차감. 0회면 { ok:false, error:'quota_exceeded', quota }
+ *                                · sender='admin'       : PIN 필수! team(team1~team3|all) + text [진행자 답장·전체 공지] (차감 없음)
  *                                · sender='team'        : 팀 간 1:1 비밀 교신 (PIN 불필요)
  *                                    fromTeam → toTeam (team1~team3, 서로 다른 팀) + msgType('text'|'photo'|'voice')
+ *                                    → 팀 간 소통권(teamQuota) 1회 차감. 0회면 { ok:false, error:'quota_exceeded', quota }
  *                                    · text  : text(최대 500자)
  *                                    · photo : data(base64 리사이즈 JPEG, 최대 5MB) + mime
  *                                    · voice : data(base64 오디오, 최대 5MB) + mime + durationSec(최대 60초)
  *                                    사진·무전 파일은 드라이브 폴더에 저장하고 ChatMedia 시트에 기록하며,
  *                                    Messages 시트 행에는 mediaId·mime·durationSec·size·filename 만 남긴다.
+ *   · doPost action='unlockHint' : 방탈출 힌트(#1 H7K2M4 · #2 P3R8N6 · #3 K5N8T3)를 처음 해금하면
+ *                                    adminQuota +1 · teamQuota +1 (이미 해금한 힌트는 중복 충전 없음)
+ *   · doPost action='bonusQr'   : 보충 QR M4A9Q1(🛡️ 관리자 문의권 +1) · T6C8P2(📡 팀 간 소통권 +1)
+ *                                    팀당 1회만 충전 (이미 사용한 코드는 { ok:false, error:'already_used', quota })
+ *   · doPost action='adjustQuota': 관리자(PIN)가 팀의 문의권/소통권을 수동 +1/-1 조절
+ *                                    (team + kind:'admin'|'team' + delta)
+ *   · Quotas 시트             : 팀별 adminQuota(기본 2) · teamQuota(기본 1) · unlockedHints · usedBonusQrs 저장
  *   · doGet  pin=...           : PIN 이 맞을 때만 이벤트·미디어·메시지 목록 반환
- *        · action=poll(기본)  → { events, media, messages }  (messages 에 팀 간 교신도 포함 — 관리자 모니터링용)
+ *        · action=poll(기본)  → { events, media, messages, quotas }  (messages 에 팀 간 교신도 포함 — 관리자 모니터링용)
  *        · action=events      → { events }
  *        · action=media       → { media }
  *        · action=messages    → { messages }
@@ -58,7 +67,7 @@
  *        → 그 파일이 오간 두 팀(fromTeam / toTeam) 중 하나이거나 관리자 PIN 이 맞을 때만 base64 로 반환.
  *          제3의 팀에게는 절대 반환하지 않습니다. (모바일 브라우저에서 바로 재생/표시되도록 data URL 용)
  *   · doGet  action=teamMessages&team=team1|team2|team3 : (참가자용 · PIN 불필요)
- *        → 그 팀이 볼 수 있는 메시지만 반환:
+ *        → 그 팀이 볼 수 있는 메시지 + 그 팀의 문의권/소통권(quota) 반환:
  *          ① 관리자↔우리 팀(team === team) · 전체 공지(team === 'all')
  *          ② 우리 팀 ↔ 다른 팀 1:1 교신(fromTeam === team 또는 toTeam === team)
  *          제3의 팀끼리 오간 교신·다른 팀 메시지·이벤트·미디어는 절대 반환하지 않습니다.
@@ -81,6 +90,7 @@ var EVENTS_SHEET_NAME = 'Events';
 var MEDIA_SHEET_NAME = 'Media';
 var MESSAGES_SHEET_NAME = 'Messages';
 var CHAT_MEDIA_SHEET_NAME = 'ChatMedia';        // 팀 간 1:1 교신의 사진·무전 파일 기록
+var QUOTAS_SHEET_NAME = 'Quotas';               // 팀별 관리자 문의권·팀 간 소통권·힌트 해금·보충 QR 사용 기록
 var SETTINGS_SHEET_NAME = 'Settings';           // 게임 타이머 설정(gameStartTs·gameDurationSec) 저장
 var MEDIA_FOLDER_NAME = '레크레이션_인증미디어'; // 사진·동영상이 저장될 내 드라이브 폴더(비공개)
 var DEFAULT_GAME_DURATION_SEC = 900;            // 15분 게임 타이머(초)
@@ -90,6 +100,10 @@ var MAX_MESSAGE_LEN = 500;                     // 힌트 요청·메시지 1건 
 var MAX_CHAT_MEDIA_BYTES = 5 * 1024 * 1024;    // 팀 간 교신 사진·무전 1건 최대 용량 (약 5MB)
 var MAX_VOICE_SEC = 60;                        // 무전(보이스) 최대 길이(초) — 화면에서는 15초 권장
 var MESSAGE_TEAMS = ['team1', 'team2', 'team3']; // 메시지를 주고받을 수 있는 팀
+var DEFAULT_ADMIN_QUOTA = 2;                    // 팀별 관리자 문의권 초기값
+var DEFAULT_TEAM_QUOTA = 1;                     // 팀별 팀 간 소통권 초기값
+var HINT_CODES = ['H7K2M4', 'P3R8N6', 'K5N8T3']; // 힌트 해금 시 문의권·소통권 +1 대상
+var BONUS_QR_KINDS = { 'M4A9Q1': 'admin', 'T6C8P2': 'team' }; // 보충 QR 2종 (팀당 1회)
 
 var EVENT_HEADERS = [
   'id', 'ts', 'iso', 'team', 'teamName', 'dept', 'deptName',
@@ -109,6 +123,7 @@ var CHAT_MEDIA_HEADERS = [
   'id', 'ts', 'iso', 'fromTeam', 'toTeam', 'kind', 'mime', 'filename', 'size',
   'durationSec', 'fileId', 'driveUrl'
 ];
+var QUOTA_HEADERS = ['team', 'adminQuota', 'teamQuota', 'unlockedHints', 'usedBonusQrs', 'updatedAt'];
 var SETTINGS_HEADERS = ['key', 'value', 'updatedAt'];
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -125,7 +140,7 @@ function doGet(e) {
       if (MESSAGE_TEAMS.indexOf(team) < 0) {
         return jsonOut_({ ok: false, error: 'invalid team' });
       }
-      return jsonOut_({ ok: true, ts: Date.now(), messages: getTeamMessages_(team) });
+      return jsonOut_({ ok: true, ts: Date.now(), messages: getTeamMessages_(team), quota: getTeamQuota_(team) });
     }
 
     // 참가자용 — PIN 없이 해당 팀 이벤트의 최소 상태 + 게임 타이머만 반환 (보물 승인 여부·우리 팀 점수·남은 시간용)
@@ -143,7 +158,8 @@ function doGet(e) {
         mediaAwardPoints: getTeamMediaAwardPoints_(stTeam),
         gameStartTs: stGame.teamTimers[stTeam] || 0,
         gameDurationSec: stGame.gameDurationSec,
-        resetTs: stGame.resetTs
+        resetTs: stGame.resetTs,
+        quota: getTeamQuota_(stTeam)
       });
     }
 
@@ -184,6 +200,9 @@ function doGet(e) {
     if (action === 'messages') {
       return jsonOut_({ ok: true, messages: getMessages_() });
     }
+    if (action === 'quotas') {
+      return jsonOut_({ ok: true, quotas: getAllTeamQuotas_() });
+    }
     if (action === 'mediaBlob') {
       var id = String(p.id || '');
       if (!id) return jsonOut_({ ok: false, error: 'missing id' });
@@ -209,6 +228,7 @@ function doGet(e) {
         events: getEvents_(),
         media: getMedia_(),
         messages: getMessages_(),
+        quotas: getAllTeamQuotas_(),
         teamTimers: pollGame.teamTimers,
         gameStartTs: Math.max(pollGame.teamTimers.team1 || 0, pollGame.teamTimers.team2 || 0, pollGame.teamTimers.team3 || 0),
         gameDurationSec: pollGame.gameDurationSec,
@@ -252,6 +272,18 @@ function doPost(e) {
     if (action === 'msgSend') {
       if (String(body.sender || '') === 'team') return handleTeamChatSend_(body);
       return handleMessageSend_(body);
+    }
+    if (action === 'unlockHint') {
+      return handleUnlockHint_(body);
+    }
+    if (action === 'bonusQr') {
+      return handleBonusQr_(body);
+    }
+    if (action === 'adjustQuota') {
+      if (String(body.pin || '') !== ADMIN_PIN) {
+        return jsonOut_({ ok: false, error: 'unauthorized' });
+      }
+      return handleAdjustQuota_(body);
     }
     if (action === 'eventReview') {
       if (String(body.pin || '') !== ADMIN_PIN) {
@@ -406,6 +438,7 @@ function handleResetAll_() {
     var mediaCleared = clearSheetRows_(getSheet_(MEDIA_SHEET_NAME, MEDIA_HEADERS));
     var messagesCleared = clearSheetRows_(getMessagesSheet_());
     var chatMediaCleared = clearSheetRows_(getSheet_(CHAT_MEDIA_SHEET_NAME, CHAT_MEDIA_HEADERS));
+    var quotasCleared = clearSheetRows_(getSheet_(QUOTAS_SHEET_NAME, QUOTA_HEADERS));
 
     var filesCleared = 0;
     var folder = findMediaFolder_();
@@ -432,7 +465,7 @@ function handleResetAll_() {
 
     return jsonOut_({
       ok: true,
-      cleared: { events: eventsCleared, media: mediaCleared, messages: messagesCleared, chatMedia: chatMediaCleared, files: filesCleared },
+      cleared: { events: eventsCleared, media: mediaCleared, messages: messagesCleared, chatMedia: chatMediaCleared, files: filesCleared, quotas: quotasCleared },
       resetTs: resetTs,
       ts: resetTs
     });
@@ -652,12 +685,28 @@ function handleMessageSend_(body) {
 
   var lock = LockService.getScriptLock();
   lock.waitLock(15000);
+  var outQuota = null;
   try {
-    appendMessageRow_(sheet, rec);
+    // 참가자가 관리자 채널로 보내는 메시지는 관리자 문의권(adminQuota) 1회 차감 — 0회면 기록하지 않고 거부
+    // (관리자가 보내는 답장·전체 공지는 차감하지 않는다)
+    if (sender === 'participant') {
+      var q = getTeamQuota_(team);
+      if (!(q.adminQuota > 0)) {
+        return jsonOut_({ ok: false, error: 'quota_exceeded', quota: q });
+      }
+      appendMessageRow_(sheet, rec);
+      q.adminQuota = Math.max(0, q.adminQuota - 1);
+      saveTeamQuota_(q);
+      outQuota = q;
+    } else {
+      appendMessageRow_(sheet, rec);
+    }
   } finally {
     lock.releaseLock();
   }
-  return jsonOut_({ ok: true, id: id, ts: ts, team: team, sender: sender });
+  var outMsg = { ok: true, id: id, ts: ts, team: team, sender: sender };
+  if (outQuota) outMsg.quota = outQuota;
+  return jsonOut_(outMsg);
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -681,6 +730,12 @@ function handleTeamChatSend_(body) {
   var msgType = String(body.msgType || 'text').toLowerCase();
   if (msgType !== 'text' && msgType !== 'photo' && msgType !== 'voice') {
     return jsonOut_({ ok: false, error: 'invalid msgType' });
+  }
+
+  // 빠른 실패: 팀 간 소통권이 0회면 본문 검증·파일 저장 전에 거부
+  var preQuota = getTeamQuota_(fromTeam);
+  if (!(preQuota.teamQuota > 0)) {
+    return jsonOut_({ ok: false, error: 'quota_exceeded', quota: preQuota });
   }
 
   var ts = toNumber_(body.ts, Date.now());
@@ -757,7 +812,16 @@ function handleTeamChatSend_(body) {
 
   var lock = LockService.getScriptLock();
   lock.waitLock(15000);
+  var outQuota = null;
   try {
+    // 잠금 안에서 잔여 횟수를 다시 확인 — 0회면 저장하지 않고 거부(방금 만든 사진·무전 파일은 휴지통으로)
+    var q = getTeamQuota_(fromTeam);
+    if (!(q.teamQuota > 0)) {
+      if (media && media.fileId) {
+        try { DriveApp.getFileById(media.fileId).setTrashed(true); } catch (ignore) {}
+      }
+      return jsonOut_({ ok: false, error: 'quota_exceeded', quota: q });
+    }
     if (media) {
       var cmSheet = getSheet_(CHAT_MEDIA_SHEET_NAME, CHAT_MEDIA_HEADERS);
       cmSheet.appendRow(CHAT_MEDIA_HEADERS.map(function (h) { return media[h]; }));
@@ -780,11 +844,15 @@ function handleTeamChatSend_(body) {
       filename: text_(media ? media.filename : '')
     };
     appendMessageRow_(sheet, rec);
+    q.teamQuota = Math.max(0, q.teamQuota - 1);
+    saveTeamQuota_(q);
+    outQuota = q;
   } finally {
     lock.releaseLock();
   }
 
   var out = { ok: true, id: msgId, ts: ts, sender: 'team', fromTeam: fromTeam, toTeam: toTeam, msgType: msgType };
+  if (outQuota) out.quota = outQuota;
   if (media) {
     out.mediaId = media.id;
     out.mime = media.mime;
@@ -793,6 +861,90 @@ function handleTeamChatSend_(body) {
     out.filename = media.filename;
   }
   return jsonOut_(out);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   action = unlockHint — 방탈출 힌트(QR #1/#2/#3) 첫 해금 성공 시
+   · 관리자 문의권 +1 · 팀 간 소통권 +1 (같은 힌트를 다시 보내도 중복 충전 없음)
+   ══════════════════════════════════════════════════════════════════════════ */
+function handleUnlockHint_(body) {
+  var team = String(body.team || '');
+  var code = String(body.code || '').toUpperCase();
+  if (MESSAGE_TEAMS.indexOf(team) < 0) return jsonOut_({ ok: false, error: 'invalid team' });
+  if (HINT_CODES.indexOf(code) < 0) return jsonOut_({ ok: false, error: 'invalid code' });
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    var q = getTeamQuota_(team);
+    if (q.unlockedHints.indexOf(code) >= 0) {
+      return jsonOut_({ ok: true, alreadyUnlocked: true, team: team, code: code, quota: q });
+    }
+    q.unlockedHints.push(code);
+    q.adminQuota += 1;
+    q.teamQuota += 1;
+    saveTeamQuota_(q);
+    return jsonOut_({
+      ok: true, alreadyUnlocked: false, team: team, code: code, quota: q,
+      granted: { adminQuota: 1, teamQuota: 1 }
+    });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   action = bonusQr — 보충 QR 2종 (팀당 1회)
+   · M4A9Q1 → 관리자 문의권 +1 · T6C8P2 → 팀 간 소통권 +1
+   ══════════════════════════════════════════════════════════════════════════ */
+function handleBonusQr_(body) {
+  var team = String(body.team || '');
+  var code = String(body.code || '').toUpperCase();
+  if (MESSAGE_TEAMS.indexOf(team) < 0) return jsonOut_({ ok: false, error: 'invalid team' });
+  if (!Object.prototype.hasOwnProperty.call(BONUS_QR_KINDS, code)) {
+    return jsonOut_({ ok: false, error: 'invalid code' });
+  }
+  var kind = BONUS_QR_KINDS[code];
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    var q = getTeamQuota_(team);
+    if (q.usedBonusQrs.indexOf(code) >= 0) {
+      return jsonOut_({ ok: false, error: 'already_used', team: team, code: code, kind: kind, quota: q });
+    }
+    q.usedBonusQrs.push(code);
+    if (kind === 'admin') q.adminQuota += 1;
+    else q.teamQuota += 1;
+    saveTeamQuota_(q);
+    return jsonOut_({
+      ok: true, team: team, code: code, kind: kind, quota: q,
+      granted: kind === 'admin' ? { adminQuota: 1 } : { teamQuota: 1 }
+    });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   action = adjustQuota — 관리자가 팀별 문의권/소통권을 수동 +1 / -1 (PIN 검증은 doPost 에서)
+   ══════════════════════════════════════════════════════════════════════════ */
+function handleAdjustQuota_(body) {
+  var team = String(body.team || '');
+  var kind = String(body.kind || '');
+  var delta = Math.round(toNumber_(body.delta, 0));
+  if (MESSAGE_TEAMS.indexOf(team) < 0) return jsonOut_({ ok: false, error: 'invalid team' });
+  if (kind !== 'admin' && kind !== 'team') return jsonOut_({ ok: false, error: 'invalid kind' });
+  if (!delta) return jsonOut_({ ok: false, error: 'invalid delta' });
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    var q = getTeamQuota_(team);
+    if (kind === 'admin') q.adminQuota = Math.max(0, Math.min(99, q.adminQuota + delta));
+    else q.teamQuota = Math.max(0, Math.min(99, q.teamQuota + delta));
+    saveTeamQuota_(q);
+    return jsonOut_({ ok: true, team: team, kind: kind, delta: delta, quota: q });
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -1108,6 +1260,95 @@ function setSettingValue_(key, value) {
     }
   }
   sheet.appendRow([key, value, now]);
+}
+
+/* ───── Quotas 시트 (팀별 관리자 문의권 · 팀 간 소통권) ───── */
+function getQuotasSheet_() {
+  return getSheet_(QUOTAS_SHEET_NAME, QUOTA_HEADERS);
+}
+
+function parseQuotaList_(v) {
+  var s = String(v == null ? '' : v).trim();
+  if (!s) return [];
+  var out = [];
+  var parts = s.split(',');
+  for (var i = 0; i < parts.length; i++) {
+    var x = String(parts[i] || '').trim().toUpperCase();
+    if (x && out.indexOf(x) < 0) out.push(x);
+  }
+  return out;
+}
+
+function defaultTeamQuota_(team) {
+  return {
+    team: team,
+    adminQuota: DEFAULT_ADMIN_QUOTA,
+    teamQuota: DEFAULT_TEAM_QUOTA,
+    unlockedHints: [],
+    usedBonusQrs: []
+  };
+}
+
+function getTeamQuota_(team) {
+  var out = defaultTeamQuota_(team);
+  var sheet = getQuotasSheet_();
+  var values = sheet.getDataRange().getValues();
+  if (values.length < 2) return out;
+  var headers = values[0].map(function (h) { return String(h || '').trim(); });
+  var cTeam = headers.indexOf('team');
+  if (cTeam < 0) return out;
+  var cAdmin = headers.indexOf('adminQuota');
+  var cTeamQ = headers.indexOf('teamQuota');
+  var cHints = headers.indexOf('unlockedHints');
+  var cBonus = headers.indexOf('usedBonusQrs');
+  for (var r = 1; r < values.length; r++) {
+    if (String(values[r][cTeam] || '') !== team) continue;
+    var aq = toNumber_(values[r][cAdmin], DEFAULT_ADMIN_QUOTA);
+    var tq = toNumber_(values[r][cTeamQ], DEFAULT_TEAM_QUOTA);
+    out.adminQuota = Math.max(0, Math.floor(aq));
+    out.teamQuota = Math.max(0, Math.floor(tq));
+    out.unlockedHints = cHints >= 0 ? parseQuotaList_(values[r][cHints]) : [];
+    out.usedBonusQrs = cBonus >= 0 ? parseQuotaList_(values[r][cBonus]) : [];
+    return out;
+  }
+  return out;
+}
+
+function saveTeamQuota_(q) {
+  var sheet = getQuotasSheet_();
+  var values = sheet.getDataRange().getValues();
+  var headers = values[0].map(function (h) { return String(h || '').trim(); });
+  var rec = {
+    team: String(q.team || ''),
+    adminQuota: Math.max(0, Math.floor(toNumber_(q.adminQuota, 0))),
+    teamQuota: Math.max(0, Math.floor(toNumber_(q.teamQuota, 0))),
+    unlockedHints: (q.unlockedHints || []).join(','),
+    usedBonusQrs: (q.usedBonusQrs || []).join(','),
+    updatedAt: Date.now()
+  };
+  var row = headers.map(function (h) {
+    if (Object.prototype.hasOwnProperty.call(rec, h)) return rec[h];
+    return '';
+  });
+  var cTeam = headers.indexOf('team');
+  if (cTeam >= 0) {
+    for (var r = 1; r < values.length; r++) {
+      if (String(values[r][cTeam] || '') === rec.team) {
+        sheet.getRange(r + 1, 1, 1, row.length).setValues([row]);
+        return q;
+      }
+    }
+  }
+  sheet.appendRow(row);
+  return q;
+}
+
+function getAllTeamQuotas_() {
+  var out = {};
+  for (var i = 0; i < MESSAGE_TEAMS.length; i++) {
+    out[MESSAGE_TEAMS[i]] = getTeamQuota_(MESSAGE_TEAMS[i]);
+  }
+  return out;
 }
 
 function findMediaFolder_() {

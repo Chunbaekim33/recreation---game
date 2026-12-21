@@ -741,6 +741,23 @@ h1 {
 }
 .tc-quiz-box.is-done { border-color: rgba(89, 227, 232, .45); background: rgba(89, 227, 232, .07); color: #d8fbff; }
 .tc-quiz-box b { color: var(--cyan); font-family: var(--font-mono); }
+/* 🎟️ 팀 카드 — 관리자 문의권 · 팀 간 소통권 */
+.tc-quota-box { display: flex; flex-direction: column; gap: 6px; }
+.tc-quota-row {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 8px 10px; border-radius: 12px; border: 1.5px solid var(--line);
+  background: rgba(255, 255, 255, .03); font-size: 12.5px; font-weight: 700;
+}
+.tc-quota-row.quota-admin { border-color: rgba(89, 227, 232, .45); background: rgba(89, 227, 232, .06); }
+.tc-quota-row.quota-team { border-color: rgba(255, 95, 162, .45); background: rgba(255, 95, 162, .06); }
+.tc-quota-row.is-zero { border-color: rgba(255, 130, 147, .65); background: rgba(255, 130, 147, .1); }
+.tc-quota-row .tq-label { flex: 1 1 auto; min-width: 0; }
+.tc-quota-row .tq-val { font-family: var(--font-mono); white-space: nowrap; }
+.tc-quota-row .tq-val b { font-size: 16px; color: var(--amber); }
+.tc-quota-row.is-zero .tq-val b { color: var(--danger); }
+.tc-quota-row .tq-btns { display: flex; gap: 5px; }
+.tc-quota-row .tq-btn { padding: 5px 10px; font-size: 12px; min-width: 38px; }
+.tc-quota-note { margin: 6px 0 0; font-size: 11px; line-height: 1.45; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -976,6 +993,11 @@ h1 {
   /* ⏱️ 15분 게임 타이머 설정 — 로컬 테스트 모드에서는 index.html 과 이 키를 공유 */
   var LOCAL_GAME_KEY = 'recreation_game_settings_local';
   var DEFAULT_GAME_DURATION_SEC = 900;   // 15분
+  /* 🎟️ 관리자 문의권 · 팀 간 소통권 — 로컬 테스트 모드에서는 index.html 과 이 키를 공유 */
+  var LOCAL_QUOTAS_KEY = 'recreation_quotas_local';
+  var DEFAULT_ADMIN_QUOTA = 2;
+  var DEFAULT_TEAM_QUOTA = 1;
+  var QUOTA_MAX = 99;
 
   /* 3팀(1팀~3팀) 운영 — 예전 4·5팀 기록이 시트/로컬에 남아 있어도 아래 TEAMS에 없으면 안전하게 무시한다 */
   var TEAM_IDS = ['team1', 'team2', 'team3'];
@@ -1006,6 +1028,74 @@ h1 {
     '1001': 'H7K2M4', '1002': 'P3R8N6', '9000': 'X9Q5W2',
     '2001': 'G4T7V9', '2002': 'Z8B3L5', '2003': 'C6J9D2'
   };
+
+  /* ══════════════════════════════════════════════════════════════
+     🎟️ 팀별 관리자 문의권(adminQuota) · 팀 간 소통권(teamQuota)
+     · Apps Script 모드: poll 응답의 quotas / action='adjustQuota'(PIN)
+     · 로컬 테스트 모드: localStorage 'recreation_quotas_local' (index.html 과 공유)
+     ══════════════════════════════════════════════════════════════ */
+  function defaultAdminQuota() {
+    return { adminQuota: DEFAULT_ADMIN_QUOTA, teamQuota: DEFAULT_TEAM_QUOTA, unlockedHints: [], usedBonusQrs: [] };
+  }
+  function normalizeAdminQuotaList(arr) {
+    var out = [];
+    if (!Array.isArray(arr)) return out;
+    arr.forEach(function (x) {
+      var c = String(x == null ? '' : x).trim().toUpperCase();
+      if (c && out.indexOf(c) < 0) out.push(c);
+    });
+    return out;
+  }
+  function normalizeAdminQuota(raw) {
+    var d = defaultAdminQuota();
+    if (!raw || typeof raw !== 'object') return d;
+    var aq = Number(raw.adminQuota), tq = Number(raw.teamQuota);
+    d.adminQuota = (isFinite(aq) && aq >= 0) ? Math.floor(aq) : DEFAULT_ADMIN_QUOTA;
+    d.teamQuota = (isFinite(tq) && tq >= 0) ? Math.floor(tq) : DEFAULT_TEAM_QUOTA;
+    d.unlockedHints = normalizeAdminQuotaList(raw.unlockedHints);
+    d.usedBonusQrs = normalizeAdminQuotaList(raw.usedBonusQrs);
+    return d;
+  }
+  var adminQuotas = {};
+  TEAM_IDS.forEach(function (id) { adminQuotas[id] = defaultAdminQuota(); });
+  function resetAdminQuotas() {
+    TEAM_IDS.forEach(function (id) { adminQuotas[id] = defaultAdminQuota(); });
+  }
+  function readLocalQuotasAll() {
+    var o = readJSON(LOCAL_QUOTAS_KEY, {});
+    return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+  }
+  function readLocalTeamQuota(teamId) {
+    var all = readLocalQuotasAll();
+    return normalizeAdminQuota(all[teamId]);
+  }
+  function writeLocalTeamQuota(teamId, q) {
+    var all = readLocalQuotasAll();
+    all[teamId] = normalizeAdminQuota(q);
+    writeJSON(LOCAL_QUOTAS_KEY, all);
+  }
+  function setAdminQuotasFromLocal() {
+    TEAM_IDS.forEach(function (id) { adminQuotas[id] = readLocalTeamQuota(id); });
+  }
+  function applyAdminQuotas(rawAll) {
+    if (!rawAll || typeof rawAll !== 'object') return;
+    TEAM_IDS.forEach(function (id) {
+      if (rawAll[id]) adminQuotas[id] = normalizeAdminQuota(rawAll[id]);
+    });
+  }
+  function adminQuotasSig() {
+    return TEAM_IDS.map(function (id) {
+      var q = adminQuotas[id] || defaultAdminQuota();
+      return q.adminQuota + ':' + q.teamQuota + ':' + q.unlockedHints.join(',') + ':' + q.usedBonusQrs.join(',');
+    }).join('|');
+  }
+  var lastQuotasSig = '';
+  function paintTeamCardsIfQuotaChanged() {
+    if (!lastTeams || !lastRankOf) return;
+    var sig = adminQuotasSig();
+    if (sig === lastQuotasSig) return;
+    paintTeamCards();
+  }
 
   function $(sel) { return document.querySelector(sel); }
   var connBadge = $('#connBadge'), teamsGrid = $('#teamsGrid'), timelineList = $('#timelineList'), timelineCount = $('#timelineCount');
@@ -1202,6 +1292,7 @@ h1 {
   function paintTeamCards() {
     if (!lastTeams || !lastRankOf) return;
     lastMediaStatsSig = mediaStatsSignature();
+    lastQuotasSig = adminQuotasSig();
     teamsGrid.innerHTML = TEAM_IDS.map(function (id) {
       return renderTeamCard(lastTeams[id], lastRankOf[id]);
     }).join('');
@@ -1312,6 +1403,31 @@ h1 {
 
     var bonusNote = t.bonusTotal ? '<div class="tc-rank">수동 보정 +' + t.bonusTotal + '점 포함</div>' : '';
 
+    // 🎟️ 관리자 문의권 · 팀 간 소통권 잔여 횟수 + 수동 +1/-1
+    var q = adminQuotas[t.id] || defaultAdminQuota();
+    function quotaRowHtml(kind, label) {
+      var val = kind === 'admin' ? q.adminQuota : q.teamQuota;
+      var cls = kind === 'admin' ? 'quota-admin' : 'quota-team';
+      return '<div class="tc-quota-row ' + cls + (val > 0 ? '' : ' is-zero') + '">' +
+        '<span class="tq-label">' + label + '</span>' +
+        '<span class="tq-val"><b>' + val + '</b>회</span>' +
+        '<span class="tq-btns">' +
+          '<button type="button" class="m-btn tq-btn" data-act="quota" data-kind="' + kind + '" data-delta="-1" aria-label="' + esc(t.name) + ' ' + label + ' 1회 줄이기">-1</button>' +
+          '<button type="button" class="m-btn tq-btn" data-act="quota" data-kind="' + kind + '" data-delta="1" aria-label="' + esc(t.name) + ' ' + label + ' 1회 늘리기">+1</button>' +
+        '</span>' +
+        '</div>';
+    }
+    var bonusUsedAdmin = q.usedBonusQrs.indexOf('M4A9Q1') >= 0;
+    var bonusUsedTeam = q.usedBonusQrs.indexOf('T6C8P2') >= 0;
+    var quotaSection = '<div class="tc-section tc-quota-section">' +
+      '<h3>🎟️ 문의권 · 소통권</h3>' +
+      '<div class="tc-quota-box">' +
+        quotaRowHtml('admin', '🛡️ 관리자 문의권') +
+        quotaRowHtml('team', '📡 팀 간 소통권') +
+      '</div>' +
+      '<p class="tc-quota-note">힌트 해금 ' + q.unlockedHints.length + '/3 · 보충 QR — 🛡️ M4A9Q1 ' + (bonusUsedAdmin ? '사용됨' : '미사용') + ' · 📡 T6C8P2 ' + (bonusUsedTeam ? '사용됨' : '미사용') + '</p>' +
+      '</div>';
+
     // 📸 사진·동영상 인증 현황 — 인정(awarded) 점수는 위 총합 점수에도 합산됨
     var ms = mediaStatsFor(t.id);
     var mediaSection = '<div class="tc-section tc-media-section">' +
@@ -1336,6 +1452,7 @@ h1 {
       '<div class="tc-section"><h3>찾은 보물</h3><div class="t-list">' + treasureItems + '</div></div>' +
       quizSection +
       mediaSection +
+      quotaSection +
       '<div class="tc-section"><h3>최근 기록</h3><ul class="tc-recent">' + recentItems + '</ul></div>' +
       '<div class="tc-manual">' +
         '<h3>수동 점수 조정</h3>' +
@@ -1482,8 +1599,41 @@ h1 {
         code: ESCAPE_CODE, kind: 'escape', points: 0,
         label: '🔓 방탈출 탈출 인증 (진행자 기록)'
       })).then(function (ok) { if (ok) toast(TEAMS[teamId] + ' 탈출 인증 기록'); });
+    } else if (act === 'quota') {
+      adjustTeamQuota(teamId, btn.getAttribute('data-kind'), Number(btn.getAttribute('data-delta')) || 0);
     }
   });
+
+  /* 🎟️ 팀 문의권/소통권 수동 +1 / -1 (실수 복구 · 현장 보상용) */
+  function adjustTeamQuota(teamId, kind, delta) {
+    if (!TEAMS[teamId] || (kind !== 'admin' && kind !== 'team') || !delta) return;
+    var kindKey = kind === 'admin' ? 'adminQuota' : 'teamQuota';
+    var kindLabel = kind === 'admin' ? '🛡️ 관리자 문의권' : '📡 팀 간 소통권';
+    if (HAS_SCRIPT) {
+      sendScriptPost({ action: 'adjustQuota', pin: ADMIN_PIN, team: teamId, kind: kind, delta: delta })
+        .then(function (out) {
+          if (out && out.quota) {
+            adminQuotas[teamId] = normalizeAdminQuota(out.quota);
+            paintTeamCards();
+            toast(TEAMS[teamId] + ' ' + kindLabel + ' ' + (delta > 0 ? '+' : '') + delta + ' → ' + adminQuotas[teamId][kindKey] + '회');
+          }
+          refreshScript();
+        })
+        .catch(function (err) {
+          var msg = (err && err.message) ? err.message : '네트워크';
+          if (msg.indexOf('unknown action') >= 0) toast('⚠️ Apps Script(Code.gs)를 새 버전으로 다시 배포해야 문의권·소통권 조절이 동작해요');
+          else if (msg === 'unauthorized') toast('⚠️ 관리자 비밀번호(PIN)가 Apps Script와 달라요');
+          else toast('⚠️ 문의권 조절 실패 — ' + msg);
+        });
+      return;
+    }
+    var q = readLocalTeamQuota(teamId);
+    q[kindKey] = Math.max(0, Math.min(QUOTA_MAX, q[kindKey] + delta));
+    writeLocalTeamQuota(teamId, q);
+    adminQuotas[teamId] = q;
+    paintTeamCards();
+    toast(TEAMS[teamId] + ' ' + kindLabel + ' ' + (delta > 0 ? '+' : '') + delta + ' → ' + q[kindKey] + '회');
+  }
 
   /* ══════════════════════════════════════════════════════════════════════
      데모 데이터 · 초기화 (로컬 모드 전용)
@@ -1561,13 +1711,13 @@ h1 {
   }
 
   function clearLocalResetCaches() {
-    var keys = [LOCAL_KEY, LOCAL_MEDIA_KEY, LOCAL_CHAT_MEDIA_KEY, LOCAL_MESSAGES_KEY, LOCAL_GAME_KEY, ADMIN_MSG_SEEN_KEY,
+    var keys = [LOCAL_KEY, LOCAL_MEDIA_KEY, LOCAL_CHAT_MEDIA_KEY, LOCAL_MESSAGES_KEY, LOCAL_GAME_KEY, LOCAL_QUOTAS_KEY, ADMIN_MSG_SEEN_KEY,
       'rec_history', 'rec_pending', 'rec_msg_all_seen', 'rec_last_reset_ts'];
     try {
       keys.forEach(function (k) { localStorage.removeItem(k); });
       for (var i = localStorage.length - 1; i >= 0; i--) {
         var k = localStorage.key(i);
-        if (k && (k.indexOf('rec_quiz_state_') === 0 || k.indexOf('rec_msg_seen_') === 0 || k.indexOf(CHAT_SEEN_PREFIX) === 0)) localStorage.removeItem(k);
+        if (k && (k.indexOf('rec_quiz_state_') === 0 || k.indexOf('rec_msg_seen_') === 0 || k.indexOf(CHAT_SEEN_PREFIX) === 0 || k.indexOf('rec_hint_unlocked_') === 0)) localStorage.removeItem(k);
       }
     } catch (e) {}
     return clearLocalMediaStore();
@@ -1593,7 +1743,8 @@ h1 {
     updateMsgTargetUi();
     closeLightbox();
     closeAdminChatLightbox();
-    renderEvents([]);            // 팀 카드 0점 · 통계 · 승인 대기 · 타임라인 비우기
+    resetAdminQuotas();
+    renderEvents([]);            // 팀 카드 0점 · 통계 · 승인 대기 · 타임라인 비우기(문의권도 기본 2/1로)
     setMedia([], HAS_SCRIPT ? 'script' : 'local');   // 인증함 비우기
     setMessages([]);             // 메시지함 비우기
     applyGameSettings(null, DEFAULT_GAME_DURATION_SEC, Date.now());   // 팀별 타이머 모두 시작 대기
@@ -2929,7 +3080,9 @@ h1 {
     if (appRoot.hidden) return;
     var list = readJSON(LOCAL_KEY, []);
     if (!Array.isArray(list)) list = [];
+    setAdminQuotasFromLocal();
     renderEvents(normalizeEvents(list));
+    paintTeamCardsIfQuotaChanged();
     refreshLocalMedia();
     refreshLocalMessages();
     var lg = readLocalGameSettings();
@@ -2992,6 +3145,7 @@ h1 {
       renderEvents(normalizeEvents(data.events));
       setMedia(normalizeScriptMedia(data.media), 'script');
       if (Array.isArray(data.messages)) setMessages(data.messages);
+      if (data.quotas) { applyAdminQuotas(data.quotas); paintTeamCardsIfQuotaChanged(); }
       applyGameSettings(teamTimersFromResponse(data), data.gameDurationSec, data.ts);
     }).catch(function (err) {
       scriptBusy = false;
@@ -3107,6 +3261,7 @@ h1 {
         if (ev.key === LOCAL_KEY || ev.key === LOCAL_MEDIA_KEY) { lastRenderKey = ''; mediaRenderKey = ''; refreshLocal(); }
         if (ev.key === LOCAL_MESSAGES_KEY) refreshLocalMessages();
         if (ev.key === LOCAL_GAME_KEY) refreshLocal();
+        if (ev.key === LOCAL_QUOTAS_KEY) refreshLocal();
       });
       setInterval(refreshLocal, 1500);
     }

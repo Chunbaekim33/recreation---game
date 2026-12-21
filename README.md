@@ -37,6 +37,8 @@ GitHub Pages 로 배포되며, 참가자 폰에서 **실시간 카메라 QR 스�
 | `G4T7V9` | 보물 | 💎 보석 보물 **+30점** |
 | `Z8B3L5` | 보물 | 🎁 황금 보물 **+50점** |
 | `C6J9D2` | 보물 | ⚡ 합동 미션 보물 **+20점** (팀원들(청년부 + 중고등부)이 함께 인증 · 카드 안에서 바로 사진·동영상 올리기 가능) |
+| `M4A9Q1` | 보충 QR | 🛡️ **관리자 문의권 +1회** (팀당 1회 · 찍으면 즉시 충전) |
+| `T6C8P2` | 보충 QR | 📡 **팀 간 소통권 +1회** (팀당 1회 · 찍으면 즉시 충전) |
 
 > 🔑 QR 코드는 **6자리 영문+숫자**(대소문자 구분 없음)예요. 예전 4자리 코드(`1001`·`1002`·`9000`·`2001`·`2002`·`2003`)로 이미 시트/로컬에 저장된 기록은 관리자 페이지가 새 코드로 자동 변환해 인식합니다.
 >
@@ -158,6 +160,20 @@ GitHub Pages 로 배포되며, 참가자 폰에서 **실시간 카메라 QR 스�
 - **서버 반영 방법**: `https://chunbaekim33.github.io/recreation---game/apps-script/copy.html` 에서 새 `Code.gs`를 복사 → script.google.com 편집기에 붙여넣고 저장 → `배포 → 배포 관리 → 수정 → 새 버전 → 배포`(기존 주소 유지).
 - 테스트용: 주소 끝에 `?script=` 를 붙이면(`index.html?script=` / `admin.html?script=`) 로컬 모드로 띄워 서버 없이 확인할 수 있습니다.
 
+## 🎟️ 관리자 문의권 · 팀 간 소통권 (횟수 제한 + 보충 QR)
+
+- 팀별로 **`🛡️ 관리자 문의권`** 과 **`📡 팀 간 소통권`** 횟수가 정해져 있고, `💬 메시지` 탭 상단 상태바에 항상 보여요.
+  - **🛡️ 관리자 문의권**: 시작 **2회** · 방탈출 힌트 QR(`H7K2M4`·`P3R8N6`·`K5N8T3`)을 **처음 해금할 때마다 +1회**(같은 힌트는 중복 충전 없음) · `📢 관리자` 채널에서 메시지 **1건 보낼 때마다 -1회**(빠른 메시지 칩 포함).
+  - **📡 팀 간 소통권**: 시작 **1회** · 힌트 QR을 처음 해금할 때마다 +1회 · 다른 팀 채널에서 글 · 📷 사진 · 🎙️ 무전 **1건 보낼 때마다 -1회**.
+  - 잔여 **0회**가 되면 해당 채널의 전송 버튼(관리자 채널은 전송·빠른 칩, 팀 채널은 전송·📷·🎙️)이 잠기고 `관리자 문의권이 0회예요. 힌트를 풀거나 보충 QR을 찍어 주세요.` / `팀 간 소통권이 0회예요. 힌트를 풀거나 보충 QR을 찍어 주세요.` 안내가 뜹니다.
+  - 전송에 실패한 경우(네트워크 오류·검증 실패·0회 차단)에는 차감되지 않고, **전송 성공 시에만** 차감됩니다.
+- **보충 QR 2종**: `M4A9Q1` → 🛡️ 관리자 문의권 +1회 / `T6C8P2` → 📡 팀 간 소통권 +1회. QR을 찍으면 **즉시 +1회 충전 + 결과 카드**가 뜨고, 한 팀이 이미 쓴 QR을 다시 찍으면 충전되지 않아요(팀당 1회).
+- **관리자 화면**: 각 팀 카드의 `🎟️ 문의권 · 소통권` 칸에서 잔여 횟수와 힌트 해금 수 · 보충 QR 사용 여부를 확인하고 **`-1` / `+1`** 버튼으로 직접 조절할 수 있습니다(실수 복구·현장 보상).
+- **전체 초기화(resetAll)** 시 모든 팀의 문의권은 2회, 소통권은 1회로, 힌트 해금·보충 QR 사용 기록도 함께 초기화됩니다.
+- **연동(Code.gs 새 버전 필요)**: `Quotas` 시트(`team, adminQuota, teamQuota, unlockedHints, usedBonusQrs, updatedAt`)에 팀별로 저장하며, `doGet` `poll`(`quotas`)·`teamMessages`(`quota`)·`teamState`(`quota`), `doPost` `unlockHint` · `bonusQr` · `adjustQuota`(PIN) · `msgSend`(0회면 `quota_exceeded`, 성공 시 차감된 `quota` 반환) · `resetAll`에 반영됩니다.
+  구버전 Apps Script가 아직 재배포되지 않았어도 참가자 화면은 `localStorage`(`recreation_quotas_local`)로 대체해 오류 없이 방어 동작합니다.
+- 인쇄용 QR PDF(`downloads/recreation-qr-print.pdf`, A4 5쪽 · 총 33종)에 2쪽 **보충 QR 2종**과 운영 규칙 안내가 추가되어 있습니다. (QR 단독 PNG: `downloads/recreation-qr-bonus-admin-M4A9Q1.png` · `downloads/recreation-qr-bonus-team-T6C8P2.png`)
+
 ## 🔒 관리자 비밀번호 잠금 (admin.html)
 
 - `admin.html` 을 열면 바로 잠금 화면이 뜨고, `config.js` 의 `ADMIN_PIN`(기본 **`0313`**)을 입력해야만 현황판이 열립니다.
@@ -205,13 +221,13 @@ GitHub Pages 로 배포되며, 참가자 폰에서 **실시간 카메라 QR 스�
 - 게임 타이머는 **`Settings`** 시트(`key, value, updatedAt`)에 `team1StartTs`·`team2StartTs`·`team3StartTs`·`gameDurationSec`으로 저장되며, `doPost` `action='gameControl'`(PIN 필수 · `team: 'team1'|'team2'|'team3'|'all'`, `command: 'start'|'reset'`)로 제어합니다. `teamState` 응답에는 그 팀의 `gameStartTs`·`gameDurationSec`이, 관리자 `poll` 응답에는 `teamTimers: { team1, team2, team3 }`·`gameDurationSec`이 내려옵니다.
   (예전 공통 `gameStartTs` 값만 있는 경우 3팀 공통 타이머로 호환 인식합니다.)
 - **`🗑️ 전체 초기화 (점수·사진·메시지·타이머)`** 버튼(관리자 페이지 맨 아래)을 **두 번 누르면** `doPost` `action='resetAll'`(PIN 필수)로 서버까지 한 번에 비웁니다.
-  - `Events`·`Media`·`Messages` 시트의 **2행 이하 데이터만 삭제**(1행 헤더·서식 유지)
+  - `Events`·`Media`·`Messages`·`ChatMedia`·`Quotas` 시트의 **2행 이하 데이터만 삭제**(1행 헤더·서식 유지 — 문의권 2/1 · 보충 QR 사용 기록 초기화)
   - 드라이브 **`레크레이션_인증미디어`** 폴더의 모든 파일을 **휴지통으로 이동**(`setTrashed`)
   - `Settings`의 `team1StartTs`·`team2StartTs`·`team3StartTs`·`gameStartTs`=0(3팀 모두 타이머 시작 대기) · `lastResetTs=지금`
   - 응답: `{ ok:true, cleared:{ events, media, messages, files }, resetTs }`
   - 참가자 화면은 `teamState`의 `resetTs`가 바뀐 것을 감지해 기기 기록(`rec_history`) · 퀴즈 상태(`rec_quiz_state_*`) · 메시지 읽음 표시(`rec_msg_seen_*`·`rec_msg_all_seen`) · 전송 대기(`rec_pending`)를 함께 비워 **0점 · 지도 잠금 · 빈 기록/메시지** 상태로 돌아갑니다.
 - 코드를 수정했다면 **배포 → 배포 관리 → 수정 → 새 버전** 으로 다시 배포해야 반영됩니다.
-  (예: 인증 미디어 삭제 `mediaDelete`, 힌트 요청·메시지 `msgSend`/`teamMessages`, 보물 승인제 `eventReview`/`teamState`+`status` 열, **팀별 15분 타이머 `gameControl`+`team`/`Settings`의 `teamXStartTs`/`poll`의 `teamTimers`**, **전체 초기화 `resetAll`/`teamState`의 `resetTs` 응답**이 추가된 Code.gs 는 **새 버전으로 한 번 더 배포**해야 동작합니다. 기존 `Events` 시트에는 `status` 열이 자동으로 추가돼요.)
+  (예: 인증 미디어 삭제 `mediaDelete`, 힌트 요청·메시지 `msgSend`/`teamMessages`, 보물 승인제 `eventReview`/`teamState`+`status` 열, **팀별 15분 타이머 `gameControl`+`team`/`Settings`의 `teamXStartTs`/`poll`의 `teamTimers`**, **전체 초기화 `resetAll`/`teamState`의 `resetTs` 응답**, **문의권·소통권 `Quotas`/`unlockHint`/`bonusQr`/`adjustQuota`/`poll`의 `quotas`** 가 추가된 Code.gs 는 **새 버전으로 한 번 더 배포**해야 동작합니다. 기존 `Events` 시트에는 `status` 열이 자동으로 추가돼요.)
 
 ## 🔥 (선택) Firebase 실시간 DB — 기존 방식
 
