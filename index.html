@@ -1024,6 +1024,7 @@ h1 {
 }
 .chat-tool-btn:active { transform: scale(.96); }
 .chat-tool-btn:disabled { opacity: .5; }
+.chat-tool-btn.is-muted { opacity: .45; }
 .chat-voice-btn {
   width: auto; padding: 0 10px; font-size: 13px; font-weight: 800; gap: 4px; white-space: nowrap;
   font-family: var(--font-read); border-color: rgba(255, 95, 162, .55); background: rgba(255, 95, 162, .12); color: #ffd9e8;
@@ -1698,7 +1699,7 @@ body.is-locked { overflow: hidden; }
       </div>
 
       <form class="hint-compose has-chat-tools" id="hintForm" autocomplete="off">
-        <input type="file" id="chatPhotoInput" accept="image/*" class="sr-only" aria-label="사진 첨부">
+        <input type="file" id="chatPhotoInput" accept="image/*" class="sr-only" aria-label="채팅 사진 파일 선택">
         <button type="button" class="chat-tool-btn" id="chatPhotoBtn" aria-label="사진 첨부" title="사진 첨부">📷</button>
         <input type="text" id="hintInput" maxlength="500" placeholder="진행자에게 보낼 메시지 (최대 500자)" aria-label="진행자에게 보낼 메시지">
         <button type="button" class="chat-tool-btn chat-voice-btn" id="chatVoiceBtn" aria-label="무전 녹음" title="무전 녹음">🎙️ 무전</button>
@@ -4185,6 +4186,14 @@ body.is-locked { overflow: hidden; }
         : (myName + ' ↔ ' + otherName + ' 끼리만 보는 비밀 교신이에요. 글 · 사진 · 무전을 보낼 수 있어요.');
     }
     if (hintQuickRow) hintQuickRow.hidden = !isAdmin;
+    if (chatPhotoBtn) {
+      chatPhotoBtn.classList.toggle('is-muted', isAdmin);
+      chatPhotoBtn.title = isAdmin ? '사진·무전은 팀 간 교신 채널에서만 보낼 수 있어요' : '사진 첨부';
+    }
+    if (chatVoiceBtn) {
+      chatVoiceBtn.classList.toggle('is-muted', isAdmin);
+      chatVoiceBtn.title = isAdmin ? '무전은 팀 간 교신 채널에서만 보낼 수 있어요' : '무전 녹음';
+    }
   }
 
   /* 팀별 메시지·전체 공지·팀 간 교신 모두 하단 💬 메시지 탭과 채널 버튼의 빨간 안 읽음 뱃지로 표시
