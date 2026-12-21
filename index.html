@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b0819">
-<title>비밀의 다락방 · 실시간 QR 힌트·보물</title>
-<meta name="description" content="청년부·중고등부 합동 레크레이션 — 실시간 카메라 QR 스캐너 (방탈출 힌트 · 탈출 인증 · 보물찾기)">
+<title>ONE BODY : 5개의 감각 · 실시간 QR 힌트·보물</title>
+<meta name="description" content="청년부·중고등부 합동 레크레이션 《ONE BODY : 5개의 감각》 — 실시간 카메라 QR 스캐너 (방탈출 힌트 · 탈출 인증 · 보물찾기)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=JetBrains+Mono:wght@500;700&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
@@ -161,9 +161,10 @@ h1 {
 .pick-chip[data-team="team4"].is-picked { background: rgba(143, 123, 255, .18); border-color: var(--violet); color: #c9bcff; }
 .pick-chip[data-team="team5"].is-picked { background: rgba(107, 242, 168, .14); border-color: var(--green); color: var(--green); }
 
-/* 3팀 버튼 — 한 줄에 3개로 깔끔하게 */
-#teamChips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-#teamChips .pick-chip { min-width: 0; flex: none; }
+/* 5개 지체 팀 버튼 — 2열 그리드, 마지막 한 팀은 한 줄 전체 */
+#teamChips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+#teamChips .pick-chip { min-width: 0; flex: none; font-size: 15px; padding: 13px 8px; }
+#teamChips .pick-chip:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
 .hint-note { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
 
@@ -1567,10 +1568,10 @@ body.is-locked { overflow: hidden; }
 
   <header class="topbar">
     <div class="brand">
-      <span class="brand-mark" aria-hidden="true">🔐</span>
+      <span class="brand-mark" aria-hidden="true">🫂</span>
       <div>
-        <h1>비밀의 다락방</h1>
-        <p>실시간 QR 힌트 · 보물</p>
+        <h1>ONE BODY</h1>
+        <p>5개의 감각 · 실시간 QR 힌트 · 보물</p>
       </div>
     </div>
     <span class="mode-chip" id="modeChip">로컬 모드</span>
@@ -1592,12 +1593,14 @@ body.is-locked { overflow: hidden; }
     <div class="field">
       <span class="field-label">우리 팀</span>
       <div class="chip-row" id="teamChips" role="group" aria-label="팀 선택">
-        <button type="button" class="pick-chip" data-team="team1">1팀</button>
-        <button type="button" class="pick-chip" data-team="team2">2팀</button>
-        <button type="button" class="pick-chip" data-team="team3">3팀</button>
+        <button type="button" class="pick-chip" data-team="team1">👁️ 1팀 · 눈</button>
+        <button type="button" class="pick-chip" data-team="team2">👂 2팀 · 귀</button>
+        <button type="button" class="pick-chip" data-team="team3">✋ 3팀 · 손</button>
+        <button type="button" class="pick-chip" data-team="team4">👄 4팀 · 입</button>
+        <button type="button" class="pick-chip" data-team="team5">🦶 5팀 · 발</button>
       </div>
     </div>
-    <p class="hint-note" id="setupNote">팀을 고르면 바로 시작돼요. 방탈출 힌트 카드는 청년부·중고등부 단서가 한 화면에 함께 나와요!</p>
+    <p class="hint-note" id="setupNote">팀을 고르면 바로 시작돼요. 다섯 지체(눈·귀·손·입·발)가 각 팀의 단서를 모아 하나의 몸을 이뤄요!</p>
     <button type="button" id="confirmSetupBtn" class="btn primary big" disabled>선택 완료 · 시작하기</button>
   </section>
 
@@ -1712,7 +1715,7 @@ body.is-locked { overflow: hidden; }
       </div>
       <p class="quota-limit-note" id="quotaLimitNote" role="status" hidden></p>
 
-      <!-- 💬 채널 선택: [📢 관리자] + 다른 팀들 ([2팀] [3팀]) — 팀 간 교신은 두 팀에게만 보여요 -->
+      <!-- 💬 채널 선택: [📢 관리자] + 내 팀을 뺀 나머지 4개 지체 팀 — 팀 간 교신은 두 팀에게만 보여요 -->
       <div class="chat-channel-row" id="chatChannelRow" role="tablist" aria-label="메시지 채널"></div>
       <p class="chat-channel-note" id="chatChannelNote">진행자와의 1:1 대화예요. 전체 공지도 이 채널에 떠요.</p>
 
@@ -1826,7 +1829,7 @@ body.is-locked { overflow: hidden; }
 
       <div class="upload-field">
         <label for="uploadMemo" class="field-label">메모 (선택)</label>
-        <input type="text" id="uploadMemo" maxlength="120" placeholder="예: 1팀 전원 함께 인증!">
+        <input type="text" id="uploadMemo" maxlength="120" placeholder="예: 눈 팀 전원 함께 인증!">
       </div>
 
       <div class="upload-field">
@@ -1931,10 +1934,13 @@ body.is-locked { overflow: hidden; }
   var IMAGE_MAX_SIDE = 1280;
   var IMAGE_JPEG_QUALITY = 0.75;
 
-  var TEAMS = { team1: '1팀', team2: '2팀', team3: '3팀' };
+  var TEAMS = {
+    team1: '👁️ 눈', team2: '👂 귀', team3: '✋ 손', team4: '👄 입', team5: '🦶 발'
+  };
+  var TEAM_IDS = ['team1', 'team2', 'team3', 'team4', 'team5'];
   var DEPTS = { youth: '청년부', teen: '중고등부' };   // 힌트 카드의 단서 파트 이름표로만 사용
   /* 6자리 영문+숫자 QR 코드 — 대소문자 구분 없이 인식 */
-  var HINT_CODES = ['H7K2M4', 'P3R8N6', 'K5N8T3'];
+  var HINT_CODES = ['H7K2M4', 'P3R8N6', 'K5N8T3', 'R2V7M8'];
   var TREASURE_CODES = ['G4T7V9', 'Z8B3L5', 'C6J9D2'];
   var ESCAPE_CODE = 'X9Q5W2';
   /* 🎟️ 보충 QR 2종 — 팀당 1회 사용 가능 (M4A9Q1 관리자 문의권 +1 · T6C8P2 팀 간 소통권 +1) */
@@ -2002,18 +2008,18 @@ body.is-locked { overflow: hidden; }
     return false;
   }
 
-  /* ───── 방탈출 힌트 데이터 (코드 H7K2M4 · P3R8N6 · K5N8T3) ─────
-     폰 1대를 팀원(청년부 + 중고등부)이 함께 보는 상황이라,
-     한 카드 안에 청년부 파트 + 중고등부 파트를 나란히 보여 주고
-     서로 읽어 주고 합쳐서 풀게 구성했어요. ───── */
+  /* ───── 방탈출 힌트 데이터 (코드 H7K2M4 · P3R8N6 · K5N8T3 · R2V7M8) ─────
+     《ONE BODY : 5개의 감각》 — 다섯 지체(눈·귀·손·입·발)가 서로의 단서를 모아
+     하나의 몸을 이루는 테마의 임시 방탈출 카드예요.
+     실제 방별 퍼즐이 정해지면 mission·missionAnswers·단서 숫자만 교체하면 돼요. ───── */
   var HINTS = {
     'H7K2M4': {
       kicker: '방탈출 힌트 · 첫 번째 자물쇠',
-      title: '두 단서 합치기!',
-      tag: '청년부 + 중고등부 단서',
-      mission: '과거 청년부 추억 암호 + 현재 중고등부 암호를 합친 4자리 숫자는?',
+      title: '첫 번째 감각, 눈을 떠라!',
+      tag: 'ONE BODY · 두 지체 단서',
+      mission: '두 지체의 단서를 합친 첫 번째 자물쇠의 4자리 숫자는?',
       missionAnswers: ['1234'],
-      lead: '청년부 친구는 왼쪽 단서, 중고등부 친구는 오른쪽 단서를 읽어 주고 1 → 2 → 3 → 4 순서로 숫자를 맞춰 보세요!',
+      lead: '한 몸을 이룬 두 지체가 각자의 단서를 읽어 주고, 1 → 2 → 3 → 4 순서로 숫자를 맞춰 보세요!',
       label: '🔐 방탈출 힌트 #1 · 첫 번째 자물쇠',
       parts: [
         {
@@ -2039,13 +2045,13 @@ body.is-locked { overflow: hidden; }
         { pos: 3, owner: 'youth', glyph: '●', digit: '8' },
         { pos: 4, owner: 'teen', glyph: '▲', digit: '9' }
       ],
-      tip: '두 단서를 합치면 첫 번째 자물쇠가 열려요! ◆ → ★ → ● → ▲ 순서로 숫자를 나란히 놓아 보세요.'
+      tip: '두 지체의 단서를 합치면 첫 번째 자물쇠가 열려요! ◆ → ★ → ● → ▲ 순서로 숫자를 나란히 놓아 보세요.'
     },
     'P3R8N6': {
       kicker: '방탈출 힌트 · 두 번째 자물쇠',
-      title: '세대 교차 퀴즈!',
-      tag: '세대 교차 퀴즈 ①~④',
-      mission: '세대 교차 퀴즈 ①~④를 모두 풀고 얻은 두 번째 자물쇠의 4자리 숫자는?',
+      title: '두 번째 감각, 귀를 기울여라!',
+      tag: 'ONE BODY · 두 지체 교차 퀴즈',
+      mission: '두 지체 교차 퀴즈 ①~④를 모두 풀고 얻은 두 번째 자물쇠의 4자리 숫자는?',
       missionAnswers: ['2345'],
       lead: '중고등부 퀴즈 ①·②와 청년부 퀴즈 ③·④를 한 화면에서 함께 풀어요! 서로 문제를 내고 답을 맞혀 1 → 2 → 3 → 4 순서로 숫자를 모아 보세요.',
       label: '🔐 방탈출 힌트 #2 · 두 번째 자물쇠',
@@ -2077,8 +2083,8 @@ body.is-locked { overflow: hidden; }
     },
     'K5N8T3': {
       kicker: '방탈출 힌트 · 세 번째 자물쇠',
-      title: '세대 합동 마지막 단서!',
-      tag: '청년부 + 중고등부 합동',
+      title: '세 번째 감각, 손을 맞잡아라!',
+      tag: 'ONE BODY · 두 지체 합동',
       mission: '청년부와 중고등부가 번갈아 모은 마지막 단서, 세 번째 자물쇠의 4자리 숫자는?',
       missionAnswers: ['3456'],
       lead: '청년부 친구와 중고등부 친구가 번갈아 단서를 읽어 주고, 1 → 2 → 3 → 4 순서로 마지막 4자리 숫자를 함께 완성해 보세요!',
@@ -2107,7 +2113,41 @@ body.is-locked { overflow: hidden; }
         { pos: 3, owner: 'youth', glyph: '♣', digit: '1' },
         { pos: 4, owner: 'teen', glyph: '♦', digit: '6' }
       ],
-      tip: '두 세대가 단서를 합치면 세 번째 자물쇠가 열려요! ★ → ♥ → ♣ → ♦ 순서로 숫자를 나란히 놓아 보세요.'
+      tip: '두 지체가 단서를 합치면 세 번째 자물쇠가 열려요! ★ → ♥ → ♣ → ♦ 순서로 숫자를 나란히 놓아 보세요.'
+    },
+    'R2V7M8': {
+      kicker: '방탈출 힌트 · 네 번째 자물쇠',
+      title: '네 번째 감각, 입을 맞춰라!',
+      tag: 'ONE BODY · 다섯 지체 합동',
+      mission: '다섯 지체(눈·귀·손·입·발)의 단서를 모아 여는 네 번째 자물쇠의 4자리 숫자는?',
+      missionAnswers: ['4567'],
+      lead: '다섯 지체가 가진 단서 조각을 한 화면에 모아 1 → 2 → 3 → 4 순서로 숫자를 완성해 보세요. 모든 지체가 한 몸으로 이어져요!',
+      label: '🔐 방탈출 힌트 #4 · 네 번째 자물쇠',
+      parts: [
+        {
+          owner: 'youth', tag: '청년부 단서 · 홀수 자리', role: '청년부 친구가 읽어 주세요',
+          tiles: [
+            { badge: '1번째 자리', glyph: '♠', digit: '6' },
+            { badge: '3번째 자리', glyph: '♣', digit: '2' }
+          ],
+          hand: '♠은 1번째, ♣는 3번째!'
+        },
+        {
+          owner: 'teen', tag: '중고등부 단서 · 짝수 자리', role: '중고등부 친구가 읽어 주세요',
+          tiles: [
+            { badge: '2번째 자리', glyph: '♥', digit: '4' },
+            { badge: '4번째 자리', glyph: '♦', digit: '8' }
+          ],
+          hand: '♥는 2번째, ♦는 4번째!'
+        }
+      ],
+      slots: [
+        { pos: 1, owner: 'youth', glyph: '♠', digit: '6' },
+        { pos: 2, owner: 'teen', glyph: '♥', digit: '4' },
+        { pos: 3, owner: 'youth', glyph: '♣', digit: '2' },
+        { pos: 4, owner: 'teen', glyph: '♦', digit: '8' }
+      ],
+      tip: '다섯 지체의 단서를 모으면 네 번째 자물쇠가 열려요! ♠ → ♥ → ♣ → ♦ 순서로 숫자를 나란히 놓아 보세요.'
     }
   };
 
@@ -2557,7 +2597,7 @@ body.is-locked { overflow: hidden; }
     if (state.pendingCode) {
       setupNote.textContent = '팀을 선택하면 스캔한 QR(' + state.pendingCode + ') 카드가 바로 열려요!';
     } else {
-      setupNote.textContent = '팀을 고르면 바로 시작돼요. 방탈출 힌트 카드는 청년부·중고등부 단서가 한 화면에 함께 나와요!';
+      setupNote.textContent = '팀을 고르면 바로 시작돼요. 다섯 지체(눈·귀·손·입·발)가 각 팀의 단서를 모아 하나의 몸을 이뤄요!';
     }
   }
 
@@ -4168,7 +4208,7 @@ body.is-locked { overflow: hidden; }
     messages: [],
     renderKey: '',
     lastSeenTs: 0,
-    channel: 'admin',         // 'admin' | 다른 팀 id (team2 · team3 …) — 팀 간 1:1 비밀 교신
+    channel: 'admin',         // 'admin' | 다른 팀 id (team2~team5 …) — 팀 간 1:1 비밀 교신
     allSeen: {},              // 이미 알림·열람한 전체 공지 id
     allPopupTimer: 0,
     allPopupHideTimer: 0,
@@ -4281,7 +4321,7 @@ body.is-locked { overflow: hidden; }
   function channelList() {
     var out = ['admin'];
     if (state.team) {
-      ['team1', 'team2', 'team3'].forEach(function (t) { if (t !== state.team) out.push(t); });
+      TEAM_IDS.forEach(function (t) { if (t !== state.team) out.push(t); });
     }
     return out;
   }
@@ -5967,7 +6007,7 @@ body.is-locked { overflow: hidden; }
     updateHintCount();
     setHintStatus('');
   });
-  /* 💬 채널 전환 — [📢 관리자] / [2팀] / [3팀] */
+  /* 💬 채널 전환 — [📢 관리자] / 나머지 4개 지체 팀 */
   if (chatChannelRow) chatChannelRow.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-channel]');
     if (!b) return;

@@ -18,16 +18,16 @@
  *                                · kind='quiz'(성경 퀴즈 스팟)는 자동 채점 결과이므로 즉시 status='approved'
  *                                · 그 외(힌트·탈출·수동 점수)는 status='approved'
  *   · doPost action='gameControl' : 관리자(PIN 확인)가 팀별 15분 게임 타이머를 제어
- *                                · team='team1'|'team2'|'team3'|'all' (기본 all) + command='start'|'reset'
- *                                · command='start' → Settings 시트 team1StartTs/team2StartTs/team3StartTs=지금,
+ *                                · team='team1'|...|'team5'|'all' (기본 all) + command='start'|'reset'
+ *                                · command='start' → Settings 시트 team1StartTs~team5StartTs=지금,
  *                                                    gameDurationSec=900(15분) 저장
  *                                · command='reset' → 해당 팀 teamXStartTs=0 으로 초기화
- *                                → { ok:true, team, command, teamTimers:{ team1, team2, team3 }, gameDurationSec, ... }
+ *                                → { ok:true, team, command, teamTimers:{ team1~team5 }, gameDurationSec, ... }
  *   · doPost action='resetAll'  : 관리자(PIN 확인)가 전체 초기화(점수·사진·메시지·팀 간 교신·타이머)
  *                                · Events·Media·Messages·ChatMedia 시트의 2행 이하 데이터 삭제 (1행 헤더·서식 유지)
  *                                · 드라이브 '레크레이션_인증미디어' 폴더의 모든 파일을 휴지통으로 이동
  *                                  (미션 인증 사진·동영상 + 팀 간 교신 사진·무전 파일 모두)
- *                                · Settings 시트 team1StartTs·team2StartTs·team3StartTs·gameStartTs=0,
+ *                                · Settings 시트 team1StartTs~team5StartTs·gameStartTs=0,
  *                                  lastResetTs=지금 으로 초기화
  *                                → { ok:true, cleared:{ events, media, messages, chatMedia, files }, resetTs }
  *   · doPost action='eventReview' : 관리자(PIN 확인)가 보물 이벤트를 승인/거절
@@ -39,18 +39,18 @@
  *   · doPost action='mediaDelete' : 관리자(PIN 확인)가 인증 미디어 1건 삭제
  *                                (드라이브 파일은 휴지통으로 + Media 시트 행 삭제)
  *   · doPost action='msgSend'  : 메시지 기록 (Messages 시트 · 새 열은 자동 추가되어 구버전 시트와 호환)
- *                                · sender='participant' : team(team1~team3) + text(최대 500자)  [우리 팀 ↔ 관리자]
+ *                                · sender='participant' : team(team1~team5) + text(최대 500자)  [우리 팀 ↔ 관리자]
  *                                    → 관리자 문의권(adminQuota) 1회 차감. 0회면 { ok:false, error:'quota_exceeded', quota }
- *                                · sender='admin'       : PIN 필수! team(team1~team3|all) + text [진행자 답장·전체 공지] (차감 없음)
+ *                                · sender='admin'       : PIN 필수! team(team1~team5|all) + text [진행자 답장·전체 공지] (차감 없음)
  *                                · sender='team'        : 팀 간 1:1 비밀 교신 (PIN 불필요)
- *                                    fromTeam → toTeam (team1~team3, 서로 다른 팀) + msgType('text'|'photo'|'voice')
+ *                                    fromTeam → toTeam (team1~team5, 서로 다른 팀) + msgType('text'|'photo'|'voice')
  *                                    → 팀 간 소통권(teamQuota) 1회 차감. 0회면 { ok:false, error:'quota_exceeded', quota }
  *                                    · text  : text(최대 500자)
  *                                    · photo : data(base64 리사이즈 JPEG, 최대 5MB) + mime
  *                                    · voice : data(base64 오디오, 최대 5MB) + mime + durationSec(최대 60초)
  *                                    사진·무전 파일은 드라이브 폴더에 저장하고 ChatMedia 시트에 기록하며,
  *                                    Messages 시트 행에는 mediaId·mime·durationSec·size·filename 만 남긴다.
- *   · doPost action='unlockHint' : 방탈출 힌트(#1 H7K2M4 · #2 P3R8N6 · #3 K5N8T3)를 처음 해금하면
+ *   · doPost action='unlockHint' : 방탈출 힌트(#1 H7K2M4 · #2 P3R8N6 · #3 K5N8T3 · #4 R2V7M8)를 처음 해금하면
  *                                    adminQuota +1 · teamQuota +1 (이미 해금한 힌트는 중복 충전 없음)
  *   · doPost action='bonusQr'   : 보충 QR M4A9Q1(🛡️ 관리자 문의권 +1) · T6C8P2(📡 팀 간 소통권 +1)
  *                                    팀당 1회만 충전 (이미 사용한 코드는 { ok:false, error:'already_used', quota })
@@ -63,20 +63,20 @@
  *        · action=media       → { media }
  *        · action=messages    → { messages }
  *        · action=mediaBlob&id=... → 해당 파일을 base64 로 반환 (관리자만)
- *   · doGet  action=chatMedia&id=...&team=team1|team2|team3 : (팀 간 교신 사진·무전 파일 · PIN 불필요)
+ *   · doGet  action=chatMedia&id=...&team=team1|...|team5 : (팀 간 교신 사진·무전 파일 · PIN 불필요)
  *        → 그 파일이 오간 두 팀(fromTeam / toTeam) 중 하나이거나 관리자 PIN 이 맞을 때만 base64 로 반환.
  *          제3의 팀에게는 절대 반환하지 않습니다. (모바일 브라우저에서 바로 재생/표시되도록 data URL 용)
- *   · doGet  action=teamMessages&team=team1|team2|team3 : (참가자용 · PIN 불필요)
+ *   · doGet  action=teamMessages&team=team1|...|team5 : (참가자용 · PIN 불필요)
  *        → 그 팀이 볼 수 있는 메시지 + 그 팀의 문의권/소통권(quota) 반환:
  *          ① 관리자↔우리 팀(team === team) · 전체 공지(team === 'all')
  *          ② 우리 팀 ↔ 다른 팀 1:1 교신(fromTeam === team 또는 toTeam === team)
  *          제3의 팀끼리 오간 교신·다른 팀 메시지·이벤트·미디어는 절대 반환하지 않습니다.
- *   · doGet  action=teamState&team=team1|team2|team3 : (참가자용 · PIN 불필요)
+ *   · doGet  action=teamState&team=team1|...|team5 : (참가자용 · PIN 불필요)
  *        → 그 팀 이벤트의 최소 상태 [{ id, code, status, points, label, ts }]와
  *          그 팀의 게임 타이머 { gameStartTs(=teamXStartTs), gameDurationSec, resetTs },
  *          인증 미디어 인정 점수 합계 mediaAwardPoints 만 반환
  *          (보물 승인/거절 여부·우리 팀 점수·남은 시간 실시간 확인용 · 다른 팀 것은 절대 반환하지 않음)
- *        · action=poll(관리자) 응답에도 { teamTimers:{ team1, team2, team3 }, gameStartTs, gameDurationSec, resetTs } 포함
+ *        · action=poll(관리자) 응답에도 { teamTimers:{ team1~team5 }, gameStartTs, gameDurationSec, resetTs } 포함
  *   ※ PIN 이 틀리면 어떤 데이터도 반환하지 않습니다 (ok:false, error:'unauthorized').
  *   ※ 사진·동영상은 스크립트 소유자의 구글 드라이브에만 비공개로 저장되며,
  *     참가자 페이지(index.html)는 목록을 조회할 수 없습니다.
@@ -99,10 +99,11 @@ var MAX_EVENT_ROWS = 3000;
 var MAX_MESSAGE_LEN = 500;                     // 힌트 요청·메시지 1건 최대 글자 수
 var MAX_CHAT_MEDIA_BYTES = 5 * 1024 * 1024;    // 팀 간 교신 사진·무전 1건 최대 용량 (약 5MB)
 var MAX_VOICE_SEC = 60;                        // 무전(보이스) 최대 길이(초) — 화면에서는 15초 권장
-var MESSAGE_TEAMS = ['team1', 'team2', 'team3']; // 메시지를 주고받을 수 있는 팀
+var MESSAGE_TEAMS = ['team1', 'team2', 'team3', 'team4', 'team5']; // 팀 ID 검증 허용 목록(유효한 5개 지체 팀)
+var VALID_TEAMS = MESSAGE_TEAMS; // 별칭 — team1~team5 외의 값은 모든 API에서 거부
 var DEFAULT_ADMIN_QUOTA = 2;                    // 팀별 관리자 문의권 초기값
 var DEFAULT_TEAM_QUOTA = 1;                     // 팀별 팀 간 소통권 초기값
-var HINT_CODES = ['H7K2M4', 'P3R8N6', 'K5N8T3']; // 힌트 해금 시 문의권·소통권 +1 대상
+var HINT_CODES = ['H7K2M4', 'P3R8N6', 'K5N8T3', 'R2V7M8']; // 힌트 #1~#4 해금 시 문의권·소통권 +1 대상
 var BONUS_QR_KINDS = { 'M4A9Q1': 'admin', 'T6C8P2': 'team' }; // 보충 QR 2종 (팀당 1회)
 
 var EVENT_HEADERS = [
@@ -230,7 +231,7 @@ function doGet(e) {
         messages: getMessages_(),
         quotas: getAllTeamQuotas_(),
         teamTimers: pollGame.teamTimers,
-        gameStartTs: Math.max(pollGame.teamTimers.team1 || 0, pollGame.teamTimers.team2 || 0, pollGame.teamTimers.team3 || 0),
+        gameStartTs: Math.max.apply(null, VALID_TEAMS.map(function (t) { return pollGame.teamTimers[t] || 0; })),
         gameDurationSec: pollGame.gameDurationSec,
         resetTs: pollGame.resetTs
       });
@@ -394,7 +395,7 @@ function handleEventReview_(body) {
    ══════════════════════════════════════════════════════════════════════════ */
 function handleGameControl_(body) {
   var command = String(body.command || '');
-  var team = String(body.team || 'all');   // team 파라미터가 없으면 예전처럼 3팀 모두
+  var team = String(body.team || 'all');   // team 파라미터가 없으면 예전처럼 5팀 모두
   if (team !== 'all' && MESSAGE_TEAMS.indexOf(team) < 0) {
     return jsonOut_({ ok: false, error: 'invalid team' });
   }
@@ -632,8 +633,8 @@ function handleMediaDelete_(body) {
 
 /* ══════════════════════════════════════════════════════════════════════════
    action = msgSend — 참가자 힌트 요청 · 관리자 답장/전체 공지 기록
-   · sender='participant' : team 은 team1/team2/team3 만, PIN 불필요
-   · sender='admin'       : PIN(ADMIN_PIN) 필수, team 은 team1/team2/team3/all
+   · sender='participant' : team 은 team1~team5 만, PIN 불필요
+   · sender='admin'       : PIN(ADMIN_PIN) 필수, team 은 team1~team5/all
    · text 는 공백만 있으면 거부, 500자 초과 거부
    ══════════════════════════════════════════════════════════════════════════ */
 function handleMessageSend_(body) {
@@ -711,7 +712,7 @@ function handleMessageSend_(body) {
 
 /* ══════════════════════════════════════════════════════════════════════════
    action = msgSend (sender='team') — 팀 간 1:1 비밀 교신 (텍스트 · 사진 · 무전)
-   · fromTeam → toTeam (team1~team3, 서로 다른 팀) · PIN 불필요
+   · fromTeam → toTeam (team1~team5, 서로 다른 팀) · PIN 불필요
    · msgType: 'text'(기본) | 'photo' | 'voice'
    · photo/voice 는 data(base64) 를 드라이브 폴더에 저장하고 ChatMedia 시트에 기록한 뒤
      Messages 시트에는 mediaId·mime·durationSec·size·filename 만 남긴다.
@@ -864,7 +865,7 @@ function handleTeamChatSend_(body) {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   action = unlockHint — 방탈출 힌트(QR #1/#2/#3) 첫 해금 성공 시
+   action = unlockHint — 방탈출 힌트(QR #1/#2/#3/#4) 첫 해금 성공 시
    · 관리자 문의권 +1 · 팀 간 소통권 +1 (같은 힌트를 다시 보내도 중복 충전 없음)
    ══════════════════════════════════════════════════════════════════════════ */
 function handleUnlockHint_(body) {
@@ -1235,11 +1236,12 @@ function getGameSettings_() {
     var v = toNumber_(map[t + 'StartTs'], 0);
     timers[t] = (v > 0) ? v : 0;
   }
-  // 구버전 호환: 팀별 값이 하나도 없고 예전 공통 gameStartTs 만 있으면 3팀 공통 타이머로 간주
+  // 구버전 호환: 팀별 값이 하나도 없고 예전 공통 gameStartTs 만 있으면 5팀 공통 타이머로 간주
   var legacy = toNumber_(map.gameStartTs, 0);
   if (!(legacy > 0)) legacy = 0;
-  if (legacy > 0 && !timers.team1 && !timers.team2 && !timers.team3) {
-    timers.team1 = timers.team2 = timers.team3 = legacy;
+  var anyTeamTimer = MESSAGE_TEAMS.some(function (t) { return !!timers[t]; });
+  if (legacy > 0 && !anyTeamTimer) {
+    for (var ti = 0; ti < MESSAGE_TEAMS.length; ti++) timers[MESSAGE_TEAMS[ti]] = legacy;
   }
   var dur = toNumber_(map.gameDurationSec, DEFAULT_GAME_DURATION_SEC);
   if (!(dur > 0)) dur = DEFAULT_GAME_DURATION_SEC;

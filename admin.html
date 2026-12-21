@@ -592,6 +592,8 @@ h1 {
 .approve-card.team-1 { border-color: rgba(255, 200, 87, .5); }
 .approve-card.team-2 { border-color: rgba(89, 227, 232, .5); }
 .approve-card.team-3 { border-color: rgba(255, 95, 162, .5); }
+.approve-card.team-4 { border-color: rgba(143, 123, 255, .5); }
+.approve-card.team-5 { border-color: rgba(107, 242, 168, .5); }
 .approve-main { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 1 1 200px; min-width: 0; }
 .approve-name { font-size: 14px; font-weight: 800; color: var(--text); }
 .approve-pts { font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--amber); }
@@ -640,6 +642,8 @@ h1 {
 .msg-row.is-participant.t-1 .msg-bubble { border-color: rgba(255, 200, 87, .55); background: rgba(255, 200, 87, .12); color: #ffe9bd; }
 .msg-row.is-participant.t-2 .msg-bubble { border-color: rgba(89, 227, 232, .55); background: rgba(89, 227, 232, .12); color: #dcfcff; }
 .msg-row.is-participant.t-3 .msg-bubble { border-color: rgba(255, 95, 162, .55); background: rgba(255, 95, 162, .12); color: #ffd9e8; }
+.msg-row.is-participant.t-4 .msg-bubble { border-color: rgba(143, 123, 255, .55); background: rgba(143, 123, 255, .12); color: #ded8ff; }
+.msg-row.is-participant.t-5 .msg-bubble { border-color: rgba(107, 242, 168, .55); background: rgba(107, 242, 168, .12); color: #d4ffe6; }
 .msg-row.is-admin .msg-bubble { background: linear-gradient(135deg, var(--amber), var(--amber-deep)); color: var(--amber-ink); font-weight: 600; border-bottom-right-radius: 5px; }
 .msg-row.is-notice .msg-bubble { background: rgba(255, 200, 87, .12); border: 1px dashed rgba(255, 200, 87, .55); color: #ffe6b0; }
 .msg-empty { color: var(--muted); font-size: 13px; text-align: center; padding: 6px 6px 12px; margin: 0; }
@@ -658,7 +662,8 @@ h1 {
 .msg-compose[hidden] { display: none; }
 
 /* ───── 🔀 팀 간 비밀 교신 모니터링 ───── */
-.teamchat-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.teamchat-tabs { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; }
+.teamchat-tabs .filter-chip { font-size: 11.5px; padding: 6px 9px; }
 .teamchat-tabs[hidden] { display: none; }
 .msg-row.is-teamchat { align-self: flex-start; max-width: 86%; }
 .msg-row.is-teamchat .msg-bubble { background: rgba(255, 95, 162, .13); border: 1px solid rgba(255, 95, 162, .5); color: #ffe0ee; border-bottom-left-radius: 5px; }
@@ -725,6 +730,8 @@ h1 {
 .team-timer.team-1 .tt-name { color: var(--cyan); border-color: rgba(89, 227, 232, .5); }
 .team-timer.team-2 .tt-name { color: var(--amber); border-color: rgba(255, 159, 28, .5); }
 .team-timer.team-3 .tt-name { color: #ff8fa3; border-color: rgba(255, 130, 147, .5); }
+.team-timer.team-4 .tt-name { color: #c9bcff; border-color: rgba(143, 123, 255, .55); }
+.team-timer.team-5 .tt-name { color: var(--green); border-color: rgba(107, 242, 168, .5); }
 .team-timer .tt-display { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--muted); white-space: nowrap; flex: 1 1 auto; }
 .team-timer .tt-display.is-running { color: var(--green); }
 .team-timer .tt-display.is-warn { color: #ffbe6b; }
@@ -792,9 +799,9 @@ h1 {
   </header>
 
   <section class="stats-row" aria-label="전체 요약">
-    <div class="stat"><span>참여 팀</span><strong id="statTeams">0 / 3</strong></div>
+    <div class="stat"><span>참여 팀</span><strong id="statTeams">0 / 5</strong></div>
     <div class="stat"><span>찾은 보물</span><strong id="statTreasures">0개</strong></div>
-    <div class="stat"><span>탈출 성공 팀</span><strong id="statEscaped">0 / 3</strong></div>
+    <div class="stat"><span>탈출 성공 팀</span><strong id="statEscaped">0 / 5</strong></div>
     <div class="stat"><span>마지막 스캔</span><strong id="statLast">—</strong></div>
   </section>
 
@@ -813,7 +820,7 @@ h1 {
     </div>
     <div class="team-timers" id="teamTimers" aria-label="팀별 타이머">
       <div class="team-timer team-1" data-timer-team="team1">
-        <span class="tt-name">1팀</span>
+        <span class="tt-name">👁️ 눈</span>
         <span class="tt-display" data-timer-display="team1" role="timer">⏱️ 시작 대기 중</span>
         <div class="tt-actions">
           <button type="button" class="btn primary tt-btn" data-timer-act="start" data-timer-team="team1">▶️ 시작</button>
@@ -821,7 +828,7 @@ h1 {
         </div>
       </div>
       <div class="team-timer team-2" data-timer-team="team2">
-        <span class="tt-name">2팀</span>
+        <span class="tt-name">👂 귀</span>
         <span class="tt-display" data-timer-display="team2" role="timer">⏱️ 시작 대기 중</span>
         <div class="tt-actions">
           <button type="button" class="btn primary tt-btn" data-timer-act="start" data-timer-team="team2">▶️ 시작</button>
@@ -829,11 +836,27 @@ h1 {
         </div>
       </div>
       <div class="team-timer team-3" data-timer-team="team3">
-        <span class="tt-name">3팀</span>
+        <span class="tt-name">✋ 손</span>
         <span class="tt-display" data-timer-display="team3" role="timer">⏱️ 시작 대기 중</span>
         <div class="tt-actions">
           <button type="button" class="btn primary tt-btn" data-timer-act="start" data-timer-team="team3">▶️ 시작</button>
           <button type="button" class="btn soft tt-btn" data-timer-act="reset" data-timer-team="team3">⏹️ 초기화</button>
+        </div>
+      </div>
+      <div class="team-timer team-4" data-timer-team="team4">
+        <span class="tt-name">👄 입</span>
+        <span class="tt-display" data-timer-display="team4" role="timer">⏱️ 시작 대기 중</span>
+        <div class="tt-actions">
+          <button type="button" class="btn primary tt-btn" data-timer-act="start" data-timer-team="team4">▶️ 시작</button>
+          <button type="button" class="btn soft tt-btn" data-timer-act="reset" data-timer-team="team4">⏹️ 초기화</button>
+        </div>
+      </div>
+      <div class="team-timer team-5" data-timer-team="team5">
+        <span class="tt-name">🦶 발</span>
+        <span class="tt-display" data-timer-display="team5" role="timer">⏱️ 시작 대기 중</span>
+        <div class="tt-actions">
+          <button type="button" class="btn primary tt-btn" data-timer-act="start" data-timer-team="team5">▶️ 시작</button>
+          <button type="button" class="btn soft tt-btn" data-timer-act="reset" data-timer-team="team5">⏹️ 초기화</button>
         </div>
       </div>
     </div>
@@ -852,7 +875,7 @@ h1 {
   </section>
 
   <section class="teams-grid" id="teamsGrid" aria-live="polite">
-    <!-- 팀 카드 3개가 여기에 렌더링됩니다 -->
+    <!-- 팀 카드 5개가 여기에 렌더링됩니다 -->
   </section>
 
   <!-- 💬 팀별 힌트 요청 · 메시지 (참가자 ↔ 진행자 1:1) -->
@@ -863,22 +886,36 @@ h1 {
     </div>
     <p class="msg-sep-note">💡 참가자가 <b>💬 진행자에게 힌트 요청</b>으로 보낸 메시지가 팀별로 여기에 나타나요. 탭을 고르고 아래에서 바로 <b>답장(힌트)</b>을 보내면 그 팀 화면에 4초 안에 표시돼요. <b>🔀 팀 간 교신</b> 탭에서는 팀들이 서로 주고받은 1:1 비밀 메시지·사진·무전을 모두 볼 수 있어요.</p>
     <div class="msg-tabs" id="msgTabs" role="tablist" aria-label="팀별 메시지함">
-      <button type="button" class="filter-chip msg-tab is-active" data-msg-tab="team1" role="tab" aria-selected="true">1팀 <span class="tab-badge" data-msg-badge="team1" hidden>0</span></button>
-      <button type="button" class="filter-chip msg-tab" data-msg-tab="team2" role="tab" aria-selected="false">2팀 <span class="tab-badge" data-msg-badge="team2" hidden>0</span></button>
-      <button type="button" class="filter-chip msg-tab" data-msg-tab="team3" role="tab" aria-selected="false">3팀 <span class="tab-badge" data-msg-badge="team3" hidden>0</span></button>
+      <button type="button" class="filter-chip msg-tab is-active" data-msg-tab="team1" role="tab" aria-selected="true">👁️ 눈 <span class="tab-badge" data-msg-badge="team1" hidden>0</span></button>
+      <button type="button" class="filter-chip msg-tab" data-msg-tab="team2" role="tab" aria-selected="false">👂 귀 <span class="tab-badge" data-msg-badge="team2" hidden>0</span></button>
+      <button type="button" class="filter-chip msg-tab" data-msg-tab="team3" role="tab" aria-selected="false">✋ 손 <span class="tab-badge" data-msg-badge="team3" hidden>0</span></button>
+      <button type="button" class="filter-chip msg-tab" data-msg-tab="team4" role="tab" aria-selected="false">👄 입 <span class="tab-badge" data-msg-badge="team4" hidden>0</span></button>
+      <button type="button" class="filter-chip msg-tab" data-msg-tab="team5" role="tab" aria-selected="false">🦶 발 <span class="tab-badge" data-msg-badge="team5" hidden>0</span></button>
       <button type="button" class="filter-chip msg-tab" data-msg-tab="all" role="tab" aria-selected="false">📢 전체 공지</button>
       <button type="button" class="filter-chip msg-tab" data-msg-tab="teamchat" role="tab" aria-selected="false">🔀 팀 간 교신 <span class="tab-badge" data-msg-badge="teamchat" hidden>0</span></button>
     </div>
     <div class="teamchat-tabs" id="teamchatTabs" role="group" aria-label="팀 간 교신 필터" hidden>
       <button type="button" class="filter-chip is-active" data-pair="all">전체</button>
-      <button type="button" class="filter-chip" data-pair="team1-team2">1↔2</button>
-      <button type="button" class="filter-chip" data-pair="team1-team3">1↔3</button>
-      <button type="button" class="filter-chip" data-pair="team2-team3">2↔3</button>
+      <button type="button" class="filter-chip" data-pair="team1">👁️ 눈</button>
+      <button type="button" class="filter-chip" data-pair="team2">👂 귀</button>
+      <button type="button" class="filter-chip" data-pair="team3">✋ 손</button>
+      <button type="button" class="filter-chip" data-pair="team4">👄 입</button>
+      <button type="button" class="filter-chip" data-pair="team5">🦶 발</button>
+      <button type="button" class="filter-chip" data-pair="team1-team2">눈↔귀</button>
+      <button type="button" class="filter-chip" data-pair="team1-team3">눈↔손</button>
+      <button type="button" class="filter-chip" data-pair="team1-team4">눈↔입</button>
+      <button type="button" class="filter-chip" data-pair="team1-team5">눈↔발</button>
+      <button type="button" class="filter-chip" data-pair="team2-team3">귀↔손</button>
+      <button type="button" class="filter-chip" data-pair="team2-team4">귀↔입</button>
+      <button type="button" class="filter-chip" data-pair="team2-team5">귀↔발</button>
+      <button type="button" class="filter-chip" data-pair="team3-team4">손↔입</button>
+      <button type="button" class="filter-chip" data-pair="team3-team5">손↔발</button>
+      <button type="button" class="filter-chip" data-pair="team4-team5">입↔발</button>
     </div>
     <div class="msg-thread" id="msgThread" aria-live="polite"></div>
     <p class="msg-empty" id="msgEmpty">아직 주고받은 메시지가 없어요.</p>
     <form class="msg-compose" id="msgForm" autocomplete="off">
-      <input type="text" id="msgInput" maxlength="500" placeholder="1팀에게 보낼 답장(힌트)을 입력하세요" aria-label="팀에게 보낼 메시지">
+      <input type="text" id="msgInput" maxlength="500" placeholder="팀에게 보낼 답장(힌트)을 입력하세요" aria-label="팀에게 보낼 메시지">
       <button type="submit" class="btn primary" id="msgSendBtn">💬 답장 보내기</button>
     </form>
     <p class="msg-compose-note" id="msgStatus" role="status"><span id="msgStatusText"></span></p>
@@ -893,9 +930,11 @@ h1 {
     <p class="media-sep-note">💡 여기서 <b>인정</b>한(+20/+30/+50점) 점수는 각 팀 카드의 <b>📸 인증 현황</b> 칸과 <b>팀 총합 점수</b>에 함께 반영돼요.</p>
     <div class="media-filter" id="mediaFilter" role="group" aria-label="팀별 필터">
       <button type="button" class="filter-chip is-active" data-filter="all">전체</button>
-      <button type="button" class="filter-chip" data-filter="team1">1팀</button>
-      <button type="button" class="filter-chip" data-filter="team2">2팀</button>
-      <button type="button" class="filter-chip" data-filter="team3">3팀</button>
+      <button type="button" class="filter-chip" data-filter="team1">👁️ 눈</button>
+      <button type="button" class="filter-chip" data-filter="team2">👂 귀</button>
+      <button type="button" class="filter-chip" data-filter="team3">✋ 손</button>
+      <button type="button" class="filter-chip" data-filter="team4">👄 입</button>
+      <button type="button" class="filter-chip" data-filter="team5">🦶 발</button>
     </div>
     <div class="media-grid" id="mediaGrid" aria-live="polite"></div>
     <p class="media-empty" id="mediaEmpty">아직 전송된 인증 사진·동영상이 없어요. 참가자 페이지의 「📸 미션 사진·동영상 올리기」로 올리면 여기에 나타나요.</p>
@@ -989,7 +1028,7 @@ h1 {
   /* 💬 힌트 요청·메시지 — 로컬 테스트 모드에서는 index.html 과 이 키를 공유 */
   var LOCAL_MESSAGES_KEY = 'recreation_messages_local';
   var ADMIN_MSG_SEEN_KEY = 'rec_admin_msg_seen';
-  var MSG_TEAMS = ['team1', 'team2', 'team3'];
+  var MSG_TEAMS = ['team1', 'team2', 'team3', 'team4', 'team5'];
   /* ⏱️ 15분 게임 타이머 설정 — 로컬 테스트 모드에서는 index.html 과 이 키를 공유 */
   var LOCAL_GAME_KEY = 'recreation_game_settings_local';
   var DEFAULT_GAME_DURATION_SEC = 900;   // 15분
@@ -999,9 +1038,9 @@ h1 {
   var DEFAULT_TEAM_QUOTA = 1;
   var QUOTA_MAX = 99;
 
-  /* 3팀(1팀~3팀) 운영 — 예전 4·5팀 기록이 시트/로컬에 남아 있어도 아래 TEAMS에 없으면 안전하게 무시한다 */
-  var TEAM_IDS = ['team1', 'team2', 'team3'];
-  var TEAMS = { team1: '1팀', team2: '2팀', team3: '3팀' };
+  /* 5개 지체 팀 운영 — team1~team5(눈·귀·손·입·발) · 아래 TEAMS 에 없는 팀 id 기록은 안전하게 무시한다 */
+  var TEAM_IDS = ['team1', 'team2', 'team3', 'team4', 'team5'];
+  var TEAMS = { team1: '👁️ 눈', team2: '👂 귀', team3: '✋ 손', team4: '👄 입', team5: '🦶 발' };
   var MEDALS = ['🥇', '🥈', '🥉'];
   function teamNum(id) { return String(id || '').replace(/^team/, '') || '1'; }
   function teamClass(id) { return 'team-' + teamNum(id); }
@@ -1011,12 +1050,13 @@ h1 {
     'H7K2M4': { kind: 'hint', points: 0, label: '🔐 방탈출 힌트 #1 · 첫 번째 자물쇠', short: '방탈출 힌트 #1' },
     'P3R8N6': { kind: 'hint', points: 0, label: '🔐 방탈출 힌트 #2 · 두 번째 자물쇠', short: '방탈출 힌트 #2' },
     'K5N8T3': { kind: 'hint', points: 0, label: '🔐 방탈출 힌트 #3 · 세 번째 자물쇠', short: '방탈출 힌트 #3' },
+    'R2V7M8': { kind: 'hint', points: 0, label: '🔐 방탈출 힌트 #4 · 네 번째 자물쇠', short: '방탈출 힌트 #4' },
     'X9Q5W2': { kind: 'escape', points: 0, label: '🔓 방탈출 탈출 성공 → 보물찾기 해금', short: '탈출 인증' },
     'G4T7V9': { kind: 'treasure', points: 30, label: '💎 보석 보물 +30점', emoji: '💎', shortName: '보석 보물', tier: 'normal' },
     'Z8B3L5': { kind: 'treasure', points: 50, label: '🎁 황금 보물 +50점', emoji: '🎁', shortName: '황금 보물', tier: 'gold' },
     'C6J9D2': { kind: 'treasure', points: 20, label: '⚡ 합동 미션 보물 +20점', emoji: '⚡', shortName: '합동 미션', tier: 'mission' }
   };
-  var HINT_CODES = ['H7K2M4', 'P3R8N6', 'K5N8T3'];
+  var HINT_CODES = ['H7K2M4', 'P3R8N6', 'K5N8T3', 'R2V7M8'];
   var TREASURE_CODES = ['G4T7V9', 'Z8B3L5', 'C6J9D2'];
   var ESCAPE_CODE = 'X9Q5W2';
   /* 📖 24개 성경 퀴즈 스팟 (spots.js) */
@@ -1365,6 +1405,7 @@ h1 {
       { code: 'H7K2M4', icon: '🔐', name: '방탈출 힌트 #1 (H7K2M4)' },
       { code: 'P3R8N6', icon: '🔐', name: '방탈출 힌트 #2 (P3R8N6)' },
       { code: 'K5N8T3', icon: '🔐', name: '방탈출 힌트 #3 (K5N8T3)' },
+      { code: 'R2V7M8', icon: '🔐', name: '방탈출 힌트 #4 (R2V7M8)' },
       { code: 'X9Q5W2', icon: '🔓', name: '탈출 인증 (X9Q5W2) → 보물찾기 해금' }
     ].map(function (p) {
       var done = !!t.core[p.code];
@@ -1425,7 +1466,7 @@ h1 {
         quotaRowHtml('admin', '🛡️ 관리자 문의권') +
         quotaRowHtml('team', '📡 팀 간 소통권') +
       '</div>' +
-      '<p class="tc-quota-note">힌트 해금 ' + q.unlockedHints.length + '/3 · 보충 QR — 🛡️ M4A9Q1 ' + (bonusUsedAdmin ? '사용됨' : '미사용') + ' · 📡 T6C8P2 ' + (bonusUsedTeam ? '사용됨' : '미사용') + '</p>' +
+      '<p class="tc-quota-note">힌트 해금 ' + q.unlockedHints.length + '/4 · 보충 QR — 🛡️ M4A9Q1 ' + (bonusUsedAdmin ? '사용됨' : '미사용') + ' · 📡 T6C8P2 ' + (bonusUsedTeam ? '사용됨' : '미사용') + '</p>' +
       '</div>';
 
     // 📸 사진·동영상 인증 현황 — 인정(awarded) 점수는 위 총합 점수에도 합산됨
@@ -1466,6 +1507,7 @@ h1 {
           '<button type="button" class="m-btn" data-act="hint" data-code="H7K2M4">힌트 #1 기록</button>' +
           '<button type="button" class="m-btn" data-act="hint" data-code="P3R8N6">힌트 #2 기록</button>' +
           '<button type="button" class="m-btn" data-act="hint" data-code="K5N8T3">힌트 #3 기록</button>' +
+          '<button type="button" class="m-btn" data-act="hint" data-code="R2V7M8">힌트 #4 기록</button>' +
           '<button type="button" class="m-btn" data-act="escape">탈출 인증 기록</button>' +
         '</div>' +
       '</div>' +
@@ -1652,7 +1694,15 @@ h1 {
       { team: 'team2', code: 'G4T7V9', kind: 'treasure', mins: 4 },
       { team: 'team3', code: 'H7K2M4', kind: 'hint', mins: 15 },
       { team: 'team3', code: 'P3R8N6', kind: 'hint', mins: 13 },
-      { team: 'team3', code: 'C6J9D2', kind: 'treasure', mins: 6 }
+      { team: 'team3', code: 'C6J9D2', kind: 'treasure', mins: 6 },
+      { team: 'team4', code: 'H7K2M4', kind: 'hint', mins: 17 },
+      { team: 'team4', code: 'R2V7M8', kind: 'hint', mins: 9 },
+      { team: 'team4', code: 'X9Q5W2', kind: 'escape', mins: 7 },
+      { team: 'team4', code: 'Z8B3L5', kind: 'treasure', mins: 5 },
+      { team: 'team5', code: 'P3R8N6', kind: 'hint', mins: 16 },
+      { team: 'team5', code: 'K5N8T3', kind: 'hint', mins: 11 },
+      { team: 'team5', code: 'G4T7V9', kind: 'treasure', mins: 8 },
+      { team: 'team5', code: 'C6J9D2', kind: 'treasure', mins: 4 }
     ];
     return defs.map(function (d, i) {
       var C = CORE[d.code];
@@ -1683,7 +1733,7 @@ h1 {
     var demo = makeDemoEvents();
     writeJSON(LOCAL_KEY, list.concat(demo));
     refreshLocal();
-    toast('데모 데이터를 채웠어요 (1팀 50점 · 2팀 80점 · 3팀 20점)');
+    toast('데모 데이터를 채웠어요 (눈 50점 · 귀 80점 · 손 20점 · 입 50점 · 발 50점)');
   });
 
   /* ══════════════════════════════════════════════════════════════════════
@@ -2460,8 +2510,8 @@ h1 {
   var msgSending = false;
   var msgSeen = readJSON(ADMIN_MSG_SEEN_KEY, {});
   if (!msgSeen || typeof msgSeen !== 'object') msgSeen = {};
-  var MSG_BADGE_TABS = ['team1', 'team2', 'team3', 'teamchat'];
-  var chatPairFilter = 'all';        // 'all' | 'team1-team2' | 'team1-team3' | 'team2-team3'
+  var MSG_BADGE_TABS = ['team1', 'team2', 'team3', 'team4', 'team5', 'teamchat'];
+  var chatPairFilter = 'all';        // 'all' | 'team1'~'team5'(그 지체가 낀 교신) | 'team1-team2'~'team4-team5'(두 지체 쌍)
   var chatMediaCache = {};          // mediaId → { src, loading, failed, error, cbs }
 
   function isTeamChatMsg(m) { return !!m && (m.sender === 'team' || (!!m.fromTeam && !!m.toTeam)); }
@@ -2470,8 +2520,14 @@ h1 {
   }
   function pairLabel(pair) {
     var parts = String(pair || '').split('-');
+    if (parts.length === 1) return (TEAMS[parts[0]] || parts[0]) + '이 낀 교신';
     if (parts.length !== 2) return pair || '';
     return (TEAMS[parts[0]] || parts[0]) + ' ↔ ' + (TEAMS[parts[1]] || parts[1]);
+  }
+  function teamChatMatchesFilter(m, filter) {
+    if (!filter || filter === 'all') return true;
+    if (filter.indexOf('-') < 0) return m.fromTeam === filter || m.toTeam === filter;
+    return pairKeyFor(m.fromTeam, m.toTeam) === filter;
   }
   function fmtVoiceDur(sec) {
     var n = Number(sec) || 0;
@@ -2546,9 +2602,7 @@ h1 {
   function teamMessagesFor(tab) {
     if (tab === 'teamchat') {
       return messageItems.filter(function (m) {
-        if (!isTeamChatMsg(m)) return false;
-        if (chatPairFilter === 'all') return true;
-        return pairKeyFor(m.fromTeam, m.toTeam) === chatPairFilter;
+        return isTeamChatMsg(m) && teamChatMatchesFilter(m, chatPairFilter);
       });
     }
     return messageItems.filter(function (m) {
@@ -2764,7 +2818,7 @@ h1 {
       if (msgTab === 'teamchat') {
         msgEmpty.textContent = chatPairFilter === 'all'
           ? '아직 팀 간 비밀 교신이 없어요. 참가자 화면에서 다른 팀에게 글·사진·무전을 보내면 여기에 바로 나타나요.'
-          : (pairLabel(chatPairFilter) + ' 사이 교신이 아직 없어요.');
+          : (pairLabel(chatPairFilter) + (chatPairFilter.indexOf('-') >= 0 ? ' 사이 교신이 아직 없어요.' : '이 아직 없어요.'));
       } else {
         msgEmpty.textContent = msgTab === 'all'
           ? '아직 보낸 전체 공지가 없어요. 아래에서 모든 팀에게 공지를 보내 보세요.'
@@ -2890,14 +2944,14 @@ h1 {
   }
 
   /* ══════════════════════════════════════════════════════════════════════
-     ⏱️ 15분 게임 타이머 제어 — 팀별(1팀·2팀·3팀) + 전체 동시
-     · Apps Script 모드: action='gameControl'(PIN) + team('team1'|'team2'|'team3'|'all') →
-       Settings 시트 team1StartTs·team2StartTs·team3StartTs 에 저장, poll 응답 teamTimers 로 동기화
+     ⏱️ 15분 게임 타이머 제어 — 5개 지체 팀별(눈·귀·손·입·발) + 전체 동시
+     · Apps Script 모드: action='gameControl'(PIN) + team('team1'~'team5'|'all') →
+       Settings 시트 team1StartTs~team5StartTs 에 저장, poll 응답 teamTimers 로 동기화
      · 로컬 테스트 모드: localStorage 'recreation_game_settings_local' 에
-       { teamTimers: { team1, team2, team3 }, gameDurationSec } (index.html 과 공유)
+       { teamTimers: { team1~team5 }, gameDurationSec } (index.html 과 공유)
      ══════════════════════════════════════════════════════════════════════ */
   var gameSettings = {
-    teamTimers: { team1: 0, team2: 0, team3: 0 },
+    teamTimers: { team1: 0, team2: 0, team3: 0, team4: 0, team5: 0 },
     gameDurationSec: DEFAULT_GAME_DURATION_SEC
   };
   var gameClockOffset = 0;
@@ -2918,10 +2972,10 @@ h1 {
   }
   function teamTimersFromResponse(data) {
     if (data && data.teamTimers && typeof data.teamTimers === 'object') return data.teamTimers;
-    // 구버전 응답 호환: 공통 gameStartTs 하나면 3팀 공통으로 간주
+    // 구버전 응답 호환: 공통 gameStartTs 하나면 5팀 공통으로 간주
     var legacy = Number(data && data.gameStartTs) || 0;
     if (!(legacy > 0)) legacy = 0;
-    return { team1: legacy, team2: legacy, team3: legacy };
+    return { team1: legacy, team2: legacy, team3: legacy, team4: legacy, team5: legacy };
   }
   function readLocalGameSettings() {
     var g = readJSON(LOCAL_GAME_KEY, null);
@@ -2930,7 +2984,7 @@ h1 {
     // 구버전 단일 gameStartTs 호환 (index.html 과 같은 규칙)
     var legacy = Number(g.gameStartTs) || 0;
     if (!(legacy > 0)) legacy = 0;
-    return normalizeGameSettings({ team1: legacy, team2: legacy, team3: legacy }, g.gameDurationSec);
+    return normalizeGameSettings({ team1: legacy, team2: legacy, team3: legacy, team4: legacy, team5: legacy }, g.gameDurationSec);
   }
   function writeLocalGameSettings(g) {
     writeJSON(LOCAL_GAME_KEY, { teamTimers: g.teamTimers, gameDurationSec: g.gameDurationSec });
@@ -3024,7 +3078,7 @@ h1 {
     if (gameResetBtn) gameResetBtn.disabled = gameBusy;
   }
   function timerToast(team, isStart) {
-    var who = team === 'all' ? '3팀 모두' : (TEAMS[team] || team);
+    var who = team === 'all' ? '5팀 모두' : (TEAMS[team] || team);
     return isStart ? ('⏱️ ' + who + ' 15분 게임 타이머를 시작했어요!') : ('⏹️ ' + who + ' 타이머를 초기화했어요.');
   }
   function controlGame(command, team) {
