@@ -3972,8 +3972,8 @@ body.is-locked { overflow: hidden; }
   /* ───── 🎟️ 문의권·소통권 UI · 서버 응답 반영 ───── */
   function applyQuota(q) {
     if (!q || typeof q !== 'object') return;
+    // 서버/로컬 조회 결과를 state 에만 반영한다(공유 저장소에 다시 쓰지 않음 — 읽은 값이 되살아나는 것을 방지)
     state.quota = normalizeQuotaObj(q);
-    if (state.team) writeLocalTeamQuota(state.team, state.quota);
     updateQuotaUi();
   }
   function quotaLockedForChannel(ch) {
@@ -4911,7 +4911,6 @@ body.is-locked { overflow: hidden; }
     state.currentEventId = null;
     state.currentTreasureStatus = '';
     state.quota = defaultQuotaObj();
-    if (state.team) writeLocalTeamQuota(state.team, state.quota);
     updateQuotaUi();
     mapRenderKey = '';
     renderHistory();
@@ -6021,7 +6020,11 @@ body.is-locked { overflow: hidden; }
     if (ev.key === LOCAL_MESSAGES_KEY) pollMessages();
     if (ev.key === LOCAL_EVENTS_KEY) pollTeamState();
     if (ev.key === GAME_LOCAL_KEY) pollTeamState();
-    if (ev.key === LOCAL_QUOTAS_KEY) pollTeamState();
+    if (ev.key === LOCAL_QUOTAS_KEY) {
+      // 관리자 전체 초기화로 quota 저장소가 지워지면 즉시 기본값(2/1)으로 되돌린다
+      if (ev.newValue == null) { state.quota = defaultQuotaObj(); updateQuotaUi(); }
+      pollTeamState();
+    }
   });
 
   /* ══════════════════════════════════════════════════════════════════════
