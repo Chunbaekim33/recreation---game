@@ -1762,12 +1762,13 @@ h1 {
 
   function clearLocalResetCaches() {
     var keys = [LOCAL_KEY, LOCAL_MEDIA_KEY, LOCAL_CHAT_MEDIA_KEY, LOCAL_MESSAGES_KEY, LOCAL_GAME_KEY, LOCAL_QUOTAS_KEY, ADMIN_MSG_SEEN_KEY,
-      'rec_history', 'rec_pending', 'rec_msg_all_seen', 'rec_last_reset_ts'];
+      'rec_history', 'rec_pending', 'rec_msg_all_seen', 'rec_last_reset_ts',
+      'rec_active_tab', 'rec_active_channel', 'rec_open_code'];
     try {
       keys.forEach(function (k) { localStorage.removeItem(k); });
       for (var i = localStorage.length - 1; i >= 0; i--) {
         var k = localStorage.key(i);
-        if (k && (k.indexOf('rec_quiz_state_') === 0 || k.indexOf('rec_msg_seen_') === 0 || k.indexOf(CHAT_SEEN_PREFIX) === 0 || k.indexOf('rec_hint_unlocked_') === 0)) localStorage.removeItem(k);
+        if (k && (k.indexOf('rec_quiz_state_') === 0 || k.indexOf('rec_msg_seen_') === 0 || k.indexOf(CHAT_SEEN_PREFIX) === 0 || k.indexOf('rec_hint_unlocked_') === 0 || k.indexOf('rec_draft_') === 0)) localStorage.removeItem(k);
       }
     } catch (e) {}
     return clearLocalMediaStore();

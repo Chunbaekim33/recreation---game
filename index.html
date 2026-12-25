@@ -112,6 +112,42 @@ h1 {
   background: rgba(107, 242, 168, .08);
 }
 
+/* ───── 🛡️ 인앱 브라우저 · 로컬 저장소 경고 배너 ───── */
+.inapp-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 200, 87, .45);
+  background: rgba(255, 200, 87, .12);
+  color: #ffe3a3;
+  font-size: 12.5px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+.inapp-banner.is-danger {
+  border-color: rgba(255, 130, 147, .5);
+  background: rgba(255, 130, 147, .12);
+  color: #ffd0d6;
+}
+.inapp-banner-text { flex: 1; min-width: 0; white-space: pre-line; }
+.inapp-banner-close {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin: -2px -4px 0 0;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .18);
+  background: rgba(0, 0, 0, .18);
+  color: inherit;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+.inapp-banner-close:active { transform: scale(.94); }
+
 /* ───── 패널 공통 ───── */
 .panel {
   background: var(--panel);
@@ -1566,6 +1602,12 @@ body.is-locked { overflow: hidden; }
 <body>
 <div class="wrap">
 
+  <!-- 🛡️ 인앱 브라우저(카톡·인스타 등) / 로컬 저장소 차단 경고 배너 — ✕ 로 이번 세션 동안 닫을 수 있음 -->
+  <div class="inapp-banner" id="inappBanner" role="status" hidden>
+    <span class="inapp-banner-text" id="inappBannerText"></span>
+    <button type="button" class="inapp-banner-close" id="inappBannerClose" aria-label="안내 닫기">✕</button>
+  </div>
+
   <header class="topbar">
     <div class="brand">
       <span class="brand-mark" aria-hidden="true">🫂</span>
@@ -1921,6 +1963,12 @@ body.is-locked { overflow: hidden; }
   var AUTO_NOTICE_KEY_PREFIX = 'rec_auto_notice_';
   /* 🔄 서버 전체 초기화(resetTs) 감지용 — 마지막으로 확인한 서버 초기화 시각 */
   var RESET_SEEN_KEY = 'rec_last_reset_ts';
+  /* 🛡️ 자동 저장 · 이탈 방지 — 새로고침/이탈 후에도 마지막 화면과 입력 중인 초안을 이어 보게 한다 */
+  var SESSION_TAB_KEY = 'rec_active_tab';              // 마지막 활성 탭: 'map' | 'scan' | 'msg'
+  var SESSION_CHANNEL_KEY = 'rec_active_channel';      // 마지막 메시지 채널: 'admin' | 'team2' …
+  var SESSION_OPEN_CODE_KEY = 'rec_open_code';         // 결과 화면에 열어 둔 QR 코드
+  var DRAFT_PREFIX = 'rec_draft_';                     // 입력 중 초안: rec_draft_{msg|hint|quiz|escape}_…
+  var INAPP_DISMISS_KEY = 'rec_inapp_banner_dismissed';   // 인앱 브라우저 경고 배너 닫기(세션 동안)
 
   /* 로컬 테스트 모드(APPS_SCRIPT_URL 비어 있을 때) 인증 미디어 저장소 — admin.html 과 공유 */
   var MEDIA_DB_NAME = 'recreation_media_db';
@@ -2256,6 +2304,152 @@ body.is-locked { overflow: hidden; }
   }
   function writeJSON(key, val) {
     try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; }
+  }
+
+  /* ───── 🛡️ 자동 저장 · 이탈 방지 도우미 ───── */
+  function canUseLocalStorage() {
+    try {
+      var k = '__rec_ls_test__';
+      localStorage.setItem(k, '1');
+      localStorage.removeItem(k);
+      return true;
+    } catch (e) { return false; }
+  }
+  function readStoredText(key) {
+    try { return localStorage.getItem(key) || ''; } catch (e) { return ''; }
+  }
+  function writeStoredText(key, val) {
+    try {
+      if (val == null || val === '') localStorage.removeItem(key);
+      else localStorage.setItem(key, String(val));
+    } catch (e) {}
+  }
+  function removeStoredKey(key) {
+    try { localStorage.removeItem(key); } catch (e) {}
+  }
+  function isValidTab(tab) { return tab === 'map' || tab === 'scan' || tab === 'msg'; }
+
+  function saveActiveTab() {
+    if (!state.team) return;
+    if (isValidTab(state.tab)) writeStoredText(SESSION_TAB_KEY, state.tab);
+  }
+  function saveActiveChannel() {
+    if (!state.team) return;
+    var ch = msgState.channel || 'admin';
+    if (channelList().indexOf(ch) >= 0) writeStoredText(SESSION_CHANNEL_KEY, ch);
+  }
+  function readStoredChannel() {
+    var ch = readStoredText(SESSION_CHANNEL_KEY);
+    return (state.team && ch && channelList().indexOf(ch) >= 0) ? ch : '';
+  }
+  /* 지금 화면(결과 카드/스캐너)에 맞춰 '열어 둔 QR 카드'를 저장하거나 지운다 */
+  function syncOpenCodeStorage() {
+    if (state.team && state.view === 'result' && state.currentCode && KNOWN_CODES.indexOf(state.currentCode) >= 0) {
+      writeStoredText(SESSION_OPEN_CODE_KEY, state.currentCode);
+    } else {
+      removeStoredKey(SESSION_OPEN_CODE_KEY);
+    }
+  }
+
+  function msgDraftKey(team, ch) { return DRAFT_PREFIX + 'msg_' + (team || '') + '_' + (ch || 'admin'); }
+  function hintDraftKey(code) { return DRAFT_PREFIX + 'hint_' + (state.team || '') + '_' + String(code || '').toUpperCase(); }
+  function quizDraftKey(code) { return DRAFT_PREFIX + 'quiz_' + (state.team || '') + '_' + String(code || '').toUpperCase(); }
+  function escapeDraftKey() { return DRAFT_PREFIX + 'escape_' + (state.team || ''); }
+
+  function saveMsgDraft() {
+    if (!state.team || !hintInput) return;
+    var v = String(hintInput.value || '');
+    var key = msgDraftKey(state.team, msgState.channel || 'admin');
+    if (v.trim()) writeStoredText(key, v); else removeStoredKey(key);
+  }
+  function clearMsgDraft(team, ch) {
+    removeStoredKey(msgDraftKey(team || state.team, ch || msgState.channel || 'admin'));
+  }
+  function restoreMsgDraft() {
+    if (!state.team || !hintInput) return;
+    hintInput.value = readStoredText(msgDraftKey(state.team, msgState.channel || 'admin'));
+    updateHintCount();
+  }
+  function saveEscapeDraft() {
+    if (!state.team) return;
+    if (/^[0-9]{1,4}$/.test(pw)) writeStoredText(escapeDraftKey(), pw);
+    else removeStoredKey(escapeDraftKey());
+  }
+  function clearEscapeDraft() { removeStoredKey(escapeDraftKey()); }
+  /* 지금 결과 카드에 입력 중인 답안을 초안으로 저장 (pagehide · visibilitychange 안전 플러시) */
+  function saveCurrentCardDraft() {
+    if (!state.team || state.view !== 'result' || !state.currentCode) return;
+    var code = state.currentCode;
+    if (HINT_CODES.indexOf(code) >= 0) {
+      var hi = document.getElementById('hintMissionAnswer');
+      if (hi) {
+        if (String(hi.value || '').trim()) writeStoredText(hintDraftKey(code), hi.value);
+        else removeStoredKey(hintDraftKey(code));
+      }
+    } else if (QUIZ_BY_CODE[code]) {
+      var qi = document.getElementById('quizAnswer');
+      if (qi) {
+        if (String(qi.value || '').trim()) writeStoredText(quizDraftKey(code), qi.value);
+        else removeStoredKey(quizDraftKey(code));
+      }
+    } else if (code === ESCAPE_CODE) {
+      saveEscapeDraft();
+    }
+  }
+  /* 화면이 백그라운드로 가거나 창을 닫기 직전에 현재 탭·채널·열어 둔 카드·초안을 한번 더 저장 */
+  function flushSessionState() {
+    if (!state.team) return;
+    saveActiveTab();
+    saveActiveChannel();
+    syncOpenCodeStorage();
+    saveMsgDraft();
+    saveCurrentCardDraft();
+  }
+  /* 창을 닫거나 새로고침하기 전에 경고할 '아직 저장되지 않은 작업'이 있는지 */
+  function hasUnsavedWork() {
+    if (voice.recording) return true;
+    if (chatUploading || upload.busy) return true;
+    if (upload.open && upload.kind) return true;
+    if (state.team && hintInput && String(hintInput.value || '').trim()) return true;
+    if (state.view === 'result') {
+      if (state.currentCode === ESCAPE_CODE && !state.escapeUnlocked && pw && pw.length > 0) return true;
+      var hi = document.getElementById('hintMissionAnswer');
+      if (hi && String(hi.value || '').trim()) return true;
+      var qi = document.getElementById('quizAnswer');
+      if (qi && String(qi.value || '').trim()) return true;
+    }
+    return false;
+  }
+
+  /* ───── 🛡️ 인앱 브라우저(카톡·인스타 등) · 로컬 저장소 차단 경고 배너 ───── */
+  function detectInAppBrowser() {
+    var ua = String(navigator.userAgent || '');
+    return /KAKAOTALK|Instagram|NAVER|FBAN|FBAV|Line\/|DaumApps/i.test(ua);
+  }
+  function initBrowserWarnings() {
+    var banner = document.getElementById('inappBanner');
+    var textEl = document.getElementById('inappBannerText');
+    var closeBtn = document.getElementById('inappBannerClose');
+    if (!banner || !textEl) return;
+    var isInApp = detectInAppBrowser();
+    var lsOk = canUseLocalStorage();
+    var lines = [];
+    if (isInApp) {
+      lines.push("⚠️ 카톡·인앱 브라우저에서는 창을 닫으면 진행 기록이 지워질 수 있어요.\n우측 상단 메뉴(⋮) → '다른 브라우저로 열기'로 크롬·사파리에서 열어 주세요!");
+    }
+    if (!lsOk) {
+      lines.push('⚠️ 이 브라우저에서는 자동 저장(localStorage)을 쓸 수 없어요.\n시크릿(비공개) 모드를 끄거나 일반 브라우저에서 열어 주세요. 창을 닫으면 기록이 사라질 수 있어요.');
+    }
+    if (!lines.length) return;
+    var dismissed = false;
+    try { dismissed = sessionStorage.getItem(INAPP_DISMISS_KEY) === '1'; } catch (e) { dismissed = false; }
+    textEl.textContent = lines.join('\n');
+    banner.classList.toggle('is-danger', !lsOk);
+    banner.hidden = dismissed;
+    if (closeBtn) closeBtn.addEventListener('click', function () {
+      banner.hidden = true;
+      try { sessionStorage.setItem(INAPP_DISMISS_KEY, '1'); } catch (e) {}
+    });
   }
 
   /* ───── 🎟️ 문의권·소통권 저장소 도우미 ─────
@@ -2646,11 +2840,13 @@ body.is-locked { overflow: hidden; }
     if (tab !== 'map' && tab !== 'scan' && tab !== 'msg') tab = 'scan';
     state.tab = tab;
     msgState.open = (tab === 'msg');
+    saveActiveTab();
     updateAppVisibility();
     if (tab === 'map') {
       renderMap(true);
     } else if (tab === 'msg') {
       renderChannelBar();
+      restoreMsgDraft();
       msgState.renderKey = '';
       renderHintMessages();
       markMessagesSeen();
@@ -2689,6 +2885,8 @@ body.is-locked { overflow: hidden; }
       state.currentSpot = null;
       state.escapeUnlocked = false;
       state.view = 'scanner';
+      syncOpenCodeStorage();
+      if (hintInput) { hintInput.value = ''; updateHintCount(); }
       setSendStatus('', '');
       state.tab = 'scan';
       mapRenderKey = '';
@@ -3123,12 +3321,16 @@ body.is-locked { overflow: hidden; }
     state.endedCardShown = false;
     if (state.team && state.tab !== 'scan') setActiveTab('scan');
     updateScannerVisibility();
+    syncOpenCodeStorage();
+    saveActiveTab();
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
   }
 
   function showScannerView() {
     state.view = 'scanner';
     updateScannerVisibility();
+    syncOpenCodeStorage();   // 스캐너로 돌아가면 열어 둔 카드 복원 값을 지운다
+    clearEscapeDraft();
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
   }
 
@@ -3214,6 +3416,92 @@ body.is-locked { overflow: hidden; }
     }
   }
 
+  /* 🛡️ 새로고침·재접속 후 마지막으로 열어 둔 QR 카드 복원
+     · 점수/문의권을 새로 지급하거나 전송하지 않고 '보여 주기만' 한다 (보충 QR 재지급 방지) */
+  function restoreOpenCode(code) {
+    if (!state.team || KNOWN_CODES.indexOf(code) < 0) return false;
+    if (isQuizTimeEnded()) {
+      state.currentCode = null;
+      state.currentSpot = null;
+      if (state.tab !== 'scan') setActiveTab('scan');
+      showResultView();
+      showQuizEndedCard();
+      updateLockOverlay(true);
+      return true;
+    }
+    if (state.tab !== 'scan') setActiveTab('scan');
+    state.currentCode = code;
+    state.currentSpot = null;
+    state.escapeUnlocked = false;
+    state.currentEventId = null;
+    state.currentTreasureStatus = '';
+    pw = '';
+    showResultView();
+    setSendStatus('', '');
+
+    if (QUIZ_BY_CODE[code]) {
+      if (!isTreasureHuntUnlocked()) { showTreasureLockedCard(); return true; }
+      openQuizSpot(QUIZ_BY_CODE[code]);
+      return true;
+    }
+    if (HINT_CODES.indexOf(code) >= 0) {
+      if (isHintUnlocked(code)) {
+        resultCard.innerHTML = renderHintCard(code, { unlocked: true, rescan: true });
+        setSendStatus('ok', '🔓 이미 해금한 힌트예요! 단서를 다시 확인해 보세요.');
+      } else {
+        renderHintMissionCard(code, '');
+      }
+      return true;
+    }
+    if (BONUS_CODES.indexOf(code) >= 0) {
+      // 이미 사용한 보충 QR 카드를 그대로 다시 보여 준다 (quota 재충전 없음)
+      renderBonusQrCard(code, 'ok', '');
+      return true;
+    }
+    if (TREASURE_CODES.indexOf(code) >= 0) {
+      var active = findActiveTreasureEvent(code);
+      if (active) {
+        state.currentEventId = active.id;
+        state.currentTreasureStatus = active.status;
+        resultCard.innerHTML = renderTreasureCard(code, active.status);
+        if (active.status === 'rejected') setSendStatus('warn', '❌ 이번 요청은 반려되었어요. 다시 시도할 수 있어요.');
+        return true;
+      }
+      var recT = recordTreasure(code);
+      if (recT.duplicate) { showScannerView(); return false; }
+      state.currentEventId = recT.evt.id;
+      state.currentTreasureStatus = 'pending';
+      resultCard.innerHTML = renderTreasureCard(code, 'pending');
+      return true;
+    }
+    if (code === ESCAPE_CODE) {
+      renderEscapeCard();
+      return true;
+    }
+    return false;
+  }
+
+  /* 🛡️ 마지막 활성 탭 · 열어 둔 QR 카드 복원 (init 에서 ?q=/?code= 가 없을 때만 호출) */
+  function restoreSessionState() {
+    if (!state.team) return false;
+    var savedTab = readStoredText(SESSION_TAB_KEY);
+    if (!isValidTab(savedTab)) savedTab = 'scan';
+    var savedOpen = readStoredText(SESSION_OPEN_CODE_KEY).trim().toUpperCase();
+    var restoredOpen = false;
+    if (savedOpen && KNOWN_CODES.indexOf(savedOpen) >= 0) {
+      restoredOpen = restoreOpenCode(savedOpen);
+    }
+    if (!restoredOpen) {
+      state.view = 'scanner';
+      setActiveTab(savedTab);
+    } else if (savedTab !== 'scan') {
+      setActiveTab(savedTab);
+    } else {
+      saveActiveTab();
+    }
+    return true;
+  }
+
   /* 🔐 방탈출 힌트 QR 입장 — 아직 지령을 못 풀었으면 지령(문제) 카드, 해금했으면 바로 힌트 카드 */
   function openHintCode(code) {
     var H = HINTS[code];
@@ -3255,6 +3543,13 @@ body.is-locked { overflow: hidden; }
     var f = document.getElementById('hintMissionForm');
     if (f) f.addEventListener('submit', onHintMissionSubmit);
     var inp = document.getElementById('hintMissionAnswer');
+    if (inp) {
+      inp.value = readStoredText(hintDraftKey(code));
+      inp.addEventListener('input', function () {
+        if (String(inp.value || '').trim()) writeStoredText(hintDraftKey(code), inp.value);
+        else removeStoredKey(hintDraftKey(code));
+      });
+    }
     if (inp && !feedbackMsg) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60);
   }
 
@@ -3278,6 +3573,7 @@ body.is-locked { overflow: hidden; }
     }
     if (isHintMissionCorrect(H, val)) {
       setHintUnlocked(code);
+      removeStoredKey(hintDraftKey(code));
       vibrate([60, 50, 120]);
       resultCard.innerHTML = renderHintCard(code, { unlocked: true, justUnlocked: true });
       var rec = recordOnce(code, 'hint', H.label, 0);
@@ -3297,6 +3593,7 @@ body.is-locked { overflow: hidden; }
     }
     vibrate(160);
     if (inp) { try { inp.value = ''; inp.focus(); } catch (e) {} }
+    removeStoredKey(hintDraftKey(code));
     if (fb) fb.textContent = '아직 지령이 풀리지 않았어요. 다시 확인해 주세요!';
   }
 
@@ -3424,6 +3721,9 @@ body.is-locked { overflow: hidden; }
   function renderEscapeCard() {
     pw = '';
     pwChecking = false;
+    /* 🛡️ 입력하다 새로고침해도 누른 숫자까지 다시 채워 둔다 */
+    var savedPw = readStoredText(escapeDraftKey());
+    if (/^[0-9]{1,4}$/.test(savedPw)) pw = savedPw;
     resultCard.innerHTML = '<div class="card escape-card">' +
       '<div class="card-head"><span class="qr-chip">QR #' + esc(ESCAPE_CODE) + '</span><span class="dept-tag">최종 탈출 인증</span></div>' +
       '<p class="kicker">방탈출 최종 탈출 인증</p>' +
@@ -3474,6 +3774,7 @@ body.is-locked { overflow: hidden; }
     }
     if (pw === ESCAPE_PASSWORD) {
       pwChecking = true;
+      clearEscapeDraft();
       vibrate([60, 50, 120]);
       state.escapeUnlocked = true;
       renderEscapeSuccess();
@@ -3485,6 +3786,7 @@ body.is-locked { overflow: hidden; }
     } else {
       setPwFeedback('비밀번호가 맞지 않아요. 다시 확인해 주세요.', false);
       pw = '';
+      clearEscapeDraft();
       updatePwDots();
       if (fb) {
         fb.classList.remove('shake');
@@ -3541,12 +3843,14 @@ body.is-locked { overflow: hidden; }
     var k = b.getAttribute('data-key');
     if (k === 'del') {
       pw = pw.slice(0, -1);
+      saveEscapeDraft();
       setPwFeedback('', false);
     } else if (k === 'ok') {
       tryEscape();
       return;
     } else if (/^[0-9]$/.test(k) && pw.length < 4) {
       pw += k;
+      saveEscapeDraft();
       setPwFeedback('', false);
       vibrate(20);
       updatePwDots();
@@ -3560,9 +3864,9 @@ body.is-locked { overflow: hidden; }
     if (msgState.open || upload.open) return;
     if (state.view !== 'result' || state.currentCode !== ESCAPE_CODE || state.escapeUnlocked) return;
     if (ev.key >= '0' && ev.key <= '9') {
-      if (pw.length < 4) { pw += ev.key; updatePwDots(); setPwFeedback('', false); if (pw.length === 4) setTimeout(tryEscape, 120); }
+      if (pw.length < 4) { pw += ev.key; saveEscapeDraft(); updatePwDots(); setPwFeedback('', false); if (pw.length === 4) setTimeout(tryEscape, 120); }
     } else if (ev.key === 'Backspace') {
-      pw = pw.slice(0, -1); updatePwDots(); setPwFeedback('', false);
+      pw = pw.slice(0, -1); saveEscapeDraft(); updatePwDots(); setPwFeedback('', false);
     } else if (ev.key === 'Enter') {
       tryEscape();
     }
@@ -4015,6 +4319,11 @@ body.is-locked { overflow: hidden; }
     // 서버/로컬 조회 결과를 state 에만 반영한다(공유 저장소에 다시 쓰지 않음 — 읽은 값이 되살아나는 것을 방지)
     state.quota = normalizeQuotaObj(q);
     updateQuotaUi();
+    // 복원된 보충 QR 카드의 잔여 횟수 요약도 최신 quota 로 맞춘다
+    if (resultCard) {
+      var bqs = resultCard.querySelector('.bonus-quota-summary');
+      if (bqs) bqs.innerHTML = '<span>🛡️ 관리자 문의권: ' + state.quota.adminQuota + '회</span><span>📡 팀 간 소통권: ' + state.quota.teamQuota + '회</span>';
+    }
   }
   function quotaLockedForChannel(ch) {
     var q = state.quota || defaultQuotaObj();
@@ -4756,6 +5065,8 @@ body.is-locked { overflow: hidden; }
     msgState.messages = [];
     msgState.renderKey = '';
     msgState.channel = 'admin';
+    var savedCh = readStoredChannel();
+    if (savedCh) msgState.channel = savedCh;
     msgState.lastSeenTs = state.team ? loadSeenTs(state.team) : 0;
     msgState.allSeen = loadAllSeen();
     chatMediaCache = {};
@@ -4919,7 +5230,15 @@ body.is-locked { overflow: hidden; }
     var hist = readJSON(HISTORY_KEY, []);
     if (Array.isArray(hist) && hist.some(function (h) { return h && h.team === state.team; })) return true;
     var qs = readJSON(quizStatesKey(), {});
-    return !!(qs && typeof qs === 'object' && !Array.isArray(qs) && Object.keys(qs).length);
+    if (qs && typeof qs === 'object' && !Array.isArray(qs) && Object.keys(qs).length) return true;
+    /* 🛡️ 자동 저장된 마지막 탭·채널·열어 둔 카드·입력 중 초안도 초기화 대상 */
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && (k === SESSION_TAB_KEY || k === SESSION_CHANNEL_KEY || k === SESSION_OPEN_CODE_KEY || k.indexOf(DRAFT_PREFIX) === 0)) return true;
+      }
+    } catch (e) {}
+    return false;
   }
 
   function clearDeviceDataAfterReset() {
@@ -4927,10 +5246,13 @@ body.is-locked { overflow: hidden; }
     try { localStorage.removeItem(PENDING_KEY); } catch (e) {}
     try { localStorage.removeItem(MSG_SEEN_PREFIX + state.team); } catch (e) {}
     try { localStorage.removeItem(MSG_ALL_SEEN_KEY); } catch (e) {}
+    removeStoredKey(SESSION_TAB_KEY);
+    removeStoredKey(SESSION_CHANNEL_KEY);
+    removeStoredKey(SESSION_OPEN_CODE_KEY);
     try {
       for (var i = localStorage.length - 1; i >= 0; i--) {
         var k = localStorage.key(i);
-        if (k && (k.indexOf(QUIZ_STATE_PREFIX) === 0 || k.indexOf(HINT_UNLOCK_PREFIX) === 0 || k.indexOf(FIVE_MIN_FLAG_PREFIX) === 0 || k.indexOf(AUTO_NOTICE_KEY_PREFIX) === 0 || k.indexOf(CHAT_SEEN_PREFIX) === 0 || k.indexOf(MSG_SEEN_PREFIX) === 0)) localStorage.removeItem(k);
+        if (k && (k.indexOf(QUIZ_STATE_PREFIX) === 0 || k.indexOf(HINT_UNLOCK_PREFIX) === 0 || k.indexOf(FIVE_MIN_FLAG_PREFIX) === 0 || k.indexOf(AUTO_NOTICE_KEY_PREFIX) === 0 || k.indexOf(CHAT_SEEN_PREFIX) === 0 || k.indexOf(MSG_SEEN_PREFIX) === 0 || k.indexOf(DRAFT_PREFIX) === 0)) localStorage.removeItem(k);
       }
     } catch (e) {}
     try { localStorage.removeItem(LOCAL_CHAT_MEDIA_KEY); } catch (e) {}
@@ -4941,6 +5263,8 @@ body.is-locked { overflow: hidden; }
     msgState.channel = 'admin';
     chatMediaCache = {};
     hideAllNoticePopup();
+    pw = '';
+    if (hintInput) { hintInput.value = ''; updateHintCount(); }
     renderChannelBar();
     renderHintMessages();
     updateUnreadUi();
@@ -5257,6 +5581,7 @@ body.is-locked { overflow: hidden; }
     }
     var res = quizResultFor(spot);
     if (res) {
+      removeStoredKey(quizDraftKey(spot.code));
       renderQuizResultCard(spot, res, true);
       setSendStatus('dup', '이미 완료한 스팟이에요 · 결과만 보여 주고 점수는 중복 지급되지 않아요.');
       return;
@@ -5302,6 +5627,13 @@ body.is-locked { overflow: hidden; }
     var f = document.getElementById('quizForm');
     if (f) f.addEventListener('submit', onQuizSubmit);
     var inp = document.getElementById('quizAnswer');
+    if (inp) {
+      inp.value = readStoredText(quizDraftKey(spot.code));
+      inp.addEventListener('input', function () {
+        if (String(inp.value || '').trim()) writeStoredText(quizDraftKey(spot.code), inp.value);
+        else removeStoredKey(quizDraftKey(spot.code));
+      });
+    }
     if (inp && !feedbackMsg) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60);
   }
 
@@ -5316,6 +5648,7 @@ body.is-locked { overflow: hidden; }
     }
     var res = quizResultFor(spot);
     if (res) {
+      removeStoredKey(quizDraftKey(spot.code));
       renderQuizResultCard(spot, res, true);
       setSendStatus('dup', '이미 완료한 스팟이에요 · 결과만 보여 주고 점수는 중복 지급되지 않아요.');
       return;
@@ -5333,6 +5666,7 @@ body.is-locked { overflow: hidden; }
     var attempt = wrongCount + 1;
     if (isQuizCorrect(spot, input)) {
       var points = quizPointsForAttempt(attempt);
+      removeStoredKey(quizDraftKey(spot.code));
       saveQuizState(spot.id, { done: true, wrongCount: wrongCount, solvedAttempt: attempt, correct: true, points: points, ts: Date.now() });
       recordQuizCompletion(spot, attempt, true);
       vibrate([60, 50, 120]);
@@ -5340,6 +5674,7 @@ body.is-locked { overflow: hidden; }
       return;
     }
     // 오답
+    removeStoredKey(quizDraftKey(spot.code));
     if (attempt < 3) {
       saveQuizState(spot.id, { done: false, wrongCount: attempt, ts: Date.now() });
       vibrate(160);
@@ -5447,6 +5782,7 @@ body.is-locked { overflow: hidden; }
   async function sendParticipantMessage(text) {
     if (!state.team || msgState.sending) return;
     var ch = msgState.channel || 'admin';
+    var teamAtSend = state.team;
     var isAdminCh = ch === 'admin';
     if (quotaLockedForChannel(ch)) {
       setHintStatus(quotaLimitMessage(ch), 'error');
@@ -5496,6 +5832,7 @@ body.is-locked { overflow: hidden; }
       }
       hintInput.value = '';
       updateHintCount();
+      clearMsgDraft(teamAtSend, ch);
       setHintStatus(isAdminCh ? '보냈어요! 진행자가 확인하면 여기에 답장이 와요.' : ((TEAMS[ch] || ch) + '에게 보냈어요!'), 'ok');
       msgState.renderKey = '';
       await pollMessages();
@@ -5950,6 +6287,7 @@ body.is-locked { overflow: hidden; }
       return;
     }
     msgState.channel = 'admin';
+    saveActiveChannel();
     openHintChat();   // 💬 메시지 탭 · 📢 관리자 채널로 바로 이동
   }
   if (allNoticePopup) allNoticePopup.addEventListener('click', onAllNoticePopupClick);
@@ -6006,6 +6344,7 @@ body.is-locked { overflow: hidden; }
   hintInput.addEventListener('input', function () {
     updateHintCount();
     setHintStatus('');
+    saveMsgDraft();
   });
   /* 💬 채널 전환 — [📢 관리자] / 나머지 4개 지체 팀 */
   if (chatChannelRow) chatChannelRow.addEventListener('click', function (ev) {
@@ -6014,11 +6353,14 @@ body.is-locked { overflow: hidden; }
     var ch = b.getAttribute('data-channel');
     if (ch === msgState.channel) return;
     if (voice.recording) stopVoiceRecording(true);
+    saveMsgDraft();
     msgState.channel = ch;
     msgState.renderKey = '';
     setHintStatus('');
     setVoiceStatus('');
     renderChannelBar();
+    restoreMsgDraft();
+    saveActiveChannel();
     renderHintMessages();
     markMessagesSeen();
     try { hintInput.focus(); } catch (e) {}
@@ -6148,6 +6490,7 @@ body.is-locked { overflow: hidden; }
      초기화
      ══════════════════════════════════════════════════════════════════════ */
   function init() {
+    initBrowserWarnings();
     setModeChip();
     loadSavedSetup();
     renderSetupChips();
@@ -6155,20 +6498,32 @@ body.is-locked { overflow: hidden; }
     renderIdentity();
 
     var qParam = PARAMS.get('q') || PARAMS.get('code');
+    var hasQParam = false;
     if (qParam) {
       var parsed = parseCode(String(qParam).trim());
       if (parsed.code && KNOWN_CODES.indexOf(parsed.code) >= 0) {
         state.pendingCode = parsed.code;
+        hasQParam = true;
       }
     }
 
+    renderHistory();
+    if (HAS_BACKEND) flushPending();
+
+    // 💬 진행자 메시지 · ⏳ 보물 승인 상태 · ⏱️ 타이머 — 팀이 정해져 있으면 4초마다 폴링 시작
+    // (resetMessagesForTeam 안에서 저장해 둔 마지막 메시지 채널도 함께 복원한다)
+    resetMessagesForTeam();
+
     if (state.team) {
       setupPanel.hidden = true;
-      state.tab = 'scan';
       if (state.pendingCode) {
+        // ?q= / ?code= 로 QR 카드를 바로 여는 경우에는 저장된 탭 대신 이 QR 카드를 연다
         var c = state.pendingCode;
         state.pendingCode = null;
+        state.tab = 'scan';
         openCode(c);
+      } else if (!hasQParam && restoreSessionState()) {
+        // 🛡️ 새로고침 전 마지막 탭 · 열어 둔 QR 카드 복원 완료
       } else {
         state.view = 'scanner';
         setActiveTab('scan');
@@ -6180,11 +6535,6 @@ body.is-locked { overflow: hidden; }
       renderSetupChips();
     }
 
-    renderHistory();
-    if (HAS_BACKEND) flushPending();
-
-    // 💬 진행자 메시지 · ⏳ 보물 승인 상태 · ⏱️ 타이머 — 팀이 정해져 있으면 4초마다 폴링 시작
-    resetMessagesForTeam();
     updateTimerUi();
     updateLockOverlay(true);
     setInterval(function () { pollMessages(); pollTeamState(); }, MSG_POLL_MS);
@@ -6196,6 +6546,20 @@ body.is-locked { overflow: hidden; }
       setTimeout(function () { startCamera(); }, 250);
     }
   }
+
+  /* 🛡️ 이탈 · 백그라운드 전환 시 현재 상태를 한번 더 저장하고,
+     입력 중인 초안·녹음·업로드가 있으면 실수로 창을 닫지 않게 경고한다 */
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) flushSessionState();
+  });
+  window.addEventListener('pagehide', flushSessionState);
+  window.addEventListener('beforeunload', function (ev) {
+    flushSessionState();
+    if (!hasUnsavedWork()) return;
+    ev.preventDefault();
+    ev.returnValue = '';
+    return '';
+  });
 
   init();
 })();
