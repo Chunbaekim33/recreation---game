@@ -50,7 +50,7 @@
  *                                    · voice : data(base64 오디오, 최대 5MB) + mime + durationSec(최대 60초)
  *                                    사진·무전 파일은 드라이브 폴더에 저장하고 ChatMedia 시트에 기록하며,
  *                                    Messages 시트 행에는 mediaId·mime·durationSec·size·filename 만 남긴다.
- *   · doPost action='unlockHint' : 방탈출 힌트(#1 H7K2M4 · #2 P3R8N6 · #3 K5N8T3 · #4 R2V7M8)를 처음 해금하면
+ *   · doPost action='unlockHint' : 방탈출 힌트(#1 H7K2M4 · #2 P3R8N6 · #3 K5N8T3)를 처음 해금하면
  *                                    adminQuota +1 · teamQuota +1 (이미 해금한 힌트는 중복 충전 없음)
  *   · doPost action='bonusQr'   : 보충 QR M4A9Q1(🛡️ 관리자 문의권 +1) · T6C8P2(📡 팀 간 소통권 +1)
  *                                    팀당 1회만 충전 (이미 사용한 코드는 { ok:false, error:'already_used', quota })
@@ -103,7 +103,7 @@ var MESSAGE_TEAMS = ['team1', 'team2', 'team3', 'team4', 'team5']; // 팀 ID 검
 var VALID_TEAMS = MESSAGE_TEAMS; // 별칭 — team1~team5 외의 값은 모든 API에서 거부
 var DEFAULT_ADMIN_QUOTA = 2;                    // 팀별 관리자 문의권 초기값
 var DEFAULT_TEAM_QUOTA = 1;                     // 팀별 팀 간 소통권 초기값
-var HINT_CODES = ['H7K2M4', 'P3R8N6', 'K5N8T3', 'R2V7M8']; // 힌트 #1~#4 해금 시 문의권·소통권 +1 대상
+var HINT_CODES = ['H7K2M4', 'P3R8N6', 'K5N8T3']; // 힌트 #1~#3(팀당 3개 구조) 해금 시 문의권·소통권 +1 대상
 var BONUS_QR_KINDS = { 'M4A9Q1': 'admin', 'T6C8P2': 'team' }; // 보충 QR 2종 (팀당 1회)
 
 var EVENT_HEADERS = [
@@ -865,7 +865,7 @@ function handleTeamChatSend_(body) {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   action = unlockHint — 방탈출 힌트(QR #1/#2/#3/#4) 첫 해금 성공 시
+   action = unlockHint — 방탈출 힌트(QR #1/#2/#3) 첫 해금 성공 시
    · 관리자 문의권 +1 · 팀 간 소통권 +1 (같은 힌트를 다시 보내도 중복 충전 없음)
    ══════════════════════════════════════════════════════════════════════════ */
 function handleUnlockHint_(body) {

@@ -1047,16 +1047,29 @@ h1 {
 
   /* QR 코드 체계 — 6자리 영문+숫자 (대소문자 구분 없음) */
   var CORE = {
-    'H7K2M4': { kind: 'hint', points: 0, label: '🔐 방탈출 힌트 #1 · 첫 번째 자물쇠', short: '방탈출 힌트 #1' },
-    'P3R8N6': { kind: 'hint', points: 0, label: '🔐 방탈출 힌트 #2 · 두 번째 자물쇠', short: '방탈출 힌트 #2' },
-    'K5N8T3': { kind: 'hint', points: 0, label: '🔐 방탈출 힌트 #3 · 세 번째 자물쇠', short: '방탈출 힌트 #3' },
-    'R2V7M8': { kind: 'hint', points: 0, label: '🔐 방탈출 힌트 #4 · 네 번째 자물쇠', short: '방탈출 힌트 #4' },
+    'H7K2M4': { kind: 'hint', points: 0, label: '🔐 방탈출 힌트 #1 · 혼자 풀기 (내 방 첫째 자리)', short: '방탈출 힌트 #1' },
+    'P3R8N6': { kind: 'hint', points: 0, label: '🔐 방탈출 힌트 #2 · 바로 다음 팀(+1)에게 주기', short: '방탈출 힌트 #2' },
+    'K5N8T3': { kind: 'hint', points: 0, label: '🔐 방탈출 힌트 #3 · 두 칸 뒤 팀(+2)에게 주기', short: '방탈출 힌트 #3' },
     'X9Q5W2': { kind: 'escape', points: 0, label: '🔓 방탈출 탈출 성공 → 보물찾기 해금', short: '탈출 인증' },
     'G4T7V9': { kind: 'treasure', points: 30, label: '💎 보석 보물 +30점', emoji: '💎', shortName: '보석 보물', tier: 'normal' },
     'Z8B3L5': { kind: 'treasure', points: 50, label: '🎁 황금 보물 +50점', emoji: '🎁', shortName: '황금 보물', tier: 'gold' },
     'C6J9D2': { kind: 'treasure', points: 20, label: '⚡ 합동 미션 보물 +20점', emoji: '⚡', shortName: '합동 미션', tier: 'mission' }
   };
-  var HINT_CODES = ['H7K2M4', 'P3R8N6', 'K5N8T3', 'R2V7M8'];
+  var HINT_CODES = ['H7K2M4', 'P3R8N6', 'K5N8T3'];   // 팀당 힌트 3개 (1개 혼자 + 2개 교차)
+  /* 🧩 팀별 힌트 전달 대상 — #1 혼자(내 방) · #2 바로 다음 팀(+1) · #3 두 칸 뒤 팀(+2) */
+  function hintTargetTeamId(code, teamId) {
+    var idx = TEAM_IDS.indexOf(teamId);
+    if (idx < 0) return '';
+    if (code === 'P3R8N6') return TEAM_IDS[(idx + 1) % TEAM_IDS.length];
+    if (code === 'K5N8T3') return TEAM_IDS[(idx + 2) % TEAM_IDS.length];
+    return teamId;
+  }
+  function hintTargetText(code, teamId) {
+    if (code === 'H7K2M4') return '혼자 풀기 · 내 방 첫째 자리';
+    var to = hintTargetTeamId(code, teamId);
+    var who = TEAMS[to] || '팀';
+    return (code === 'P3R8N6' ? '바로 다음 ' : '두 칸 뒤 ') + who + '에게 전달';
+  }
   var TREASURE_CODES = ['G4T7V9', 'Z8B3L5', 'C6J9D2'];
   var ESCAPE_CODE = 'X9Q5W2';
   /* 📖 24개 성경 퀴즈 스팟 (spots.js) */
@@ -1402,10 +1415,9 @@ h1 {
     if (t.score === 0 && t.items.length) medal = '참가 중';
 
     var progItems = [
-      { code: 'H7K2M4', icon: '🔐', name: '방탈출 힌트 #1 (H7K2M4)' },
-      { code: 'P3R8N6', icon: '🔐', name: '방탈출 힌트 #2 (P3R8N6)' },
-      { code: 'K5N8T3', icon: '🔐', name: '방탈출 힌트 #3 (K5N8T3)' },
-      { code: 'R2V7M8', icon: '🔐', name: '방탈출 힌트 #4 (R2V7M8)' },
+      { code: 'H7K2M4', icon: '🔐', name: '힌트 #1 (' + hintTargetText('H7K2M4', t.id) + ')' },
+      { code: 'P3R8N6', icon: '🔐', name: '힌트 #2 (' + hintTargetText('P3R8N6', t.id) + ')' },
+      { code: 'K5N8T3', icon: '🔐', name: '힌트 #3 (' + hintTargetText('K5N8T3', t.id) + ')' },
       { code: 'X9Q5W2', icon: '🔓', name: '탈출 인증 (X9Q5W2) → 보물찾기 해금' }
     ].map(function (p) {
       var done = !!t.core[p.code];
@@ -1466,7 +1478,7 @@ h1 {
         quotaRowHtml('admin', '🛡️ 관리자 문의권') +
         quotaRowHtml('team', '📡 팀 간 소통권') +
       '</div>' +
-      '<p class="tc-quota-note">힌트 해금 ' + q.unlockedHints.length + '/4 · 보충 QR — 🛡️ M4A9Q1 ' + (bonusUsedAdmin ? '사용됨' : '미사용') + ' · 📡 T6C8P2 ' + (bonusUsedTeam ? '사용됨' : '미사용') + '</p>' +
+      '<p class="tc-quota-note">힌트 해금 ' + q.unlockedHints.filter(function (c) { return HINT_CODES.indexOf(c) >= 0; }).length + '/' + HINT_CODES.length + ' · 보충 QR — 🛡️ M4A9Q1 ' + (bonusUsedAdmin ? '사용됨' : '미사용') + ' · 📡 T6C8P2 ' + (bonusUsedTeam ? '사용됨' : '미사용') + '</p>' +
       '</div>';
 
     // 📸 사진·동영상 인증 현황 — 인정(awarded) 점수는 위 총합 점수에도 합산됨
@@ -1507,7 +1519,6 @@ h1 {
           '<button type="button" class="m-btn" data-act="hint" data-code="H7K2M4">힌트 #1 기록</button>' +
           '<button type="button" class="m-btn" data-act="hint" data-code="P3R8N6">힌트 #2 기록</button>' +
           '<button type="button" class="m-btn" data-act="hint" data-code="K5N8T3">힌트 #3 기록</button>' +
-          '<button type="button" class="m-btn" data-act="hint" data-code="R2V7M8">힌트 #4 기록</button>' +
           '<button type="button" class="m-btn" data-act="escape">탈출 인증 기록</button>' +
         '</div>' +
       '</div>' +
@@ -1696,7 +1707,7 @@ h1 {
       { team: 'team3', code: 'P3R8N6', kind: 'hint', mins: 13 },
       { team: 'team3', code: 'C6J9D2', kind: 'treasure', mins: 6 },
       { team: 'team4', code: 'H7K2M4', kind: 'hint', mins: 17 },
-      { team: 'team4', code: 'R2V7M8', kind: 'hint', mins: 9 },
+      { team: 'team4', code: 'K5N8T3', kind: 'hint', mins: 9 },
       { team: 'team4', code: 'X9Q5W2', kind: 'escape', mins: 7 },
       { team: 'team4', code: 'Z8B3L5', kind: 'treasure', mins: 5 },
       { team: 'team5', code: 'P3R8N6', kind: 'hint', mins: 16 },
