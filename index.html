@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b0819">
 <title>ONE BODY : 5개의 감각 · 실시간 QR 힌트·보물</title>
-<meta name="description" content="청년부·중고등부 합동 레크레이션 《ONE BODY : 5개의 감각》 — 실시간 카메라 QR 스캐너 (방탈출 힌트 · 탈출 인증 · 보물찾기)">
+<meta name="description" content="청년부·중고등부 합동 레크레이션 《One Body》 — 방탈출 (최대 30분) · 총 문제 3개 — 팀별 1개 + 협동 2개 · 실시간 카메라 QR 스캐너 (팀별 게임 · 협동 힌트 · 탈출 인증 · 보물찾기)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=JetBrains+Mono:wght@500;700&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
@@ -533,7 +533,7 @@ h1 {
   word-break: keep-all;
 }
 .hint-mission-note { margin: 0 0 12px; font-size: 12px; font-weight: 700; color: #85672f; line-height: 1.45; }
-/* 🧩 팀당 힌트 3개 구조 — 혼자 / 옆 팀(+1) / 두 칸 뒤 팀(+2) 안내 */
+/* 🧩 방탈출 힌트 안내 — 팀별 게임(2자리) + 협동 ①·②(각 1자리) → 4자리 자물쇠 */
 .hint-route {
   margin: 0 0 10px;
   padding: 9px 10px 8px;
@@ -571,22 +571,48 @@ h1 {
 }
 .hr-give-note { margin: 6px 0 0; text-align: center; font-size: 12px; font-weight: 800; color: #6b5121; line-height: 1.4; word-break: keep-all; }
 
-/* 3자리 자물쇠 구성 — 이 힌트가 채우는 자리 강조 */
-.hint-lock3 {
+/* 4자리 자물쇠 구성 — 이 힌트가 채우는 자리 강조 ([1·2] 팀별 게임 2자리 · [3] 협동 ① · [4] 협동 ②) */
+.hint-lock4 {
   margin: 0 0 8px;
   padding: 8px 8px 7px;
   border-radius: 14px;
   background: rgba(255, 255, 255, .38);
   border: 1.5px solid rgba(176, 138, 62, .55);
 }
-.lock3-title { margin: 0 0 6px; text-align: center; font-size: 12px; font-weight: 800; color: #6b5121; }
-.lock3-slots { margin: 0; gap: 6px; }
-.lock3-slot { padding: 6px 2px 6px; gap: 1px; border-style: dashed; background: rgba(255, 255, 255, .4); }
-.lock3-slot.is-here { background: #fff8e4; border-style: solid; border-color: #b08a3e; box-shadow: 0 0 0 2px rgba(176, 138, 62, .22); }
-.lock3-digit { font-family: var(--font-display); font-size: 26px; line-height: 1.05; color: #8a5a12; }
-.lock3-slot.is-here .lock3-digit { color: #2a1c0f; }
-.lock3-sub { font-size: 8.5px; font-weight: 700; color: #7a5c26; line-height: 1.15; text-align: center; word-break: keep-all; }
-.lock3-note { margin: 0 0 10px; font-size: 11.5px; font-weight: 700; color: #6b5121; text-align: center; line-height: 1.4; word-break: keep-all; }
+.lock4-title { margin: 0 0 6px; text-align: center; font-size: 12px; font-weight: 800; color: #6b5121; }
+.lock4-slots { margin: 0; gap: 5px; }
+.lock4-slot { padding: 6px 2px 6px; gap: 1px; border-style: dashed; background: rgba(255, 255, 255, .4); }
+.lock4-slot.is-here { background: #fff8e4; border-style: solid; border-color: #b08a3e; box-shadow: 0 0 0 2px rgba(176, 138, 62, .22); }
+.lock4-digit { font-family: var(--font-display); font-size: 26px; line-height: 1.05; color: #8a5a12; }
+.lock4-slot.is-here .lock4-digit { color: #2a1c0f; }
+.lock4-sub { font-size: 8px; font-weight: 700; color: #7a5c26; line-height: 1.15; text-align: center; word-break: keep-all; }
+.lock4-note { margin: 0 0 10px; font-size: 11.5px; font-weight: 700; color: #6b5121; text-align: center; line-height: 1.4; word-break: keep-all; }
+
+/* 🏷️ 기획 컨셉 문구 — 팀 선택 화면 */
+.theme-intro {
+  margin: 0 0 14px;
+  padding: 12px 12px 11px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(255, 248, 228, .92), rgba(255, 240, 205, .82));
+  border: 1.5px solid rgba(176, 138, 62, .55);
+  text-align: center;
+}
+.theme-title {
+  margin: 0 0 6px;
+  font-family: var(--font-hand);
+  font-size: 19px;
+  line-height: 1.3;
+  color: #4a2f0c;
+  word-break: keep-all;
+}
+.theme-meta {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #6b5121;
+  line-height: 1.5;
+  word-break: keep-all;
+}
 
 .hint-mission-card .quiz-form input { background: #fffaf0; border-color: #b08a3e; color: #2b1d08; }
 .hint-mission-card .quiz-form input::placeholder { color: #9b7b45; }
@@ -1668,7 +1694,7 @@ body.is-locked { overflow: hidden; }
       <span class="brand-mark" aria-hidden="true">🫂</span>
       <div>
         <h1>ONE BODY</h1>
-        <p>5개의 감각 · 실시간 QR 힌트 · 보물</p>
+        <p>&lt;One Body&gt; - 각 지체가 되어 협동으로 '예수' 아래 모임을 기억하라</p>
       </div>
     </div>
     <span class="mode-chip" id="modeChip">로컬 모드</span>
@@ -1686,6 +1712,10 @@ body.is-locked { overflow: hidden; }
 
   <!-- 1. 팀 선택 (팀 단위 — 폰 1대를 팀원이 함께 봐요) -->
   <section id="setupPanel" class="panel" hidden>
+    <div class="theme-intro" id="themeIntro">
+      <p class="theme-title">&lt;One Body&gt; - 각 지체가 되어 협동으로 '예수' 아래 모임을 기억하라</p>
+      <p class="theme-meta">방탈출 (최대 30분) · 총 문제 3개 — 팀별 1개 + 협동 2개</p>
+    </div>
     <h2>먼저 우리 팀을 선택해 주세요</h2>
     <div class="field">
       <span class="field-label">우리 팀</span>
@@ -2043,7 +2073,7 @@ body.is-locked { overflow: hidden; }
   var TEAM_IDS = ['team1', 'team2', 'team3', 'team4', 'team5'];
   var DEPTS = { youth: '청년부', teen: '중고등부' };   // 힌트 카드의 단서 파트 이름표로만 사용
   /* 6자리 영문+숫자 QR 코드 — 대소문자 구분 없이 인식 */
-  var HINT_CODES = ['H7K2M4', 'P3R8N6', 'K5N8T3'];   // 팀당 힌트 3개 (1개 혼자 + 2개 교차)
+  var HINT_CODES = ['H7K2M4', 'P3R8N6', 'K5N8T3'];   // 팀별 게임 1개(2자리) + 협동 ①·② (각 1자리) → 4자리 자물쇠
   var TREASURE_CODES = ['G4T7V9', 'Z8B3L5', 'C6J9D2'];
   var ESCAPE_CODE = 'X9Q5W2';
   /* 🎟️ 보충 QR 2종 — 팀당 1회 사용 가능 (M4A9Q1 관리자 문의권 +1 · T6C8P2 팀 간 소통권 +1) */
@@ -2071,8 +2101,8 @@ body.is-locked { overflow: hidden; }
   });
   var QUIZ_CODES = Object.keys(QUIZ_BY_CODE);
   var KNOWN_CODES = HINT_CODES.concat([ESCAPE_CODE], TREASURE_CODES, BONUS_CODES, QUIZ_CODES);
-  var ESCAPE_PASSWORD = '5271';   // QR이 아니라 탈출 인증 화면에서 직접 누르는 숫자 비밀번호 (임시 유지 · 최종 3자리 비밀번호는 추후 확정)
-  var ESCAPE_LEN = String(ESCAPE_PASSWORD).length;   // 지금은 임시 4자리 · 최종 3자리가 되면 자동으로 3칸이 된다
+  var ESCAPE_PASSWORD = '5271';   // QR이 아니라 탈출 인증 화면에서 직접 누르는 숫자 비밀번호 (임시 유지 · 최종 4자리 자물쇠 숫자는 추후 확정)
+  var ESCAPE_LEN = String(ESCAPE_PASSWORD).length;   // 지금은 임시 4자리 · 최종 4자리 자물쇠 숫자로 바꾸면 그 길이에 맞춰 칸이 자동으로 맞춰진다
 
   function teamNum(id) { return String(id || '').replace(/^team/, '') || '1'; }
   /* 채점 정규화 — 띄어쓰기 · 대소문자 · 문장부호/특수문자(괄호·점·쉼표 등)를 모두 무시하고 비교 */
@@ -2112,79 +2142,120 @@ body.is-locked { overflow: hidden; }
     return false;
   }
 
-  /* ───── 방탈출 힌트 데이터 (코드 H7K2M4 · P3R8N6 · K5N8T3) ─────
-     《ONE BODY : 5개의 감각》 — 팀당 힌트 3개 (1개 혼자 + 2개 교차) 구조예요.
-     · #1 H7K2M4 : 혼자 푸는 힌트      → 내 방 3자리 자물쇠의 첫 번째 숫자
-     · #2 P3R8N6 : 옆 팀(+1)에게 주는 힌트 → 받는 팀 자물쇠의 두 번째 숫자
-     · #3 K5N8T3 : 두 칸 뒤 팀(+2)에게 주는 힌트 → 받는 팀 자물쇠의 세 번째 숫자
-     모든 팀은 [내 거 #1] + [다른 두 팀에서 받은 2개]로 3자리 자물쇠를 열어요.
+  /* ───── 방탈출 게임 데이터 (2026-12-31 손글씨 기획안 반영 · 코드 H7K2M4 · P3R8N6 · K5N8T3) ─────
+     《ONE BODY》 — 각 지체가 되어 협동으로 '예수' 아래 모임을 기억하라
+     방탈출 (최대 30분) · 총 문제 3개 — 팀별 1개 + 협동 2개
+     · #1 H7K2M4 : 팀별 게임 (팀마다 2자리)          → 내 방 4자리 자물쇠의 1·2번째 숫자
+     · 협동 ① P3R8N6 : 받는 팀에 1자리 (확정 연결만) → 받는 팀 4자리 자물쇠의 3번째 숫자
+     · 협동 ② K5N8T3 : 받는 팀에 1자리 (확정 연결만) → 받는 팀 4자리 자물쇠의 4번째 숫자
+     손글씨 기획안에 아직 없는 연결은 '미정 (추후 확정)'으로 표시하고, 정해지면 COOP_HINTS 의 links 에 한 줄씩 추가하면 돼요.
      실제 문제·정답과 자물쇠 숫자는 아직 확정 전이라 지령 정답은 기존 임시 값
      (1234 · 2345 · 3456)을 그대로 쓰고, 화면에는 임시 상태라고 표시해요. ───── */
-  var SOLO_HINTS = {
-    team1: '틀린 그림 찾기',
-    team2: '빈 박자(쉼표) 암호',
-    team3: '꼬인 색실 추적',
-    team4: '성경 장절 빈칸',
-    team5: '발자국 2진수'
+  var THEME_SUBTITLE = "<One Body> - 각 지체가 되어 협동으로 '예수' 아래 모임을 기억하라";
+  var GAME_TIME_LABEL = '방탈출 (최대 30분)';
+  var GAME_PROBLEM_LABEL = '총 문제 3개 — 팀별 1개 + 협동 2개';
+  var HINT_PENDING = '미정 (추후 확정)';
+  /* 🙋 팀별 게임 (H7K2M4) — 5개 팀 각각 2자리 숫자 단서 */
+  var TEAM_GAMES = {
+    team1: '틀린 그림 찾기 속 힌트',
+    team2: '겹쳐진 소리에서 힌트 찾기',
+    team3: '블라인드 박스 - 촉감으로 힌트',
+    team4: '역재생 발음 속 힌트',
+    team5: '바닥에 있는 타일(맵) 안에 힌트'
   };
-  function teamOffsetId(teamId, offset) {
-    var i = TEAM_IDS.indexOf(teamId);
-    if (i < 0) return '';
-    var n = TEAM_IDS.length;
-    return TEAM_IDS[((i + offset) % n + n) % n];
+  /* 🤝 협동 힌트 연결 — 받는 팀 ← 주는 팀 (손글씨 기획안에서 확정된 연결만 적어 둔다) */
+  var COOP_HINTS = {
+    'P3R8N6': {
+      no: 1, label: '협동 ①', slot: 3, slotLabel: '3번째 숫자',
+      links: [
+        { from: 'team4', to: 'team1', text: '고요속의 외침 (영상 찍어서 보내야 함)' },
+        { from: 'team5', to: 'team4', text: '발한테 행동 지시 (타일 밟아서 이동)' },
+        { from: 'team1', to: 'team5', text: '눈팀이 가지고 있는 경로 (맵에 표시된 : 팀문제 풀면 획득)' }
+      ]
+    },
+    'K5N8T3': {
+      no: 2, label: '협동 ②', slot: 4, slotLabel: '4번째 숫자',
+      links: [
+        { from: 'team3', to: 'team1', text: '손모양 (수화) 해석' },
+        { from: 'team2', to: 'team4', text: '모스부호 말하기 (귀팀이 해석)' }
+      ]
+    }
+  };
+  function coopLinks(code) {
+    var C = COOP_HINTS[code];
+    return (C && Array.isArray(C.links)) ? C.links : [];
   }
-  /* hintGuide(code, teamId) — code 를 찍은 팀 기준으로 '이 힌트가 어디로 가는지' 안내 정보 */
+  function coopLinkFrom(code, teamId) {
+    var links = coopLinks(code);
+    for (var i = 0; i < links.length; i++) { if (links[i].from === teamId) return links[i]; }
+    return null;
+  }
+  function coopLinkTo(code, teamId) {
+    var links = coopLinks(code);
+    for (var i = 0; i < links.length; i++) { if (links[i].to === teamId) return links[i]; }
+    return null;
+  }
+  /* hintGuide(code, teamId) — code 를 찍은 팀 기준으로 '이 힌트가 어디로 가는지' 안내 정보.
+     확정된 연결이 없으면 pending:true 로 돌려주고, 화면은 '미정 (추후 확정)' 안내 카드를 띄운다. */
   function hintGuide(code, teamId) {
     var team = teamId || state.team || '';
     var fromName = TEAMS[team] || '우리 팀';
     if (code === 'H7K2M4') {
       return {
-        role: 'solo', roleIcon: '🙋', roleLabel: '혼자 푸는 힌트', pos: 1, posLabel: '첫 번째 숫자',
-        fromTeam: team, toTeam: team, toName: fromName, concept: SOLO_HINTS[team] || '', arrow: '🙋'
+        role: 'solo', pending: false, roleIcon: '🙋', roleLabel: '팀별 게임 · 2자리',
+        pos: [1, 2], posLabel: '1·2번째 숫자 (2자리)',
+        fromTeam: team, toTeam: team, toName: fromName,
+        concept: TEAM_GAMES[team] || '팀별 게임', arrow: '🙋'
       };
     }
-    if (code === 'P3R8N6') {
-      var to1 = teamOffsetId(team, 1);
+    var C = COOP_HINTS[code];
+    if (!C) return null;
+    var link = coopLinkFrom(code, team);
+    if (!link) {
       return {
-        role: 'next', roleIcon: '➡️', roleLabel: '옆 팀에게 주는 힌트', pos: 2, posLabel: '두 번째 숫자',
-        fromTeam: team, toTeam: to1, toName: TEAMS[to1] || '옆 팀', concept: '', arrow: '➡️'
+        role: 'coop', pending: true, code: code, coopNo: C.no, coopLabel: C.label,
+        roleIcon: '❓', roleLabel: C.label + ' · ' + HINT_PENDING,
+        pos: C.slot, posLabel: C.slotLabel + ' (1자리)',
+        fromTeam: team, toTeam: '', toName: '', concept: HINT_PENDING, text: HINT_PENDING, arrow: '❓'
       };
     }
-    if (code === 'K5N8T3') {
-      var to2 = teamOffsetId(team, 2);
-      return {
-        role: 'two', roleIcon: '⏩', roleLabel: '두 칸 뒤 팀에게 주는 힌트', pos: 3, posLabel: '세 번째 숫자',
-        fromTeam: team, toTeam: to2, toName: TEAMS[to2] || '두 칸 뒤 팀', concept: '', arrow: '⏩'
-      };
-    }
-    return null;
+    return {
+      role: 'coop', pending: false, code: code, coopNo: C.no, coopLabel: C.label,
+      roleIcon: '🤝', roleLabel: C.label + ' · 받는 팀에게 주기',
+      pos: C.slot, posLabel: C.slotLabel + ' (1자리)',
+      fromTeam: team, toTeam: link.to, toName: TEAMS[link.to] || '받는 팀',
+      concept: link.text, text: link.text, arrow: '🤝'
+    };
   }
   function hintGiveNote(G) {
     if (!G || G.role === 'solo') return '';
-    return (G.role === 'next' ? '바로 다음 팀(+1)' : '두 칸 뒤 팀(+2)') + '에게 전달 · ' + G.toName + ' 팀 3자리 자물쇠의 ' + G.posLabel;
+    if (G.pending) return '아직 정해지지 않았어요 · 진행자에게 확인하거나 추후 확정 안내를 기다려 주세요.';
+    return G.coopLabel + ' 단서를 ' + G.toName + ' 팀에게 전달 · ' + G.toName + ' 팀 4자리 자물쇠의 ' + G.posLabel;
   }
-  /* 특정 팀의 3자리 자물쇠 구성 — [1] 내 거 #1 · [2] 바로 앞 팀이 준 #2 · [3] 두 칸 앞 팀이 준 #3 */
-  function lock3Html(teamId, highlightPos) {
+  /* 특정 팀의 4자리 자물쇠 구성 — [1·2] 내 팀 팀별 게임(2자리) · [3] 협동 ① · [4] 협동 ② */
+  function lock4Html(teamId, highlightPos) {
     if (!teamId) return '';
-    var prev = teamOffsetId(teamId, -1);
-    var back2 = teamOffsetId(teamId, -2);
+    var hl = Array.isArray(highlightPos) ? highlightPos : [highlightPos];
+    var l1 = coopLinkTo('P3R8N6', teamId);
+    var l2 = coopLinkTo('K5N8T3', teamId);
     var rows = [
-      { pos: 1, posText: '1번째', who: (TEAMS[teamId] || '') + ' #1', sub: '혼자 풀기' },
-      { pos: 2, posText: '2번째', who: (TEAMS[prev] || '') + ' #2', sub: '바로 앞 팀이 전달' },
-      { pos: 3, posText: '3번째', who: (TEAMS[back2] || '') + ' #3', sub: '두 칸 앞 팀이 전달' }
+      { pos: 1, posText: '1번째', who: '팀별 게임', sub: '내 팀 · 2자리' },
+      { pos: 2, posText: '2번째', who: '팀별 게임', sub: '내 팀 · 2자리' },
+      { pos: 3, posText: '3번째', who: l1 ? (TEAMS[l1.from] || '팀') : '미정', sub: l1 ? '협동 ① 전달' : '협동 ① 미정' },
+      { pos: 4, posText: '4번째', who: l2 ? (TEAMS[l2.from] || '팀') : '미정', sub: l2 ? '협동 ② 전달' : '협동 ② 미정' }
     ];
     var cells = rows.map(function (r) {
-      var on = r.pos === highlightPos;
-      return '<li class="slot lock3-slot' + (on ? ' is-here' : '') + '">' +
+      var on = hl.indexOf(r.pos) >= 0;
+      return '<li class="slot lock4-slot' + (on ? ' is-here' : '') + '">' +
         '<span class="slot-pos">' + esc(r.posText) + '</span>' +
-        '<span class="lock3-digit">' + (on ? '?' : '·') + '</span>' +
+        '<span class="lock4-digit">' + (on ? '?' : '·') + '</span>' +
         '<span class="slot-owner">' + esc(r.who) + '</span>' +
-        '<span class="lock3-sub">' + esc(r.sub) + '</span>' +
+        '<span class="lock4-sub">' + esc(r.sub) + '</span>' +
         '</li>';
     }).join('');
-    return '<div class="hint-lock3">' +
-      '<p class="lock3-title">' + esc(TEAMS[teamId] || '우리 팀') + ' 팀의 3자리 자물쇠</p>' +
-      '<ol class="slots lock3-slots">' + cells + '</ol>' +
+    return '<div class="hint-lock4">' +
+      '<p class="lock4-title">' + esc(TEAMS[teamId] || '우리 팀') + ' 팀의 4자리 자물쇠</p>' +
+      '<ol class="slots lock4-slots">' + cells + '</ol>' +
       '</div>';
   }
   function hintRouteHtml(G) {
@@ -2194,9 +2265,19 @@ body.is-locked { overflow: hidden; }
         '<div class="hr-row">' +
           '<span class="hr-chip hr-team">' + esc(G.toName) + '</span>' +
           '<span class="hr-arrow">🙋</span>' +
-          '<span class="hr-chip hr-pos">3자리 자물쇠 · ' + esc(G.posLabel) + '</span>' +
+          '<span class="hr-chip hr-pos">4자리 자물쇠 · ' + esc(G.posLabel) + '</span>' +
         '</div>' +
-        (G.concept ? '<p class="hr-concept"><span class="hr-concept-tag">오늘 혼자 푸는 문제</span> ' + esc(G.concept) + '</p>' : '') +
+        (G.concept ? '<p class="hr-concept"><span class="hr-concept-tag">팀별 게임</span> ' + esc(G.concept) + '</p>' : '') +
+        '</div>';
+    }
+    if (G.pending) {
+      return '<div class="hint-route is-pending">' +
+        '<div class="hr-row">' +
+          '<span class="hr-chip hr-team">' + esc(TEAMS[G.fromTeam] || '우리 팀') + '</span>' +
+          '<span class="hr-arrow">❓</span>' +
+          '<span class="hr-chip hr-pos">' + esc(G.coopLabel) + ' · ' + esc(HINT_PENDING) + '</span>' +
+        '</div>' +
+        '<p class="hr-give-note">' + esc(hintGiveNote(G)) + '</p>' +
         '</div>';
     }
     return '<div class="hint-route is-give">' +
@@ -2205,39 +2286,62 @@ body.is-locked { overflow: hidden; }
         '<span class="hr-arrow">' + G.arrow + '</span>' +
         '<span class="hr-chip hr-team hr-to">' + esc(G.toName) + ' 팀</span>' +
       '</div>' +
+      '<p class="hr-concept"><span class="hr-concept-tag">' + esc(G.coopLabel) + '</span> ' + esc(G.text) + '</p>' +
       '<p class="hr-give-note">' + esc(hintGiveNote(G)) + '</p>' +
       '</div>';
   }
 
   var HINTS = {
     'H7K2M4': {
-      kicker: '방탈출 힌트 #1 · 혼자 푸는 힌트',
-      title: '내 방 3자리 자물쇠, 첫 번째 숫자',
-      tag: 'ONE BODY · 혼자 풀기',
-      mission: '내 방 3자리 자물쇠의 첫 번째 숫자를 여는 지령의 정답은?',
-      missionAnswers: ['1234'],
-      label: '🔐 방탈출 힌트 #1 · 혼자 푸는 힌트',
-      tip: '이 힌트는 우리 팀이 혼자 풀어요. 얻은 단서는 우리 방 3자리 자물쇠의 첫 번째 숫자가 돼요!'
+      kicker: '방탈출 #1 · 팀별 게임 (2자리)',
+      tag: 'ONE BODY · 팀별 게임',
+      missionAnswers: ['1234']
     },
     'P3R8N6': {
-      kicker: '방탈출 힌트 #2 · 옆 팀에게 주는 힌트',
-      title: '바로 다음 팀에게 주는 숫자 단서',
-      tag: 'ONE BODY · 교차 힌트 +1',
-      mission: '바로 다음 팀(+1)에게 줄 숫자 단서를 여는 지령의 정답은?',
-      missionAnswers: ['2345'],
-      label: '🔐 방탈출 힌트 #2 · 옆 팀(+1)에게 주기',
-      tip: '이 단서는 바로 다음 팀(+1)에게 전달해요. 받는 팀의 3자리 자물쇠 두 번째 숫자가 돼요!'
+      kicker: '방탈출 협동 ① · 받는 팀에게 주는 힌트',
+      tag: 'ONE BODY · 협동 ①',
+      missionAnswers: ['2345']
     },
     'K5N8T3': {
-      kicker: '방탈출 힌트 #3 · 두 칸 뒤 팀에게 주는 힌트',
-      title: '두 칸 뒤 팀에게 주는 숫자 단서',
-      tag: 'ONE BODY · 교차 힌트 +2',
-      mission: '두 칸 뒤 팀(+2)에게 줄 숫자 단서를 여는 지령의 정답은?',
-      missionAnswers: ['3456'],
-      label: '🔐 방탈출 힌트 #3 · 두 칸 뒤 팀(+2)에게 주기',
-      tip: '이 단서는 두 칸 뒤 팀(+2)에게 전달해요. 받는 팀의 3자리 자물쇠 세 번째 숫자가 돼요!'
+      kicker: '방탈출 협동 ② · 받는 팀에게 주는 힌트',
+      tag: 'ONE BODY · 협동 ②',
+      missionAnswers: ['3456']
     }
   };
+  function hintTitle(code, teamId) {
+    var team = teamId || state.team || '';
+    if (code === 'H7K2M4') return TEAM_GAMES[team] || '팀별 게임';
+    var G = hintGuide(code, team);
+    if (!G) return '방탈출 힌트';
+    if (G.pending) return G.coopLabel + ' · ' + HINT_PENDING;
+    return G.coopLabel + ' · ' + G.toName + ' 팀에게 주는 힌트';
+  }
+  function hintMissionText(code, teamId) {
+    var team = teamId || state.team || '';
+    if (code === 'H7K2M4') {
+      return '팀별 게임 「' + (TEAM_GAMES[team] || '팀별 게임') + '」에서 얻은 2자리 단서를 여는 지령의 정답은?';
+    }
+    var G = hintGuide(code, team);
+    if (!G || G.pending) return HINT_PENDING;
+    return G.toName + ' 팀에게 전달할 「' + G.text + '」 단서를 여는 지령의 정답은?';
+  }
+  function hintTip(code, teamId) {
+    var team = teamId || state.team || '';
+    if (code === 'H7K2M4') {
+      return '팀별 게임은 우리 팀이 직접 풀어요. 얻은 2자리 단서는 우리 방 4자리 자물쇠의 1·2번째 숫자가 돼요!';
+    }
+    var G = hintGuide(code, team);
+    if (!G) return '';
+    if (G.pending) return '이 팀의 ' + G.coopLabel + ' 힌트 연결은 아직 정해지지 않았어요. 진행자에게 확인하거나 추후 확정 안내를 기다려 주세요.';
+    return '이 단서는 ' + G.toName + ' 팀에게 전달해요. ' + G.toName + ' 팀 4자리 자물쇠의 ' + G.posLabel + '가 돼요!';
+  }
+  function hintLabel(code, teamId) {
+    if (code === 'H7K2M4') return '🔐 팀별 게임 · ' + (TEAM_GAMES[teamId || state.team || ''] || '') + ' (2자리)';
+    var G = hintGuide(code, teamId);
+    if (!G) return '🔐 방탈출 힌트';
+    if (G.pending) return '🔐 ' + G.coopLabel + ' · ' + HINT_PENDING;
+    return '🔐 ' + G.coopLabel + ' · ' + G.toName + ' 팀에게 주기 (' + G.text + ')';
+  }
 
   /* ───── 보물찾기 점수 데이터 (코드 G4T7V9 · Z8B3L5 · C6J9D2) ───── */
   var TREASURES = {
@@ -3548,7 +3652,7 @@ body.is-locked { overflow: hidden; }
     if (!H) return;
     if (isHintUnlocked(code)) {
       resultCard.innerHTML = renderHintCard(code, { unlocked: true, rescan: true });
-      var rec = recordOnce(code, 'hint', H.label, 0);
+      var rec = recordOnce(code, 'hint', hintLabel(code, state.team), 0);
       if (rec.duplicate) setSendStatus('dup', '이 팀에서 이미 기록된 힌트예요 · 중복으로 보내지 않았어요.');
       else setSendStatus('ok', '🔓 이미 해금한 힌트예요! 단서를 다시 확인해 보세요.');
       return;
@@ -3557,9 +3661,34 @@ body.is-locked { overflow: hidden; }
     setSendStatus('', '');
   }
 
+  /* 🤝 협동 힌트가 아직 '미정 (추후 확정)'인 팀에게 보여 주는 안내 카드 — 지령 입력칸 없이 진행자 확인을 안내 */
+  function hintPendingHtml(code) {
+    var H = HINTS[code];
+    var G = hintGuide(code, state.team);
+    return '<div class="card hint-card hint-pending-card">' +
+        '<div class="card-head">' +
+          '<span class="qr-chip">QR #' + esc(code) + '</span>' +
+          '<span class="dept-tag">' + esc(G ? G.roleIcon + ' ' + G.roleLabel : '방탈출 힌트') + '</span>' +
+        '</div>' +
+        '<p class="kicker">' + esc(H ? H.kicker : '방탈출 협동 힌트') + '</p>' +
+        '<h2>' + esc(hintTitle(code, state.team)) + '</h2>' +
+        hintRouteHtml(G) +
+        '<div class="hint-mission-box">' +
+          '<span class="hint-mission-tag">⏳ 미정</span>' +
+          '<p class="hint-mission-text">' + esc(HINT_PENDING) + '</p>' +
+        '</div>' +
+        '<p class="tip-note">💡 진행자에게 확인하거나 추후 확정 안내를 기다려 주세요. 확정되면 이 QR을 다시 찍었을 때 바로 표시돼요.</p>' +
+      '</div>';
+  }
+  function renderHintPendingCard(code) {
+    resultCard.innerHTML = hintPendingHtml(code);
+  }
+
   function renderHintMissionCard(code, feedbackMsg) {
     var H = HINTS[code];
     var G = hintGuide(code, state.team);
+    if (!H) return;
+    if (G && G.pending) { renderHintPendingCard(code); return; }
     resultCard.innerHTML =
       '<div class="card hint-card hint-mission-card">' +
         '<div class="card-head">' +
@@ -3572,7 +3701,7 @@ body.is-locked { overflow: hidden; }
         '<p class="lead">아래 지령의 정답을 입력하면 <b>🔓 힌트 해금!</b> 카드가 열려요.</p>' +
         '<div class="hint-mission-box">' +
           '<span class="hint-mission-tag">📜 지령</span>' +
-          '<p class="hint-mission-text">' + esc(H.mission) + '</p>' +
+          '<p class="hint-mission-text">' + esc(hintMissionText(code, state.team)) + '</p>' +
         '</div>' +
         '<p class="hint-mission-note">※ 지금은 임시 예시 지령이에요 · 실제 방탈출 문제가 확정되면 교체될 예정이에요.</p>' +
         '<form class="quiz-form" id="hintMissionForm" autocomplete="off">' +
@@ -3600,6 +3729,8 @@ body.is-locked { overflow: hidden; }
     var code = state.currentCode;
     var H = HINTS[code];
     if (!H || HINT_CODES.indexOf(code) < 0) return;
+    var G0 = hintGuide(code, state.team);
+    if (G0 && G0.pending) { renderHintPendingCard(code); return; }
     if (isQuizTimeEnded()) {
       showQuizEndedCard();
       showToast('⏰ 제한 시간이 종료되었어요!');
@@ -3618,7 +3749,7 @@ body.is-locked { overflow: hidden; }
       removeStoredKey(hintDraftKey(code));
       vibrate([60, 50, 120]);
       resultCard.innerHTML = renderHintCard(code, { unlocked: true, justUnlocked: true });
-      var rec = recordOnce(code, 'hint', H.label, 0);
+      var rec = recordOnce(code, 'hint', hintLabel(code, state.team), 0);
       var unlockMsg = rec.duplicate
         ? '🔓 힌트 해금! 단서 숫자를 확인해 보세요.'
         : '🔓 힌트 해금! 단서 숫자를 확인해 보세요.';
@@ -3642,23 +3773,25 @@ body.is-locked { overflow: hidden; }
   function renderHintCard(code, opts) {
     opts = opts || {};
     var H = HINTS[code];
+    if (!H) return '';
     var G = hintGuide(code, state.team);
+    if (G && G.pending) return hintPendingHtml(code);
     var targetTeam = G ? G.toTeam : state.team;
     var leadText = (!G)
-      ? H.tip
+      ? hintTip(code, state.team)
       : (G.role === 'solo'
-          ? '우리 팀 3자리 자물쇠의 첫 번째 숫자를 찾는 힌트예요.'
-          : G.toName + ' 팀에게 전달하는 힌트예요. ' + G.toName + ' 팀 자물쇠의 ' + G.posLabel + ' 단서가 돼요.');
+          ? '우리 팀 4자리 자물쇠의 1·2번째 숫자(2자리)를 찾는 팀별 게임이에요.'
+          : G.toName + ' 팀에게 전달하는 ' + G.coopLabel + ' 힌트예요. ' + G.toName + ' 팀 자물쇠의 ' + G.posLabel + ' 단서가 돼요.');
     return '<div class="card hint-card">' +
       '<div class="card-head"><span class="qr-chip">QR #' + esc(code) + '</span><span class="dept-tag">' + esc(G ? G.roleIcon + ' ' + G.roleLabel : H.tag) + '</span></div>' +
       (opts.unlocked ? '<div class="unlock-banner">🔓 힌트 해금!</div>' : '') +
       '<p class="kicker">' + esc(H.kicker) + '</p>' +
-      '<h2>' + esc(H.title) + '</h2>' +
+      '<h2>' + esc(hintTitle(code, state.team)) + '</h2>' +
       hintRouteHtml(G) +
       '<p class="lead">' + esc(leadText) + '</p>' +
-      lock3Html(targetTeam, G ? G.pos : 0) +
-      '<p class="lock3-note">강조된 자리가 이 힌트가 채우는 자리예요 · 실제 단서 숫자는 문제 확정 후 들어와요 (지금은 임시).</p>' +
-      '<p class="tip-note">💡 ' + esc(H.tip) + '</p>' +
+      lock4Html(targetTeam, G ? G.pos : 0) +
+      '<p class="lock4-note">강조된 자리가 이 힌트가 채우는 자리예요 · 실제 단서 숫자는 문제 확정 후 들어와요 (지금은 임시).</p>' +
+      '<p class="tip-note">💡 ' + esc(hintTip(code, state.team)) + '</p>' +
       '<span class="stamp">힌트 획득!</span>' +
       '</div>';
   }
@@ -3756,8 +3889,8 @@ body.is-locked { overflow: hidden; }
       '<div class="card-head"><span class="qr-chip">QR #' + esc(ESCAPE_CODE) + '</span><span class="dept-tag">최종 탈출 인증</span></div>' +
       '<p class="kicker">방탈출 최종 탈출 인증</p>' +
       '<h2>마지막 문의 비밀번호를 입력하세요</h2>' +
-      '<p class="lead">비밀번호를 맞히면 <b>보물찾기</b>가 해금돼요!<br>' + (ESCAPE_LEN === 3 ? '방탈출을 풀며 얻은 세 자리 숫자를 입력하세요.' : '방탈출을 풀며 얻은 3자리 자물쇠 숫자로 여는 비밀번호예요.') + '</p>' +
-      (ESCAPE_LEN === 3 ? '' : '<p class="hint-mission-note">※ 지금은 임시 ' + ESCAPE_LEN + '자리 비밀번호로 동작해요 · 최종 탈출 비밀번호는 3자리로 확정될 예정이에요.</p>') +
+      '<p class="lead">비밀번호를 맞히면 <b>보물찾기</b>가 해금돼요!<br>' + (ESCAPE_LEN === 4 ? '방탈출을 풀며 얻은 4자리 자물쇠 숫자(팀별 게임 2자리 + 협동 ①·② 각 1자리)를 입력하세요.' : '방탈출을 풀며 얻은 ' + ESCAPE_LEN + '자리 자물쇠 숫자로 여는 비밀번호예요.') + '</p>' +
+      (ESCAPE_PASSWORD === '5271' ? '<p class="hint-mission-note">※ 지금은 임시 ' + ESCAPE_LEN + '자리 비밀번호(5271)로 동작해요 · 최종 탈출 비밀번호는 4자리 자물쇠 숫자로 확정되면 교체돼요.</p>' : '') +
       '<div class="pw-dots" id="pwDots" aria-label="비밀번호 ' + ESCAPE_LEN + '자리">' +
         (function () { var d = ''; for (var i = 0; i < ESCAPE_LEN; i++) d += '<span class="pw-dot"></span>'; return d; })() +
       '</div>' +
@@ -3832,7 +3965,7 @@ body.is-locked { overflow: hidden; }
       '<div class="big-emoji" aria-hidden="true">🏆</div>' +
       '<p class="kicker">방탈출 최종 탈출 인증</p>' +
       '<h2>탈출 성공!</h2>' +
-      '<p class="lead">비밀의 다락방을 빠져나왔어요!</p>' +
+      '<p class="lead">4자리 자물쇠를 풀고 탈출했어요!</p>' +
       '<div class="unlock-banner">🔓 보물찾기 해금 완료</div>' +
       '<button type="button" class="btn primary wide map-cta-btn" data-goto-map="1">🗺️ 보물찾기 지도 보기</button>' +
       '<p class="note">이제 🗺️ 지도 탭에서 B1~5F 24개 성경 퀴즈 보물을 확인하고, 현장에 있는 QR 코드를 찍어 풀어 보세요!</p>' +
