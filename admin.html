@@ -669,6 +669,10 @@ h1 {
 .msg-row.is-teamchat .msg-bubble { background: rgba(255, 95, 162, .13); border: 1px solid rgba(255, 95, 162, .5); color: #ffe0ee; border-bottom-left-radius: 5px; }
 .msg-bubble.is-photo { padding: 4px !important; background: rgba(255, 255, 255, .04) !important; border-style: solid !important; }
 .msg-bubble.is-voice { background: rgba(255, 95, 162, .1) !important; border-style: solid !important; padding: 8px 10px !important; }
+.msg-bubble.is-video { background: rgba(89, 227, 232, .1) !important; border-style: solid !important; padding: 8px 10px !important; }
+.msg-video { display: flex; flex-direction: column; gap: 4px; min-width: 210px; }
+.msg-video-label { font-size: 12px; font-weight: 800; }
+.msg-video video { width: 250px; max-width: 100%; max-height: 260px; display: block; border-radius: 10px; background: #000; }
 .msg-photo-btn { display: block; border: 0; padding: 0; background: none; cursor: zoom-in; border-radius: 10px; overflow: hidden; }
 .msg-photo-btn img { display: block; width: 190px; max-width: 100%; max-height: 220px; object-fit: cover; border-radius: 10px; background: #05030f; }
 .msg-voice { display: flex; flex-direction: column; gap: 4px; min-width: 210px; }
@@ -694,7 +698,7 @@ h1 {
 .lightbox-actions .btn.danger { font-size: 13px; padding: 9px 16px; }
 .lightbox-actions .btn.danger.armed { background: var(--danger); color: #2a0a10; border-color: var(--danger); }
 .lightbox-del-note { margin: 0; font-size: 11.5px; line-height: 1.45; color: #ffc6ce; text-align: center; max-width: min(92vw, 520px); }
-/* ───── ⏱️ 15분 게임 타이머 제어 ───── */
+/* ───── ⏱️ 30분 게임 타이머 제어 ───── */
 .timer-panel { border-color: rgba(89, 227, 232, .32); }
 .timer-panel.is-running { border-color: rgba(107, 242, 168, .55); background: rgba(107, 242, 168, .05); }
 .timer-panel.is-ended { border-color: rgba(255, 130, 147, .6); background: rgba(255, 130, 147, .06); }
@@ -818,16 +822,16 @@ h1 {
     <div class="stat"><span>마지막 스캔</span><strong id="statLast">—</strong></div>
   </section>
 
-  <!-- ⏱️ 15분 게임 타이머 제어 (전체 동시 + 팀별) -->
+  <!-- ⏱️ 30분 게임 타이머 제어 (전체 동시 + 팀별) -->
   <section class="panel timer-panel" id="timerPanel">
     <div class="panel-head">
-      <h2>⏱️ 15분 게임 타이머 제어 <span class="count" id="timerStateBadge">시작 대기 중</span></h2>
+      <h2>⏱️ 30분 게임 타이머 제어 <span class="count" id="timerStateBadge">시작 대기 중</span></h2>
       <span class="count" id="timerEndAt"></span>
     </div>
     <div class="timer-row">
       <div class="timer-display" id="adminTimerDisplay" role="timer">⏱️ 시작 대기 중</div>
       <div class="timer-actions">
-        <button type="button" class="btn primary" id="gameStartBtn">▶️ 전체 동시 15분 시작</button>
+        <button type="button" class="btn primary" id="gameStartBtn">▶️ 전체 동시 30분 시작</button>
         <button type="button" class="btn soft" id="gameResetBtn">⏹️ 전체 초기화</button>
       </div>
     </div>
@@ -1053,9 +1057,9 @@ h1 {
   var LOCAL_MESSAGES_KEY = 'recreation_messages_local';
   var ADMIN_MSG_SEEN_KEY = 'rec_admin_msg_seen';
   var MSG_TEAMS = ['team1', 'team2', 'team3', 'team4', 'team5'];
-  /* ⏱️ 15분 게임 타이머 설정 — 로컬 테스트 모드에서는 index.html 과 이 키를 공유 */
+  /* ⏱️ 30분 게임 타이머 설정 — 로컬 테스트 모드에서는 index.html 과 이 키를 공유 */
   var LOCAL_GAME_KEY = 'recreation_game_settings_local';
-  var DEFAULT_GAME_DURATION_SEC = 900;   // 15분
+  var DEFAULT_GAME_DURATION_SEC = 1800;   // 30분
   /* 🎟️ 관리자 문의권 · 팀 간 소통권 — 로컬 테스트 모드에서는 index.html 과 이 키를 공유 */
   var LOCAL_QUOTAS_KEY = 'recreation_quotas_local';
   var DEFAULT_ADMIN_QUOTA = 2;
@@ -1279,7 +1283,7 @@ h1 {
   var msgTabs = $('#msgTabs'), msgThread = $('#msgThread'), msgEmpty = $('#msgEmpty'), msgCount = $('#msgCount');
   var msgForm = $('#msgForm'), msgInput = $('#msgInput'), msgSendBtn = $('#msgSendBtn');
   var msgStatus = $('#msgStatus'), msgStatusText = $('#msgStatusText');
-  /* ⏱️ 15분 게임 타이머 제어 */
+  /* ⏱️ 30분 게임 타이머 제어 */
   var timerPanel = $('#timerPanel'), adminTimerDisplay = $('#adminTimerDisplay'), timerStateBadge = $('#timerStateBadge');
   var timerEndAt = $('#timerEndAt'), gameStartBtn = $('#gameStartBtn'), gameResetBtn = $('#gameResetBtn');
   var teamTimersBox = $('#teamTimers');
@@ -2669,7 +2673,7 @@ h1 {
       var toTeam = String(r.toTeam || '');
       if (sender !== 'team' && fromTeam && toTeam) sender = 'team';
       var msgType = String(r.msgType || '').toLowerCase();
-      if (msgType !== 'photo' && msgType !== 'voice') msgType = 'text';
+      if (msgType !== 'photo' && msgType !== 'video' && msgType !== 'voice') msgType = 'text';
       var team = String(r.team || '');
       var text = String(r.text == null ? '' : r.text);
       var mediaId = String(r.mediaId || '');
@@ -2710,7 +2714,7 @@ h1 {
     if (msgLoadedOnce) {
       fresh.forEach(function (m) {
         if (m.sender === 'team') {
-          var kindLabel = m.msgType === 'photo' ? '📷 사진' : (m.msgType === 'voice' ? '🎙️ 무전' : m.text.replace(/\s+/g, ' ').slice(0, 20));
+          var kindLabel = m.msgType === 'photo' ? '📷 사진' : (m.msgType === 'video' ? '🎥 동영상' : (m.msgType === 'voice' ? '🎙️ 무전' : m.text.replace(/\s+/g, ' ').slice(0, 20)));
           toast('🔀 ' + (TEAMS[m.fromTeam] || m.fromTeam) + ' → ' + (TEAMS[m.toTeam] || m.toTeam) + ' 새 교신: ' + kindLabel);
         } else {
           toast('💬 ' + (TEAMS[m.team] || m.team) + ' 새 메시지: ' + m.text.replace(/\s+/g, ' ').slice(0, 24));
@@ -2838,10 +2842,23 @@ h1 {
     return null;
   }
 
+  function adminChatKindLabel(kind) {
+    return kind === 'photo' ? '사진' : (kind === 'video' ? '동영상' : '무전');
+  }
+  function adminChatKindLoading(m) {
+    if (m.msgType === 'photo') return '📷 사진';
+    if (m.msgType === 'video') return '🎥 동영상';
+    return '🎙️ 무전 (' + fmtVoiceDur(m.durationSec) + ')';
+  }
+
   function fillAdminChatSlot(el, m, src) {
     if (m.msgType === 'photo') {
       el.innerHTML = '<button type="button" class="msg-photo-btn" data-admin-chat-photo="' + esc(m.mediaId) + '" aria-label="사진 크게 보기">' +
         '<img alt="교신 사진" src="' + esc(src) + '"></button>';
+    } else if (m.msgType === 'video') {
+      el.innerHTML = '<div class="msg-video">' +
+        '<span class="msg-video-label">🎥 동영상</span>' +
+        '<video controls playsinline preload="metadata" src="' + esc(src) + '"></video></div>';
     } else {
       el.innerHTML = '<div class="msg-voice">' +
         '<span class="msg-voice-label">🎙️ 무전 (' + esc(fmtVoiceDur(m.durationSec)) + ')</span>' +
@@ -2861,16 +2878,16 @@ h1 {
       var c = chatMediaCache[id];
       if (c && c.src) { fillAdminChatSlot(el, m, c.src); return; }
       if (c && c.failed) {
-        el.innerHTML = '<span class="msg-media-status">⚠️ ' + (m.msgType === 'photo' ? '사진' : '무전') + '을 불러오지 못했어요</span>';
+        el.innerHTML = '<span class="msg-media-status">⚠️ ' + adminChatKindLabel(m.msgType) + '을 불러오지 못했어요</span>';
         el.setAttribute('data-hydrated', '1');
         return;
       }
-      el.innerHTML = '<span class="msg-media-status">' + (m.msgType === 'photo' ? '📷 사진' : ('🎙️ 무전 (' + fmtVoiceDur(m.durationSec) + ')')) + ' 불러오는 중…</span>';
+      el.innerHTML = '<span class="msg-media-status">' + adminChatKindLoading(m) + ' 불러오는 중…</span>';
       resolveAdminChatMedia(m, function (src) {
         var c2 = chatMediaCache[id];
         if (c2 && c2.src) fillAdminChatSlot(el, m, c2.src);
         else {
-          el.innerHTML = '<span class="msg-media-status">⚠️ ' + (m.msgType === 'photo' ? '사진' : '무전') + '을 불러오지 못했어요</span>';
+          el.innerHTML = '<span class="msg-media-status">⚠️ ' + adminChatKindLabel(m.msgType) + '을 불러오지 못했어요</span>';
           el.setAttribute('data-hydrated', '1');
         }
       });
@@ -2881,9 +2898,11 @@ h1 {
     if (!adminChatLightbox || !m || !src) return;
     adminChatLightboxBody.innerHTML = m.msgType === 'photo'
       ? '<img alt="교신 사진 크게 보기" src="' + esc(src) + '">'
-      : '<audio controls autoplay preload="metadata" src="' + esc(src) + '"></audio>';
+      : (m.msgType === 'video'
+          ? '<video controls autoplay playsinline preload="metadata" src="' + esc(src) + '"></video>'
+          : '<audio controls autoplay preload="metadata" src="' + esc(src) + '"></audio>');
     adminChatLightboxCaption.textContent = (TEAMS[m.fromTeam] || m.fromTeam) + ' → ' + (TEAMS[m.toTeam] || m.toTeam) +
-      (m.msgType === 'voice' ? ' · 🎙️ 무전 (' + fmtVoiceDur(m.durationSec) + ')' : ' · 📷 사진') + ' · ' + fmtShort(m.ts);
+      (m.msgType === 'voice' ? ' · 🎙️ 무전 (' + fmtVoiceDur(m.durationSec) + ')' : (m.msgType === 'video' ? ' · 🎥 동영상' : ' · 📷 사진')) + ' · ' + fmtShort(m.ts);
     adminChatLightbox.hidden = false;
   }
   function closeAdminChatLightbox() {
@@ -2918,12 +2937,15 @@ h1 {
           cls = 'is-teamchat t-' + teamNum(m.fromTeam);
           who = '🔀 ' + (TEAMS[m.fromTeam] || m.fromTeam) + ' → ' + (TEAMS[m.toTeam] || m.toTeam);
           if (m.msgType === 'photo') who += ' · 📷 사진';
+          else if (m.msgType === 'video') who += ' · 🎥 동영상';
           else if (m.msgType === 'voice') who += ' · 🎙️ 무전 (' + fmtVoiceDur(m.durationSec) + ')';
         } else if (m.team === 'all') { cls = 'is-notice'; who = '📢 전체 공지 · 진행자'; }
         else if (m.sender === 'participant') { cls = 'is-participant t-' + teamNum(m.team); who = (TEAMS[m.team] || m.team) + ' · 참가자'; }
         else { cls = 'is-admin'; who = '💬 진행자 → ' + (TEAMS[m.team] || m.team); }
         if (m.msgType === 'photo') {
           inner = '<div class="msg-bubble is-photo" data-admin-chat-media="' + esc(m.mediaId) + '"><span class="msg-media-status">📷 사진 불러오는 중…</span></div>';
+        } else if (m.msgType === 'video') {
+          inner = '<div class="msg-bubble is-video" data-admin-chat-media="' + esc(m.mediaId) + '"><span class="msg-media-status">🎥 동영상 불러오는 중…</span></div>';
         } else if (m.msgType === 'voice') {
           inner = '<div class="msg-bubble is-voice" data-admin-chat-media="' + esc(m.mediaId) + '"><span class="msg-media-status">🎙️ 무전 (' + esc(fmtVoiceDur(m.durationSec)) + ') 불러오는 중…</span></div>';
         } else {
@@ -2939,7 +2961,7 @@ h1 {
       msgEmpty.hidden = list.length > 0;
       if (msgTab === 'teamchat') {
         msgEmpty.textContent = chatPairFilter === 'all'
-          ? '아직 팀 간 비밀 교신이 없어요. 참가자 화면에서 다른 팀에게 글·사진·무전을 보내면 여기에 바로 나타나요.'
+          ? '아직 팀 간 비밀 교신이 없어요. 참가자 화면에서 다른 팀에게 글·사진·동영상·무전을 보내면 여기에 바로 나타나요.'
           : (pairLabel(chatPairFilter) + (chatPairFilter.indexOf('-') >= 0 ? ' 사이 교신이 아직 없어요.' : '이 아직 없어요.'));
       } else {
         msgEmpty.textContent = msgTab === 'all'
@@ -3066,7 +3088,7 @@ h1 {
   }
 
   /* ══════════════════════════════════════════════════════════════════════
-     ⏱️ 15분 게임 타이머 제어 — 5개 지체 팀별(눈·귀·손·입·발) + 전체 동시
+     ⏱️ 30분 게임 타이머 제어 — 5개 지체 팀별(눈·귀·손·입·발) + 전체 동시
      · Apps Script 모드: action='gameControl'(PIN) + team('team1'~'team5'|'all') →
        Settings 시트 team1StartTs~team5StartTs 에 저장, poll 응답 teamTimers 로 동기화
      · 로컬 테스트 모드: localStorage 'recreation_game_settings_local' 에
@@ -3201,7 +3223,7 @@ h1 {
   }
   function timerToast(team, isStart) {
     var who = team === 'all' ? '5팀 모두' : (TEAMS[team] || team);
-    return isStart ? ('⏱️ ' + who + ' 15분 게임 타이머를 시작했어요!') : ('⏹️ ' + who + ' 타이머를 초기화했어요.');
+    return isStart ? ('⏱️ ' + who + ' 30분 게임 타이머를 시작했어요!') : ('⏹️ ' + who + ' 타이머를 초기화했어요.');
   }
   function controlGame(command, team) {
     if (gameBusy) return;

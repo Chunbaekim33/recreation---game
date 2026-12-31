@@ -1101,7 +1101,7 @@ h1 {
 .hint-compose-note.is-ok { color: var(--green); }
 .hint-compose-note .hint-count { float: right; font-family: var(--font-mono); opacity: .8; }
 
-/* ───── 💬 채널 전환 · 팀 간 1:1 비밀 교신 · 사진 · 무전 ───── */
+/* ───── 💬 채널 전환 · 팀 간 1:1 비밀 교신 · 사진 · 동영상 · 무전 ───── */
 .chat-channel-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 8px; }
 .chat-channel-btn {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
@@ -1154,6 +1154,8 @@ h1 {
 .hint-msg-bubble.is-photo { background: transparent !important; border: 0 !important; padding: 0 !important; }
 .hint-msg-bubble.is-voice { background: rgba(255, 95, 162, .1) !important; border: 1px solid rgba(255, 95, 162, .45) !important; color: #ffe0ee !important; padding: 8px 10px !important; }
 .hint-msg-row.is-participant .hint-msg-bubble.is-voice { background: rgba(255, 200, 87, .14) !important; border: 1px solid rgba(255, 200, 87, .5) !important; color: #fff0cf !important; }
+.hint-msg-bubble.is-video { background: rgba(89, 227, 232, .1) !important; border: 1px solid rgba(89, 227, 232, .45) !important; color: #dffcff !important; padding: 8px 10px !important; }
+.hint-msg-row.is-participant .hint-msg-bubble.is-video { background: rgba(255, 200, 87, .14) !important; border: 1px solid rgba(255, 200, 87, .5) !important; color: #fff0cf !important; }
 .hint-msg-photo {
   display: block; border: 1px solid var(--line-strong); padding: 0; background: #05030f;
   border-radius: 12px; overflow: hidden; cursor: zoom-in; -webkit-tap-highlight-color: transparent;
@@ -1162,6 +1164,9 @@ h1 {
 .hint-msg-voice { display: flex; flex-direction: column; gap: 5px; min-width: 210px; }
 .hint-msg-voice-label { font-size: 12.5px; font-weight: 800; }
 .hint-msg-voice audio { width: min(250px, 62vw); height: 36px; display: block; }
+.hint-msg-video { display: flex; flex-direction: column; gap: 5px; min-width: 210px; }
+.hint-msg-video-label { font-size: 12.5px; font-weight: 800; }
+.hint-msg-video video { width: min(260px, 66vw); max-height: 260px; display: block; border-radius: 10px; background: #000; }
 .hint-msg-media-status { display: inline-block; font-size: 12px; color: var(--muted); padding: 7px 9px; }
 .hint-compose.has-chat-tools { align-items: center; gap: 6px; }
 .chat-tool-btn {
@@ -1259,7 +1264,7 @@ h1 {
   box-shadow: 0 0 0 2px rgba(14, 10, 34, .95);
 }
 
-/* 전 탭 공통 상단 요약 바 (점수 + 15분 타이머) — 헤더 바로 아래 sticky */
+/* 전 탭 공통 상단 요약 바 (점수 + 30분 타이머) — 헤더 바로 아래 sticky */
 .summary-bar {
   position: sticky;
   top: env(safe-area-inset-top, 0px);
@@ -1587,7 +1592,7 @@ body.is-map-lightbox { overflow: hidden; }
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-/* ⏰ 15분 종료 시 화면 자동 잠금 — 전체 잠금 오버레이 */
+/* ⏰ 30분 종료 시 화면 자동 잠금 — 전체 잠금 오버레이 */
 body.is-locked { overflow: hidden; }
 .lock-overlay {
   position: fixed;
@@ -1867,6 +1872,8 @@ body.is-locked { overflow: hidden; }
       <form class="hint-compose has-chat-tools" id="hintForm" autocomplete="off">
         <input type="file" id="chatPhotoInput" accept="image/*" class="sr-only" aria-label="채팅 사진 파일 선택">
         <button type="button" class="chat-tool-btn" id="chatPhotoBtn" aria-label="사진 첨부" title="사진 첨부">📷</button>
+        <input type="file" id="chatVideoInput" accept="video/*" class="sr-only" aria-label="채팅 동영상 파일 선택">
+        <button type="button" class="chat-tool-btn" id="chatVideoBtn" aria-label="동영상 첨부" title="동영상 첨부 (약 10~15초 권장 · 최대 25MB)">🎥</button>
         <input type="text" id="hintInput" maxlength="500" placeholder="진행자에게 보낼 메시지 (최대 500자)" aria-label="진행자에게 보낼 메시지">
         <button type="button" class="chat-tool-btn chat-voice-btn" id="chatVoiceBtn" aria-label="무전 녹음" title="무전 녹음">🎙️ 무전</button>
         <button type="submit" class="btn primary" id="hintSendBtn">전송</button>
@@ -1914,12 +1921,12 @@ body.is-locked { overflow: hidden; }
   <span class="all-notice-go" aria-hidden="true">보기</span>
 </button>
 
-<!-- ⏰ 15분 종료 시 화면 자동 잠금 (전체 잠금 오버레이) -->
+<!-- ⏰ 30분 종료 시 화면 자동 잠금 (전체 잠금 오버레이) -->
 <div class="lock-overlay" id="lockOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="lockTitle">
   <div class="lock-overlay-card">
     <div class="lock-overlay-icon" aria-hidden="true">⏰</div>
     <p class="lock-overlay-kicker">제한 시간 종료</p>
-    <h2 id="lockTitle">⏰ 제한 시간 15분이 종료되었어요!</h2>
+    <h2 id="lockTitle">⏰ 제한 시간 30분이 종료되었어요!</h2>
     <div class="lock-final-score">🏆 우리 팀 점수: <b id="lockScoreNum">0</b>점</div>
     <div class="lock-progress">✅ 푼 스팟 수: <b id="lockSolvedNum">0</b> / 24</div>
     <p class="lock-guide">진행자의 안내에 따라 모여 주세요.</p>
@@ -2031,14 +2038,15 @@ body.is-locked { overflow: hidden; }
   var VOICE_MAX_SEC = 15;
   var VOICE_TARGET_RATE = 16000;              // 어느 기기에서나 재생되는 WAV(16kHz 모노)로 변환
   var CHAT_MEDIA_MAX_BYTES = 5 * 1024 * 1024;
+  var CHAT_VIDEO_MAX_BYTES = 25 * 1024 * 1024;   // 🎥 팀 간 교신 동영상 1건 최대 25MB (약 10~15초 권장)
   var CHAT_MSG_LABEL_PREFIX = 'chat_msg_';
   /* 📢 전체 공지 플로팅 알림 — 이미 알림·열람한 공지 id(기기 공용) · 약 3초 노출 후 스르르 사라짐 */
   var MSG_ALL_SEEN_KEY = 'rec_msg_all_seen';
   var ALL_NOTICE_SHOW_MS = 3000;
   var ALL_NOTICE_FADE_MS = 320;
-  /* ⏱️ 15분 게임 타이머 설정 — 로컬 모드에서는 admin.html 과 이 키를 공유 */
+  /* ⏱️ 30분 게임 타이머 설정 — 로컬 모드에서는 admin.html 과 이 키를 공유 */
   var GAME_LOCAL_KEY = 'recreation_game_settings_local';
-  var DEFAULT_GAME_DURATION_SEC = 900;   // 15분
+  var DEFAULT_GAME_DURATION_SEC = 1800;   // 30분 — 방탈출 (최대 30분) 기본값
   /* 📖 성경 퀴즈 진행 상태(시도 횟수 · 완료 결과) — 기기(팀별)에 저장 */
   var QUIZ_STATE_PREFIX = 'rec_quiz_state_';
   /* 🔐 방탈출 힌트 해금 상태(지령 정답 입력 후) — 기기(팀별 + 코드별)에 저장 */
@@ -2090,7 +2098,7 @@ body.is-locked { overflow: hidden; }
     'T6C8P2': {
       kind: 'team', emoji: '📡', label: '📡 팀 간 소통권 +1회',
       title: '팀 간 소통권 +1회 충전!',
-      desc: '다른 팀 채널에서 글 · 📷 사진 · 🎙️ 무전을 1건 더 보낼 수 있어요.',
+      desc: '다른 팀 채널에서 글 · 📷 사진 · 🎥 동영상 · 🎙️ 무전을 1건 더 보낼 수 있어요.',
       after: '📡 팀 간 소통권이 1회 늘었어요!'
     }
   };
@@ -2539,9 +2547,10 @@ body.is-locked { overflow: hidden; }
   var quotaBar = $('#quotaBar'), quotaAdminBadge = $('#quotaAdminBadge'), quotaTeamBadge = $('#quotaTeamBadge'), quotaLimitNote = $('#quotaLimitNote');
   /* 하단 3탭 · 지도 · 전 탭 공통 요약 바 · 토스트 */
   var bottomNav = $('#bottomNav'), navMsgBadge = $('#navMsgBadge');
-  /* 💬 채널 전환 · 팀 간 교신 사진·무전 */
+  /* 💬 채널 전환 · 팀 간 교신 사진·동영상·무전 */
   var chatChannelRow = $('#chatChannelRow'), chatChannelNote = $('#chatChannelNote');
   var chatPhotoInput = $('#chatPhotoInput'), chatPhotoBtn = $('#chatPhotoBtn');
+  var chatVideoInput = $('#chatVideoInput'), chatVideoBtn = $('#chatVideoBtn');
   var chatVoiceBtn = $('#chatVoiceBtn'), voiceRecBar = $('#voiceRecBar'), voiceRecTime = $('#voiceRecTime');
   var voiceCancelBtn = $('#voiceCancelBtn'), voiceStopBtn = $('#voiceStopBtn'), voiceStatus = $('#voiceStatus');
   var chatLightbox = $('#chatLightbox'), chatLightboxImg = $('#chatLightboxImg'), chatLightboxClose = $('#chatLightboxClose');
@@ -2554,7 +2563,7 @@ body.is-locked { overflow: hidden; }
   var mapLightboxScroll = $('#mapLightboxScroll'), mapLightboxClose = $('#mapLightboxClose');
   var mapZoomBtn = $('#mapZoomBtn');
   var timerPill = $('#timerPill'), toastEl = $('#toast');
-  /* ⏰ 15분 종료 화면 잠금 오버레이 */
+  /* ⏰ 30분 종료 화면 잠금 오버레이 */
   var lockOverlay = $('#lockOverlay'), lockScoreNum = $('#lockScoreNum'), lockSolvedNum = $('#lockSolvedNum');
   var lockMsgBtn = $('#lockMsgBtn'), lockMsgBox = $('#lockMsgBox'), lockMsgList = $('#lockMsgList');
 
@@ -2682,7 +2691,7 @@ body.is-locked { overflow: hidden; }
   /* 창을 닫거나 새로고침하기 전에 경고할 '아직 저장되지 않은 작업'이 있는지 */
   function hasUnsavedWork() {
     if (voice.recording) return true;
-    if (chatUploading || upload.busy) return true;
+    if (chatUploading || chatVideoUploading || upload.busy) return true;
     if (upload.open && upload.kind) return true;
     if (state.team && hintInput && String(hintInput.value || '').trim()) return true;
     if (state.view === 'result') {
@@ -3620,7 +3629,7 @@ body.is-locked { overflow: hidden; }
       setupPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
-    // ⏰ 15분 타이머 종료 후에는 새 스캔·퀴즈 자동 마감
+    // ⏰ 30분 타이머 종료 후에는 새 스캔·퀴즈 자동 마감
     if (isQuizTimeEnded()) {
       state.currentCode = null;
       state.currentSpot = null;
@@ -4686,6 +4695,10 @@ body.is-locked { overflow: hidden; }
       chatPhotoBtn.disabled = locked || !!chatUploading;
       chatPhotoBtn.classList.toggle('is-locked', locked || (ch === 'admin'));
     }
+    if (chatVideoBtn) {
+      chatVideoBtn.disabled = locked || !!chatVideoUploading;
+      chatVideoBtn.classList.toggle('is-locked', locked || (ch === 'admin'));
+    }
     if (chatVoiceBtn && !voice.recording) {
       chatVoiceBtn.disabled = locked || !!voice.busy;
       chatVoiceBtn.classList.toggle('is-locked', locked || (ch === 'admin'));
@@ -4854,7 +4867,7 @@ body.is-locked { overflow: hidden; }
       var toTeam = String(r.toTeam || '');
       if (sender !== 'team' && fromTeam && toTeam) sender = 'team';
       var msgType = String(r.msgType || '').toLowerCase();
-      if (msgType !== 'photo' && msgType !== 'voice') msgType = 'text';
+      if (msgType !== 'photo' && msgType !== 'video' && msgType !== 'voice') msgType = 'text';
       var team = String(r.team || '');
       var text = String(r.text == null ? '' : r.text);
       var mediaId = String(r.mediaId || '');
@@ -5169,12 +5182,16 @@ body.is-locked { overflow: hidden; }
     if (chatChannelNote) {
       chatChannelNote.textContent = isAdmin
         ? '진행자와의 1:1 대화예요. 전체 공지도 이 채널에 떠요.'
-        : (myName + ' ↔ ' + otherName + ' 끼리만 보는 비밀 교신이에요. 글 · 사진 · 무전을 보낼 수 있어요.');
+        : (myName + ' ↔ ' + otherName + ' 끼리만 보는 비밀 교신이에요. 글 · 사진 · 동영상 · 무전을 보낼 수 있어요.');
     }
     if (hintQuickRow) hintQuickRow.hidden = !isAdmin;
     if (chatPhotoBtn) {
       chatPhotoBtn.classList.toggle('is-muted', isAdmin);
-      chatPhotoBtn.title = isAdmin ? '사진·무전은 팀 간 교신 채널에서만 보낼 수 있어요' : '사진 첨부';
+      chatPhotoBtn.title = isAdmin ? '사진·동영상·무전은 팀 간 교신 채널에서만 보낼 수 있어요' : '사진 첨부';
+    }
+    if (chatVideoBtn) {
+      chatVideoBtn.classList.toggle('is-muted', isAdmin);
+      chatVideoBtn.title = isAdmin ? '사진·동영상·무전은 팀 간 교신 채널에서만 보낼 수 있어요' : '동영상 첨부 (약 10~15초 권장 · 최대 25MB)';
     }
     if (chatVoiceBtn) {
       chatVoiceBtn.classList.toggle('is-muted', isAdmin);
@@ -5254,10 +5271,23 @@ body.is-locked { overflow: hidden; }
     }).catch(function () { flush('', 'not found'); });
   }
 
+  function chatMediaKindLabel(kind) {
+    return kind === 'photo' ? '사진' : (kind === 'video' ? '동영상' : '무전');
+  }
+  function chatMediaKindLoading(kind, m) {
+    if (kind === 'photo') return '📷 사진';
+    if (kind === 'video') return '🎥 동영상';
+    return '🎙️ 무전 (' + fmtVoiceDur(m.durationSec) + ')';
+  }
+
   function fillChatMediaSlot(el, m, src) {
     if (m.msgType === 'photo') {
       el.innerHTML = '<button type="button" class="hint-msg-photo" data-chat-photo="' + esc(m.mediaId) + '" aria-label="사진 크게 보기">' +
         '<img alt="채팅 사진" src="' + esc(src) + '"></button>';
+    } else if (m.msgType === 'video') {
+      el.innerHTML = '<div class="hint-msg-video">' +
+        '<span class="hint-msg-video-label">🎥 동영상</span>' +
+        '<video controls playsinline preload="metadata" src="' + esc(src) + '"></video></div>';
     } else {
       el.innerHTML = '<div class="hint-msg-voice">' +
         '<span class="hint-msg-voice-label">🎙️ 무전 (' + esc(fmtVoiceDur(m.durationSec)) + ')</span>' +
@@ -5281,16 +5311,16 @@ body.is-locked { overflow: hidden; }
       var c = chatMediaCache[id];
       if (c && c.src) { fillChatMediaSlot(el, m, c.src); return; }
       if (c && c.failed) {
-        el.innerHTML = '<span class="hint-msg-media-status">⚠️ ' + (kind === 'photo' ? '사진' : '무전') + '을 불러오지 못했어요</span>';
+        el.innerHTML = '<span class="hint-msg-media-status">⚠️ ' + chatMediaKindLabel(kind) + '을 불러오지 못했어요</span>';
         el.setAttribute('data-hydrated', '1');
         return;
       }
-      el.innerHTML = '<span class="hint-msg-media-status">' + (kind === 'photo' ? '📷 사진' : ('🎙️ 무전 (' + fmtVoiceDur(m.durationSec) + ')')) + ' 불러오는 중…</span>';
+      el.innerHTML = '<span class="hint-msg-media-status">' + chatMediaKindLoading(kind, m) + ' 불러오는 중…</span>';
       resolveChatMedia(m, function (src) {
         var c2 = chatMediaCache[id];
         if (c2 && c2.src) fillChatMediaSlot(el, m, c2.src);
         else {
-          el.innerHTML = '<span class="hint-msg-media-status">⚠️ ' + (kind === 'photo' ? '사진' : '무전') + '을 불러오지 못했어요</span>';
+          el.innerHTML = '<span class="hint-msg-media-status">⚠️ ' + chatMediaKindLabel(kind) + '을 불러오지 못했어요</span>';
           el.setAttribute('data-hydrated', '1');
         }
       });
@@ -5307,6 +5337,7 @@ body.is-locked { overflow: hidden; }
         ? ((TEAMS[state.team] || '우리 팀') + ' → ' + (TEAMS[m.toTeam] || m.toTeam))
         : ((TEAMS[m.fromTeam] || m.fromTeam) + ' → ' + (TEAMS[state.team] || '우리 팀'));
       if (m.msgType === 'photo') who += ' · 📷 사진';
+      else if (m.msgType === 'video') who += ' · 🎥 동영상';
       else if (m.msgType === 'voice') who += ' · 🎙️ 무전 (' + fmtVoiceDur(m.durationSec) + ')';
     } else if (m.team === 'all') {
       cls = 'is-all'; who = '📢 전체 공지 · 진행자';
@@ -5318,6 +5349,8 @@ body.is-locked { overflow: hidden; }
     var inner;
     if (m.msgType === 'photo') {
       inner = '<div class="hint-msg-bubble is-photo" data-chat-media-id="' + esc(m.mediaId) + '" data-chat-media-kind="photo"><span class="hint-msg-media-status">📷 사진 불러오는 중…</span></div>';
+    } else if (m.msgType === 'video') {
+      inner = '<div class="hint-msg-bubble is-video" data-chat-media-id="' + esc(m.mediaId) + '" data-chat-media-kind="video"><span class="hint-msg-media-status">🎥 동영상 불러오는 중…</span></div>';
     } else if (m.msgType === 'voice') {
       inner = '<div class="hint-msg-bubble is-voice" data-chat-media-id="' + esc(m.mediaId) + '" data-chat-media-kind="voice"><span class="hint-msg-media-status">🎙️ 무전 (' + esc(fmtVoiceDur(m.durationSec)) + ') 불러오는 중…</span></div>';
     } else {
@@ -5673,7 +5706,7 @@ body.is-locked { overflow: hidden; }
   }
 
   /* ══════════════════════════════════════════════════════════════════════
-     ⏱️ 15분 게임 타이머 (teamState 폴링으로 받은 gameStartTs · gameDurationSec 기준)
+     ⏱️ 30분 게임 타이머 (teamState 폴링으로 받은 gameStartTs · gameDurationSec 기준)
      · 시작 전: '시작 대기 중' / 진행 중: '남은 시간 MM:SS' / 종료: '00:00 마감!'
      ══════════════════════════════════════════════════════════════════════ */
   var lastTimerStatus = 'idle';
@@ -5713,7 +5746,7 @@ body.is-locked { overflow: hidden; }
       var prev = lastTimerStatus;
       lastTimerStatus = info.status;
       if (info.status === 'running' && prev === 'idle' && state.team) {
-        showToast('⏱️ 15분 타이머가 시작됐어요!');
+        showToast('⏱️ 30분 타이머가 시작됐어요!');
       }
       if (info.status === 'ended') {
         showToast('⏰ 제한 시간이 종료되었어요!');
@@ -6054,7 +6087,7 @@ body.is-locked { overflow: hidden; }
         '<div class="big-emoji" aria-hidden="true">⏰</div>' +
         '<p class="kicker">⏰ 제한 시간 종료</p>' +
         '<h2>⏰ 제한 시간이 종료되었어요!</h2>' +
-        '<p class="lead">15분 타이머가 끝나서 새 퀴즈를 풀 수 없어요.</p>' +
+        '<p class="lead">30분 타이머가 끝나서 새 퀴즈를 풀 수 없어요.</p>' +
       '</div>';
   }
 
@@ -6092,7 +6125,8 @@ body.is-locked { overflow: hidden; }
     if (c === 'invalid sender' || c.indexOf('unknown action') >= 0 || c === 'missing data' || c === 'invalid msgType') {
       return '진행자 서버(Apps Script)가 아직 새 버전이 아니에요. Code.gs 재배포 후 이용할 수 있어요.';
     }
-    if (c === 'file too large') return '파일이 너무 커요(5MB 이하).';
+    if (c === 'file too large') return '파일이 너무 커요. 사진·무전은 5MB, 동영상은 25MB 이하로 보내 주세요.';
+    if (c === 'invalid video mime') return '동영상 파일만 보낼 수 있어요. (mp4 · mov · webm)';
     if (c === 'unauthorized') return '진행자 서버(Apps Script) 연결을 확인해 주세요.';
     return c;
   }
@@ -6187,7 +6221,7 @@ body.is-locked { overflow: hidden; }
     if (!state.team || !file || chatUploading) return;
     var ch = msgState.channel || 'admin';
     if (ch === 'admin') {
-      setHintStatus('사진·무전은 팀 간 교신 채널에서 보낼 수 있어요. 진행자에게는 📸 미션 사진·동영상 올리기를 이용해 주세요.', 'error');
+      setHintStatus('사진·동영상·무전은 팀 간 교신 채널에서 보낼 수 있어요. 진행자에게는 📸 미션 사진·동영상 올리기를 이용해 주세요.', 'error');
       return;
     }
     if (quotaLockedForChannel(ch)) {
@@ -6273,6 +6307,105 @@ body.is-locked { overflow: hidden; }
     } finally {
       chatUploading = false;
       if (chatPhotoBtn) chatPhotoBtn.disabled = quotaLockedForChannel(msgState.channel || 'admin');
+      updateQuotaUi();
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     🎥 동영상 첨부 (팀 간 1:1 교신) — 약 10~15초 권장 · 최대 25MB
+     · 협동 힌트 「고요속의 외침(영상 찍어서 보내야 함)」을 앱 안에서 바로 주고받는다
+     · 사진과 같이 Apps Script msgSend(msgType:'video') → 드라이브 폴더 저장 → chatMedia 로 재생
+     · 용량 초과·실패 시에는 팀 간 소통권을 차감하지 않는다
+     ══════════════════════════════════════════════════════════════════════ */
+  var chatVideoUploading = false;
+  var CHAT_VIDEO_EXT_RE = /\.(mp4|m4v|mov|webm|3gp|3g2|mkv|avi|ogv)$/i;
+
+  async function sendChatVideo(file) {
+    if (!state.team || !file || chatVideoUploading) return;
+    var ch = msgState.channel || 'admin';
+    if (ch === 'admin') {
+      setHintStatus('동영상은 팀 간 교신 채널에서만 보낼 수 있어요. 진행자에게는 📸 미션 사진·동영상 올리기를 이용해 주세요.', 'error');
+      return;
+    }
+    if (quotaLockedForChannel(ch)) {
+      setHintStatus(quotaLimitMessage(ch), 'error');
+      updateQuotaUi();
+      return;
+    }
+    if (voice.recording) { setHintStatus('녹음 중에는 동영상을 보낼 수 없어요.', 'error'); return; }
+    var type = String(file.type || '').toLowerCase();
+    var name = String(file.name || '');
+    if (!(type.indexOf('video/') === 0 || CHAT_VIDEO_EXT_RE.test(name))) {
+      setHintStatus('동영상 파일만 보낼 수 있어요. (mp4 · mov · webm)', 'error');
+      return;
+    }
+    if (file.size > CHAT_VIDEO_MAX_BYTES) {
+      setHintStatus('동영상이 너무 커요(' + fmtBytes(file.size) + '). 25MB 이하 · 약 10~15초로 짧게 찍어서 보내 주세요.', 'error');
+      showToast('🎥 동영상이 너무 커요 · 25MB 이하로 보내 주세요');
+      return;
+    }
+    var mime = type.indexOf('video/') === 0 ? type : 'video/mp4';
+    var extMatch = CHAT_VIDEO_EXT_RE.exec(name);
+    var ext = extMatch ? extMatch[1].toLowerCase() : (mime.indexOf('quicktime') >= 0 ? 'mov' : (mime.indexOf('webm') >= 0 ? 'webm' : 'mp4'));
+    chatVideoUploading = true;
+    if (chatVideoBtn) chatVideoBtn.disabled = true;
+    setHintStatus('🎥 동영상을 준비하고 있어요…', '');
+    try {
+      var ts = Date.now();
+      var suffix = ts.toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+      var msg = {
+        id: 'g' + suffix, ts: ts, iso: new Date(ts).toISOString(),
+        team: state.team, sender: 'team', fromTeam: state.team, toTeam: ch,
+        msgType: 'video', text: '', mediaId: 'cm' + suffix,
+        mime: mime, durationSec: 0, size: file.size, filename: 'video-' + ts.toString(36) + '.' + ext
+      };
+      var b64 = await blobToBase64(file);
+      setHintStatus('🎥 동영상을 보내는 중이에요… (' + fmtBytes(file.size) + ')', '');
+      if (APPS_SCRIPT_URL) {
+        var res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST', redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'msgSend', sender: 'team', fromTeam: state.team, toTeam: ch,
+            msgType: 'video', mime: mime, durationSec: 0, data: b64, filename: msg.filename,
+            ts: ts, iso: msg.iso, id: msg.id
+          })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        var txt = await res.text();
+        var out = null;
+        try { out = JSON.parse(txt); } catch (e) { out = null; }
+        if (!out || !out.ok) {
+          var ec = (out && out.error) || 'server error';
+          if (ec === 'quota_exceeded') {
+            if (out && out.quota) applyQuota(out.quota);
+            var qe = new Error(quotaLimitMessage(ch));
+            qe.quotaExceeded = true;
+            throw qe;
+          }
+          throw new Error(chatSendErrorText(ec));
+        }
+        if (out.mediaId) msg.mediaId = String(out.mediaId);
+        if (out.quota) applyQuota(out.quota);
+        else deductQuotaLocally('team');
+      } else {
+        var dataUrl = 'data:' + mime + ';base64,' + b64;
+        chatMediaCache[msg.mediaId] = { src: dataUrl };
+        var saved = false;
+        try { await idbPutChatMedia(msg.mediaId, { id: msg.mediaId, dataUrl: dataUrl, mime: mime, ts: ts }); saved = true; } catch (e) { saved = false; }
+        if (!saved) msg.dataUrl = dataUrl;   // 동영상은 큼 → localStorage 보조 저장은 생략하고 이번 화면에서만 재생
+        appendLocalMessage(msg);
+        deductQuotaLocally('team');
+      }
+      setHintStatus('🎥 ' + (TEAMS[ch] || ch) + '에게 동영상을 보냈어요!', 'ok');
+      msgState.renderKey = '';
+      await pollMessages();
+    } catch (err) {
+      if (err && err.quotaExceeded) setHintStatus(err.message, 'error');
+      else setHintStatus('동영상 전송에 실패했어요. ' + ((err && err.message) || '다시 시도해 주세요.'), 'error');
+    } finally {
+      chatVideoUploading = false;
+      if (chatVideoBtn) chatVideoBtn.disabled = quotaLockedForChannel(msgState.channel || 'admin');
       updateQuotaUi();
     }
   }
@@ -6687,7 +6820,7 @@ body.is-locked { overflow: hidden; }
   if (chatPhotoBtn) chatPhotoBtn.addEventListener('click', function () {
     if (!state.team) return;
     if ((msgState.channel || 'admin') === 'admin') {
-      setHintStatus('사진·무전은 팀 간 교신 채널에서 보낼 수 있어요. 진행자에게는 📸 미션 사진·동영상 올리기를 이용해 주세요.', 'error');
+      setHintStatus('사진·동영상·무전은 팀 간 교신 채널에서 보낼 수 있어요. 진행자에게는 📸 미션 사진·동영상 올리기를 이용해 주세요.', 'error');
       return;
     }
     chatPhotoInput.click();
@@ -6696,6 +6829,20 @@ body.is-locked { overflow: hidden; }
     var f = chatPhotoInput.files && chatPhotoInput.files[0];
     chatPhotoInput.value = '';
     if (f) sendChatPhoto(f);
+  });
+  /* 🎥 동영상 첨부 — 협동 힌트 「고요속의 외침(영상 찍어서 보내야 함)」 같은 팀 간 영상 전달용 */
+  if (chatVideoBtn) chatVideoBtn.addEventListener('click', function () {
+    if (!state.team) return;
+    if ((msgState.channel || 'admin') === 'admin') {
+      setHintStatus('동영상은 팀 간 교신 채널에서만 보낼 수 있어요. 진행자에게는 📸 미션 사진·동영상 올리기를 이용해 주세요.', 'error');
+      return;
+    }
+    chatVideoInput.click();
+  });
+  if (chatVideoInput) chatVideoInput.addEventListener('change', function () {
+    var f = chatVideoInput.files && chatVideoInput.files[0];
+    chatVideoInput.value = '';
+    if (f) sendChatVideo(f);
   });
   /* 🎙️ 무전 — 탭하면 녹음 시작, 다시 누르면 전송 — 녹음 바의 취소·전송 버튼도 동작 */
   if (chatVoiceBtn) chatVoiceBtn.addEventListener('click', function () {
@@ -6728,7 +6875,7 @@ body.is-locked { overflow: hidden; }
   });
 
   /* ══════════════════════════════════════════════════════════════════════
-     ⏰ 15분 종료 시 화면 자동 잠금 (전체 잠금 오버레이)
+     ⏰ 30분 종료 시 화면 자동 잠금 (전체 잠금 오버레이)
      · gameStartTs > 0 이고 남은 시간이 00:00 이하면 전체 오버레이로 조작 차단
      · 관리자가 타이머 초기화/새 게임 시작 → 4초 폴링으로 감지해 자동 해제
      ══════════════════════════════════════════════════════════════════════ */

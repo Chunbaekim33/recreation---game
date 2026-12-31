@@ -17,10 +17,10 @@
  *                                · kind='treasure'(보물 QR)은 status='pending'(승인 대기)으로 저장
  *                                · kind='quiz'(성경 퀴즈 스팟)는 자동 채점 결과이므로 즉시 status='approved'
  *                                · 그 외(힌트·탈출·수동 점수)는 status='approved'
- *   · doPost action='gameControl' : 관리자(PIN 확인)가 팀별 15분 게임 타이머를 제어
+ *   · doPost action='gameControl' : 관리자(PIN 확인)가 팀별 30분 게임 타이머를 제어
  *                                · team='team1'|...|'team5'|'all' (기본 all) + command='start'|'reset'
  *                                · command='start' → Settings 시트 team1StartTs~team5StartTs=지금,
- *                                                    gameDurationSec=900(15분) 저장
+ *                                                    gameDurationSec=1800(30분) 저장
  *                                · command='reset' → 해당 팀 teamXStartTs=0 으로 초기화
  *                                → { ok:true, team, command, teamTimers:{ team1~team5 }, gameDurationSec, ... }
  *   · doPost action='resetAll'  : 관리자(PIN 확인)가 전체 초기화(점수·사진·메시지·팀 간 교신·타이머)
@@ -43,12 +43,13 @@
  *                                    → 관리자 문의권(adminQuota) 1회 차감. 0회면 { ok:false, error:'quota_exceeded', quota }
  *                                · sender='admin'       : PIN 필수! team(team1~team5|all) + text [진행자 답장·전체 공지] (차감 없음)
  *                                · sender='team'        : 팀 간 1:1 비밀 교신 (PIN 불필요)
- *                                    fromTeam → toTeam (team1~team5, 서로 다른 팀) + msgType('text'|'photo'|'voice')
+ *                                    fromTeam → toTeam (team1~team5, 서로 다른 팀) + msgType('text'|'photo'|'video'|'voice')
  *                                    → 팀 간 소통권(teamQuota) 1회 차감. 0회면 { ok:false, error:'quota_exceeded', quota }
  *                                    · text  : text(최대 500자)
  *                                    · photo : data(base64 리사이즈 JPEG, 최대 5MB) + mime
+ *                                    · video : data(base64 동영상, 최대 25MB · 약 10~15초 권장) + mime + durationSec(선택)
  *                                    · voice : data(base64 오디오, 최대 5MB) + mime + durationSec(최대 60초)
- *                                    사진·무전 파일은 드라이브 폴더에 저장하고 ChatMedia 시트에 기록하며,
+ *                                    사진·동영상·무전 파일은 드라이브 폴더에 저장하고 ChatMedia 시트에 기록하며,
  *                                    Messages 시트 행에는 mediaId·mime·durationSec·size·filename 만 남긴다.
  *   · doPost action='unlockHint' : 방탈출 힌트(#1 H7K2M4 · #2 P3R8N6 · #3 K5N8T3)를 처음 해금하면
  *                                    adminQuota +1 · teamQuota +1 (이미 해금한 힌트는 중복 충전 없음)
@@ -63,7 +64,7 @@
  *        · action=media       → { media }
  *        · action=messages    → { messages }
  *        · action=mediaBlob&id=... → 해당 파일을 base64 로 반환 (관리자만)
- *   · doGet  action=chatMedia&id=...&team=team1|...|team5 : (팀 간 교신 사진·무전 파일 · PIN 불필요)
+ *   · doGet  action=chatMedia&id=...&team=team1|...|team5 : (팀 간 교신 사진·동영상·무전 파일 · PIN 불필요)
  *        → 그 파일이 오간 두 팀(fromTeam / toTeam) 중 하나이거나 관리자 PIN 이 맞을 때만 base64 로 반환.
  *          제3의 팀에게는 절대 반환하지 않습니다. (모바일 브라우저에서 바로 재생/표시되도록 data URL 용)
  *   · doGet  action=teamMessages&team=team1|...|team5 : (참가자용 · PIN 불필요)
@@ -93,12 +94,14 @@ var CHAT_MEDIA_SHEET_NAME = 'ChatMedia';        // 팀 간 1:1 교신의 사진�
 var QUOTAS_SHEET_NAME = 'Quotas';               // 팀별 관리자 문의권·팀 간 소통권·힌트 해금·보충 QR 사용 기록
 var SETTINGS_SHEET_NAME = 'Settings';           // 게임 타이머 설정(gameStartTs·gameDurationSec) 저장
 var MEDIA_FOLDER_NAME = '레크레이션_인증미디어'; // 사진·동영상이 저장될 내 드라이브 폴더(비공개)
-var DEFAULT_GAME_DURATION_SEC = 900;            // 15분 게임 타이머(초)
+var DEFAULT_GAME_DURATION_SEC = 1800;           // 30분 게임 타이머(초) — 방탈출 (최대 30분)에 맞춘 기본값
 var MAX_MEDIA_BYTES = 30 * 1024 * 1024;        // 업로드 1건 최대 용량(원본 기준, 약 30MB)
 var MAX_EVENT_ROWS = 3000;
 var MAX_MESSAGE_LEN = 500;                     // 힌트 요청·메시지 1건 최대 글자 수
 var MAX_CHAT_MEDIA_BYTES = 5 * 1024 * 1024;    // 팀 간 교신 사진·무전 1건 최대 용량 (약 5MB)
+var MAX_CHAT_VIDEO_BYTES = 25 * 1024 * 1024;   // 팀 간 교신 동영상 1건 최대 용량 (약 25MB · 약 10~15초 권장)
 var MAX_VOICE_SEC = 60;                        // 무전(보이스) 최대 길이(초) — 화면에서는 15초 권장
+var MAX_CHAT_VIDEO_SEC = 300;                  // 팀 간 교신 동영상 길이 기록 상한(초)
 var MESSAGE_TEAMS = ['team1', 'team2', 'team3', 'team4', 'team5']; // 팀 ID 검증 허용 목록(유효한 5개 지체 팀)
 var VALID_TEAMS = MESSAGE_TEAMS; // 별칭 — team1~team5 외의 값은 모든 API에서 거부
 var DEFAULT_ADMIN_QUOTA = 2;                    // 팀별 관리자 문의권 초기값
@@ -389,8 +392,8 @@ function handleEventReview_(body) {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   action = gameControl — 관리자가 15분 게임 타이머를 시작/초기화 (PIN 검증은 doPost 에서)
-   · command='start' : gameStartTs = 지금 시각, gameDurationSec = 900(15분) 을 Settings 시트에 저장
+   action = gameControl — 관리자가 30분 게임 타이머를 시작/초기화 (PIN 검증은 doPost 에서)
+   · command='start' : gameStartTs = 지금 시각, gameDurationSec = 1800(30분) 을 Settings 시트에 저장
    · command='reset' : gameStartTs = 0 으로 초기화
    ══════════════════════════════════════════════════════════════════════════ */
 function handleGameControl_(body) {
@@ -711,10 +714,10 @@ function handleMessageSend_(body) {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   action = msgSend (sender='team') — 팀 간 1:1 비밀 교신 (텍스트 · 사진 · 무전)
+   action = msgSend (sender='team') — 팀 간 1:1 비밀 교신 (텍스트 · 사진 · 동영상 · 무전)
    · fromTeam → toTeam (team1~team5, 서로 다른 팀) · PIN 불필요
-   · msgType: 'text'(기본) | 'photo' | 'voice'
-   · photo/voice 는 data(base64) 를 드라이브 폴더에 저장하고 ChatMedia 시트에 기록한 뒤
+   · msgType: 'text'(기본) | 'photo' | 'video' | 'voice'
+   · photo/video/voice 는 data(base64) 를 드라이브 폴더에 저장하고 ChatMedia 시트에 기록한 뒤
      Messages 시트에는 mediaId·mime·durationSec·size·filename 만 남긴다.
    · 이 메시지는 fromTeam 과 toTeam 에게만 반환된다 (getTeamMessages_ · 제3팀 절대 불가).
    ══════════════════════════════════════════════════════════════════════════ */
@@ -729,7 +732,7 @@ function handleTeamChatSend_(body) {
   }
 
   var msgType = String(body.msgType || 'text').toLowerCase();
-  if (msgType !== 'text' && msgType !== 'photo' && msgType !== 'voice') {
+  if (msgType !== 'text' && msgType !== 'photo' && msgType !== 'video' && msgType !== 'voice') {
     return jsonOut_({ ok: false, error: 'invalid msgType' });
   }
 
@@ -754,15 +757,18 @@ function handleTeamChatSend_(body) {
   }
 
   var media = null;
-  if (msgType === 'photo' || msgType === 'voice') {
+  if (msgType === 'photo' || msgType === 'video' || msgType === 'voice') {
     var data = String(body.data || '');
     if (!data) return jsonOut_({ ok: false, error: 'missing data' });
     var comma = data.indexOf(',');
     if (comma >= 0 && data.slice(0, comma).indexOf('base64') >= 0) data = data.slice(comma + 1);
 
-    var wantMime = String(body.mime || (msgType === 'photo' ? 'image/jpeg' : 'audio/webm')).slice(0, 100);
+    var wantMime = String(body.mime || (msgType === 'photo' ? 'image/jpeg' : (msgType === 'video' ? 'video/mp4' : 'audio/webm'))).slice(0, 100);
     if (msgType === 'photo' && wantMime.toLowerCase().indexOf('image/') !== 0) {
       return jsonOut_({ ok: false, error: 'invalid image mime' });
+    }
+    if (msgType === 'video' && wantMime.toLowerCase().indexOf('video/') !== 0) {
+      return jsonOut_({ ok: false, error: 'invalid video mime' });
     }
     if (msgType === 'voice' && wantMime.toLowerCase().indexOf('audio/') !== 0) {
       return jsonOut_({ ok: false, error: 'invalid audio mime' });
@@ -774,18 +780,23 @@ function handleTeamChatSend_(body) {
     } catch (err) {
       return jsonOut_({ ok: false, error: 'invalid base64 data' });
     }
-    if (bytes.length > MAX_CHAT_MEDIA_BYTES) return jsonOut_({ ok: false, error: 'file too large' });
+    var maxBytes = (msgType === 'video') ? MAX_CHAT_VIDEO_BYTES : MAX_CHAT_MEDIA_BYTES;
+    if (bytes.length > maxBytes) return jsonOut_({ ok: false, error: 'file too large' });
 
     var durationSec = 0;
     if (msgType === 'voice') {
       durationSec = Math.round(toNumber_(body.durationSec, 0) * 10) / 10;
       if (!(durationSec > 0)) durationSec = 1;
       if (durationSec > MAX_VOICE_SEC) durationSec = MAX_VOICE_SEC;
+    } else if (msgType === 'video') {
+      durationSec = Math.round(toNumber_(body.durationSec, 0) * 10) / 10;
+      if (!(durationSec > 0)) durationSec = 0;
+      if (durationSec > MAX_CHAT_VIDEO_SEC) durationSec = MAX_CHAT_VIDEO_SEC;
     }
 
     var ext = extFromMime_(wantMime, msgType);
     var origName = sanitizeName_(String(body.filename || '').replace(/\.[^.\/\\]+$/, '')).slice(0, 40) ||
-      (msgType === 'photo' ? 'chat_photo' : 'chat_voice');
+      (msgType === 'photo' ? 'chat_photo' : (msgType === 'video' ? 'chat_video' : 'chat_voice'));
     var mediaId = 'cm' + ts.toString(36) + '-' + Math.random().toString(36).slice(2, 8);
     var fileName = Utilities.formatDate(new Date(ts), Session.getScriptTimeZone(), 'yyyyMMdd_HHmmss') +
       '_chat_' + fromTeam + '_to_' + toTeam + '_' + origName + '.' + ext;
@@ -1056,7 +1067,7 @@ function getMessages_() {
     var toTeam = String(obj.toTeam || '');
     if (sender !== 'team' && fromTeam && toTeam) sender = 'team';   // 새 열만 있고 sender 가 비어 있는 경우 보정
     var msgType = String(obj.msgType || '').toLowerCase();
-    if (msgType !== 'photo' && msgType !== 'voice') msgType = 'text';
+    if (msgType !== 'photo' && msgType !== 'video' && msgType !== 'voice') msgType = 'text';
     out.push({
       id: String(obj.id || ''),
       ts: toNumber_(obj.ts, 0),
