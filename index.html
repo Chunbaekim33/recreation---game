@@ -1464,6 +1464,64 @@ body.is-map-lightbox { overflow: hidden; }
   word-break: keep-all;
 }
 
+/* 📸 미션 QR 카드 — QR을 찍으면 그 미션 안내가 열리고, 버튼으로 업로드 창에 미션이 미리 선택된다 */
+.mission-qr-card {
+  text-align: center;
+  padding-bottom: 66px;
+  background:
+    radial-gradient(circle at 50% 12%, rgba(255, 95, 162, .26), transparent 60%),
+    linear-gradient(165deg, #2a1243 0%, #150a2b 70%);
+  border-color: rgba(255, 95, 162, .55);
+  box-shadow: 0 18px 44px -18px rgba(255, 95, 162, .5);
+}
+.mission-qr-card .kicker { color: var(--magenta); }
+.mission-qr-card h2 { padding-right: 0; margin-bottom: 8px; }
+.mission-kind-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 2px auto 0;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 900;
+  letter-spacing: .4px;
+  border: 1.5px solid;
+  position: relative;
+  z-index: 1;
+}
+.mission-kind-badge.is-photo { color: var(--cyan); border-color: rgba(89, 227, 232, .65); background: rgba(89, 227, 232, .14); }
+.mission-kind-badge.is-video { color: var(--magenta); border-color: rgba(255, 95, 162, .75); background: rgba(255, 95, 162, .18); }
+.mission-verse {
+  margin: 12px auto 0;
+  padding: 9px 12px;
+  border-radius: 12px;
+  width: fit-content;
+  max-width: 100%;
+  background: rgba(255, 200, 87, .12);
+  border: 1.5px dashed rgba(255, 200, 87, .6);
+  color: #ffe6b0;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+  word-break: keep-all;
+}
+.mission-qr-card .mission-brief { margin-top: 12px; font-size: 15.5px; }
+.mission-qr-card .note { position: relative; z-index: 1; font-size: 13px; margin-top: 12px; }
+.mission-qr-card .mission-upload-btn { margin-top: 16px; width: 100%; position: relative; z-index: 1; }
+.mission-qr-card .stamp {
+  top: auto;
+  bottom: 16px;
+  right: 16px;
+  color: var(--magenta);
+  border-color: var(--magenta);
+  background: rgba(0, 0, 0, .35);
+  opacity: .95;
+}
+
 /* 📖 성경 퀴즈 카드 */
 .level-badge {
   font-size: 12px; font-weight: 800;
@@ -2102,6 +2160,50 @@ body.is-locked { overflow: hidden; }
       after: '📡 팀 간 소통권이 1회 늘었어요!'
     }
   };
+  /* 📸 미션 QR 5종 — QR을 찍으면 그 미션 카드가 열리고, '📸 이 미션 인증샷·동영상 올리기' 버튼으로
+     업로드 모달에 그 미션이 미리 선택된 채로 열린다. (스캔만으로는 진행자에게 아무것도 전송하지 않음)
+     · mission 값은 업로드 모달 미션 칩의 data-mission 값과 정확히 같아야 한다.
+     · kind: 'photo' = 📷 사진 인증 / 'video' = 🎥 동영상 인증 */
+  var MISSION_QRS = {
+    'M1Q4K8': {
+      no: 1, emoji: '🔍', kind: 'photo', kindBadge: '📷 사진 인증',
+      kicker: '미션 #1 · 보물 물건 인증',
+      title: '🔍 보물 물건 인증 #1',
+      mission: '보물 물건 인증 #1 (물건과 함께 사진)',
+      instruction: '숨겨진 보물 물건을 찾아, 팀원이 함께 나오도록 사진을 찍어 올려 주세요. 진행자가 확인한 뒤 점수를 드려요!'
+    },
+    'M2P7R3': {
+      no: 2, emoji: '📸', kind: 'photo', kindBadge: '📷 사진 인증',
+      kicker: '미션 #2 · 팀 전체 사진',
+      title: '📸 미션 #2 · 팀 전체 사진',
+      mission: '미션 #2 · 팀 전체가 나오게 사진',
+      instruction: '우리 팀원 전원이 한 화면에 다 나오도록 단체 사진을 찍어 올려 주세요. (진행자 확인 후 점수 반영!)'
+    },
+    'M3N5T9': {
+      no: 3, emoji: '📸', kind: 'photo', kindBadge: '📷 사진 인증',
+      kicker: '미션 #3 · 팀 전체 사진',
+      title: '📸 미션 #3 · 팀 전체 사진',
+      mission: '미션 #3 · 팀 전체가 나오게 사진',
+      instruction: '우리 팀원 전원이 한 화면에 다 나오도록 단체 사진을 찍어 올려 주세요. (진행자 확인 후 점수 반영!)'
+    },
+    'M4W2V6': {
+      no: 4, emoji: '📖', kind: 'video', kindBadge: '🎥 동영상 인증',
+      kicker: '미션 #4 · 성경 구절 암송',
+      title: '📖 미션 #4 · 성경 구절 암송 (엡 4:15-16)',
+      mission: '미션 #4 · 성경 구절 외워서 말하기 (엡 4:15-16)',
+      verse: '에베소서 4:15-16',
+      instruction: '에베소서 4장 15~16절 말씀을 보지 않고 외워서 말하는 모습을 동영상으로 찍어 올려 주세요! (진행자 확인 후 점수 반영)'
+    },
+    'M5L8D4': {
+      no: 5, emoji: '📖', kind: 'video', kindBadge: '🎥 동영상 인증',
+      kicker: '미션 #5 · 성경 구절 암송',
+      title: '📖 미션 #5 · 성경 구절 암송 (고전 12:27, 엡 4:12)',
+      mission: '미션 #5 · 성경 구절 외워서 말하기 (고전 12:27, 엡 4:12)',
+      verse: '고린도전서 12:27 · 에베소서 4:12',
+      instruction: '고린도전서 12장 27절과 에베소서 4장 12절 말씀을 보지 않고 외워서 말하는 모습을 동영상으로 찍어 올려 주세요! (진행자 확인 후 점수 반영)'
+    }
+  };
+  var MISSION_CODES = Object.keys(MISSION_QRS);
   /* 📖 24개 성경 퀴즈 스팟 (spots.js) */
   var BIBLE_FLOORS = (Array.isArray(window.BIBLE_FLOORS) ? window.BIBLE_FLOORS : []).slice();
   var BIBLE_SPOTS = (Array.isArray(window.BIBLE_SPOTS) ? window.BIBLE_SPOTS : []).slice();
@@ -2110,7 +2212,7 @@ body.is-locked { overflow: hidden; }
     if (s && s.code) QUIZ_BY_CODE[String(s.code).toUpperCase()] = s;
   });
   var QUIZ_CODES = Object.keys(QUIZ_BY_CODE);
-  var KNOWN_CODES = HINT_CODES.concat([ESCAPE_CODE], TREASURE_CODES, BONUS_CODES, QUIZ_CODES);
+  var KNOWN_CODES = HINT_CODES.concat([ESCAPE_CODE], TREASURE_CODES, BONUS_CODES, MISSION_CODES, QUIZ_CODES);
   /* 🚪 팀별 최종 탈출 비밀번호 — 각 팀 4자리 자물쇠 숫자 (2026-12-31 확정) */
   var ESCAPE_PASSWORDS = { team1: '7342', team2: '3685', team3: '6419', team4: '4853', team5: '9127' };
   var ESCAPE_LEN = 4;   // 팀별 4자리 자물쇠 숫자
@@ -3630,6 +3732,12 @@ body.is-locked { overflow: hidden; }
       openBonusQr(code);
       return;
     }
+    if (MISSION_CODES.indexOf(code) >= 0) {
+      // 📸 미션 QR — 미션 안내 카드만 연다 (스캔만으로는 기록·전송 없음 · 버튼을 눌러야 업로드 모달)
+      renderMissionCard(code);
+      setSendStatus('', '');
+      return;
+    }
     if (TREASURE_CODES.indexOf(code) >= 0) {
       // ⏳ 보물 승인제 — 이미 pending/approved 인 요청이 있으면 중복 전송하지 않고 그 상태를 보여 줌
       var active = findActiveTreasureEvent(code);
@@ -3697,6 +3805,12 @@ body.is-locked { overflow: hidden; }
     if (BONUS_CODES.indexOf(code) >= 0) {
       // 이미 사용한 보충 QR 카드를 그대로 다시 보여 준다 (quota 재충전 없음)
       renderBonusQrCard(code, 'ok', '');
+      return true;
+    }
+    if (MISSION_CODES.indexOf(code) >= 0) {
+      // 복원은 카드만 다시 보여 준다 (전송·기록 없음)
+      renderMissionCard(code);
+      setSendStatus('', '');
       return true;
     }
     if (TREASURE_CODES.indexOf(code) >= 0) {
@@ -3910,6 +4024,34 @@ body.is-locked { overflow: hidden; }
     state.currentTreasureStatus = 'pending';
     resultCard.innerHTML = renderTreasureCard(code, 'pending');
     setSendStatus('', '⏳ 다시 승인을 요청했어요! 진행자가 확인하면 점수가 올라가요.');
+  }
+
+  /* 📸 미션 QR 카드 (M1Q4K8 · M2P7R3 · M3N5T9 · M4W2V6 · M5L8D4)
+     · 미션 제목 · 사진/동영상 인증 배지 · (구절 미션은) 성경 구절 · 구체적인 참가자 안내 문구
+     · '📸 이 미션 인증샷·동영상 올리기' 버튼(data-open-upload)을 누르면 업로드 모달이 그 미션 칩이 선택된 채로 열린다 */
+  function renderMissionCardHtml(code) {
+    var M = MISSION_QRS[code];
+    if (!M) return '';
+    var kindCls = M.kind === 'video' ? 'is-video' : 'is-photo';
+    return '<div class="card mission-qr-card ' + kindCls + '">' +
+      '<div class="card-head"><span class="qr-chip">QR #' + esc(code) + '</span><span class="mission-tag">📸 미션 인증</span></div>' +
+      '<p class="kicker">' + esc(M.kicker) + '</p>' +
+      '<div class="big-emoji" aria-hidden="true">' + M.emoji + '</div>' +
+      '<h2>' + esc(M.title) + '</h2>' +
+      '<div class="mission-kind-badge ' + kindCls + '">' + esc(M.kindBadge) + '</div>' +
+      (M.verse ? '<div class="mission-verse">📖 ' + esc(M.verse) + '</div>' : '') +
+      '<p class="mission-brief">' + esc(M.instruction) + '</p>' +
+      '<p class="note">사진·동영상은 진행자에게만 전송돼요. 아래 버튼을 누르면 이 미션이 미리 선택된 업로드 창이 열려요.</p>' +
+      '<button type="button" class="btn pink wide mission-upload-btn" data-open-upload="' + esc(M.mission) + '">📸 이 미션 인증샷·동영상 올리기</button>' +
+      '<span class="stamp">미션 인증</span>' +
+      '</div>';
+  }
+
+  function renderMissionCard(code) {
+    var html = renderMissionCardHtml(code);
+    if (!html) return false;
+    resultCard.innerHTML = html;
+    return true;
   }
 
   function renderUnknownCard(raw) {
