@@ -1840,17 +1840,17 @@ body.is-locked { overflow: hidden; }
   <section id="viewMap" class="tab-view" hidden>
     <div class="panel">
       <h2>🗺️ 보물 스팟 지도</h2>
-      <!-- 방탈출 탈출 전: 보물찾기 지도 잠금 -->
-      <div class="map-locked" id="mapLocked">
+      <!-- 방탈출 탈출 전: 보물찾기 지도 잠금 (MAP_ALWAYS_OPEN = true 이면 renderMap 이 hidden 처리) -->
+      <div class="map-locked" id="mapLocked" hidden>
         <div class="map-locked-icon" aria-hidden="true">🔒</div>
         <h3>🔒 보물찾기 지도 잠금</h3>
         <p>방탈출을 완료하고 탈출 인증 QR을 찍으면 B1~5F 보물찾기 지도가 열립니다!</p>
         <p class="map-locked-sub">먼저 방탈출을 풀고 탈출 인증 QR을 찍어 비밀번호를 입력해 주세요.</p>
       </div>
-      <div id="mapContent" hidden>
+      <div id="mapContent">
         <!-- 🗺️ 교회 보물찾기 지도 일러스트 (누르면 크게 보기) -->
         <button type="button" class="treasure-map-card" id="treasureMapBtn" aria-label="교회 보물찾기 지도 크게 보기">
-          <img src="assets/treasure-map.jpg" alt="교회 보물찾기 지도 · 총 20개 QR 스팟 (B1~5F)">
+          <img src="assets/treasure-map.jpg?v=20pins" alt="교회 보물찾기 지도 · 총 20개 QR 스팟 (B1~5F)">
           <span class="treasure-map-zoom" aria-hidden="true">🔍 눌러서 크게 보기</span>
         </button>
         <div class="floor-tabs" id="floorTabs" role="tablist" aria-label="층 선택"></div>
@@ -1993,7 +1993,7 @@ body.is-locked { overflow: hidden; }
   <button type="button" class="map-lightbox-close" id="mapLightboxClose" aria-label="지도 크게 보기 닫기">✕</button>
   <button type="button" class="map-lightbox-tool" id="mapZoomBtn" aria-pressed="false">🔍 더 크게</button>
   <div class="map-lightbox-scroll" id="mapLightboxScroll">
-    <img src="assets/treasure-map.jpg" alt="교회 보물찾기 지도 · 총 20개 QR 스팟 (B1~5F)">
+    <img src="assets/treasure-map.jpg?v=20pins" alt="교회 보물찾기 지도 · 총 20개 QR 스팟 (B1~5F)">
   </div>
   <p class="map-lightbox-note">🔍 더 크게 버튼으로 확대 · 스크롤해서 볼 수 있어요 · 바깥을 누르면 닫혀요</p>
 </div>
@@ -2195,6 +2195,10 @@ body.is-locked { overflow: hidden; }
   var HINT_CODES = ['H7K2M4', 'P3R8N6', 'K5N8T3'];   // 팀별 게임 1개(2자리) + 협동 ①·② (각 1자리) → 4자리 자물쇠
   var TREASURE_CODES = ['G4T7V9', 'Z8B3L5', 'C6J9D2'];
   var ESCAPE_CODE = 'X9Q5W2';
+  /* 🗺️ 보물지도 상시 오픈 스위치 — true 이면 방탈출 탈출(X9Q5W2)을 하지 않아도
+     🗺️ 지도 탭(5개 층 · 20핀 보물지도)과 20개 성경 퀴즈 스팟이 바로 열린다.
+     false 로 바꾸면 예전처럼 탈출 인증 후에만 해금된다. */
+  var MAP_ALWAYS_OPEN = true;
   /* 📸 미션 QR 5종 — QR을 찍으면 그 미션 카드가 열리고, '📸 이 미션 인증샷·동영상 올리기' 버튼으로
      업로드 모달에 그 미션이 미리 선택된 채로 열린다. (스캔만으로는 진행자에게 아무것도 전송하지 않음)
      · mission 값은 업로드 모달 미션 칩의 data-mission 값과 정확히 같아야 한다.
@@ -6096,6 +6100,7 @@ body.is-locked { overflow: hidden; }
   }
   // 🚪 방탈출 탈출(escape) 이벤트가 승인돼야 보물찾기 지도·성경 퀴즈가 해금된다 (관리자 수동 기록 포함)
   function isTreasureHuntUnlocked() {
+    if (MAP_ALWAYS_OPEN) return true;
     if (state.escapeUnlocked) return true;
     if (Array.isArray(state.teamEvents)) {
       for (var i = 0; i < state.teamEvents.length; i++) {
