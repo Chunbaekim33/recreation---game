@@ -1089,22 +1089,26 @@ h1 {
     team4: '역재생 발음 속 힌트',
     team5: '바닥에 있는 타일(맵) 안에 힌트'
   };
-  /* 🤝 협동 힌트 연결 — 받는 팀 ← 주는 팀 (손글씨 기획안 2026-12-31 기준 확정된 연결 · index.html COOP_HINTS 와 동일)
-     · 한 팀이 같은 협동 힌트로 두 팀에게 줄 수도 있다 (예: ✋ 손 → 👁️ 눈 · 🦶 발) */
+  /* 🤝 협동 힌트 연결 — 받는 팀 ← 주는 팀 (2026-12-31 최종 확정 10/10 · 미정 0개 · index.html COOP_HINTS 와 동일)
+     · 한 팀이 같은 협동 힌트로 여러 팀에게 줄 수 있다 (예: 👄 입 → 👁️ 눈 · 👂 귀 / ✋ 손 → 👁️ 눈 · 👂 귀 · 🦶 발)
+     · from === to 인 연결은 '팀 내 혼자(자체 퍼즐)' — 그 팀이 방 안에서 스스로 찾는 1자리 */
   var COOP_HINTS = {
     'P3R8N6': {
       no: 1, label: '협동 ①', slot: 3,
       links: [
         { from: 'team4', to: 'team1', text: '고요속의 외침 (영상 찍어서 보내야 함)' },
+        { from: 'team4', to: 'team2', text: '한 글자씩 동시에 말하기 (입 팀원들이 글자를 나눠 동시에 외쳐 녹음 → 귀 팀이 듣고 조합)' },
+        { from: 'team2', to: 'team3', text: '박수·신호 보내기 (손 팀이 보낸 신호를 귀 팀이 해석해서 알려 주기)' },
         { from: 'team5', to: 'team4', text: '발한테 행동 지시 (타일 밟아서 이동)' },
-        { from: 'team1', to: 'team5', text: '눈팀이 가지고 있는 경로 (맵에 표시된 : 팀문제 풀면 획득)' },
-        { from: 'team2', to: 'team3', text: '박수·신호 보내기 (손 팀이 보낸 신호를 귀 팀이 해석해서 알려 주기)' }
+        { from: 'team1', to: 'team5', text: '눈팀이 가지고 있는 경로 (맵에 표시된 : 팀문제 풀면 획득)' }
       ]
     },
     'K5N8T3': {
       no: 2, label: '협동 ②', slot: 4,
       links: [
         { from: 'team3', to: 'team1', text: '손모양 (수화) 해석' },
+        { from: 'team3', to: 'team2', text: '블라인드 박스 물건 소리 맞히기 (손 팀이 박스 안 물건을 톡톡·사각거리는 소리만 녹음해 보내면 → 귀 팀이 듣고 물건 맞히기)' },
+        { from: 'team3', to: 'team3', text: '스키테일 암호 (방 안 리본/종이띠와 맞는 지름의 기둥을 찾아 손으로 감아 숫자 읽기)' },
         { from: 'team2', to: 'team4', text: '모스부호 말하기 (귀팀이 해석)' },
         { from: 'team3', to: 'team5', text: '꼬인 색실/매듭 경로 (손으로 풀어 숫자·방향 알려 주기)' }
       ]
@@ -1119,6 +1123,18 @@ h1 {
     for (var i = 0; i < links.length; i++) { if (links[i].from === teamId) out.push(links[i]); }
     return out;
   }
+  /* 다른 팀에게 주는 연결만 (from === team, to !== team) */
+  function coopLinksGiven(code, teamId) {
+    var links = coopLinks(code), out = [];
+    for (var i = 0; i < links.length; i++) { if (links[i].from === teamId && links[i].to !== teamId) out.push(links[i]); }
+    return out;
+  }
+  /* 팀 내 혼자(자체 퍼즐) 연결 — 받는 팀도 주는 팀도 같은 팀 (from === to === team) */
+  function coopLinkOwn(code, teamId) {
+    var links = coopLinks(code);
+    for (var i = 0; i < links.length; i++) { if (links[i].to === teamId && links[i].from === teamId) return links[i]; }
+    return null;
+  }
   function coopLinkTo(code, teamId) {
     var links = coopLinks(code);
     for (var i = 0; i < links.length; i++) { if (links[i].to === teamId) return links[i]; }
@@ -1127,27 +1143,32 @@ h1 {
   /* 🧩 팀별 힌트 전달 대상 — #1 팀별 게임(내 방 1·2번째) · 협동 ①·② 는 확정된 연결에서 찾고, 없으면 ''(미정) */
   function hintTargetTeamId(code, teamId) {
     if (code === 'H7K2M4') return teamId;
-    var links = coopLinksFrom(code, teamId);
+    var links = coopLinksGiven(code, teamId);
     return links.length ? links[0].to : '';
   }
   function hintTargetText(code, teamId) {
     if (code === 'H7K2M4') return '팀별 게임 · ' + (TEAM_GAMES[teamId] || '') + ' (2자리 · 1·2번째)';
     var C = COOP_HINTS[code];
     var label = C ? C.label : '협동';
-    var links = coopLinksFrom(code, teamId);
+    var links = coopLinksGiven(code, teamId);
+    var own = coopLinkOwn(code, teamId);
+    var recv = coopLinkTo(code, teamId);
+    var ownTail = own ? ' · 팀 내 혼자(자체 퍼즐): ' + own.text : '';
+    var recvTail = (recv && recv.from !== teamId) ? ' · 📥 우리 팀 몫 ' + (TEAMS[recv.from] || '팀') + ' 팀(' + recv.text + ')' : '';
     if (!links.length) {
-      var recv = coopLinkTo(code, teamId);
+      if (own) return label + ' · 팀 내 혼자(자체 퍼즐) → ' + (TEAMS[teamId] || '팀') + ' 팀 4번째 자리 · ' + own.text;
       if (recv) return label + ' · ' + (TEAMS[recv.from] || '팀') + ' 팀에게 받기 (' + recv.text + ')';
       return label + ' · ' + HINT_PENDING;
     }
-    if (links.length === 1) return label + ' → ' + (TEAMS[links[0].to] || '팀') + ' 팀에게 전달 · ' + links[0].text;
-    return label + ' → ' + links.map(function (l) { return (TEAMS[l.to] || '팀') + ' 팀(' + l.text + ')'; }).join(' · ');
+    if (links.length === 1) return label + ' → ' + (TEAMS[links[0].to] || '팀') + ' 팀에게 전달 · ' + links[0].text + ownTail + recvTail;
+    return label + ' → ' + links.map(function (l) { return (TEAMS[l.to] || '팀') + ' 팀(' + l.text + ')'; }).join(' · ') + ownTail + recvTail;
   }
   /* 🧩 협동 힌트 연결표 (받는 팀 기준 · 관리자 참고용) — COOP_HINTS 에서 그대로 생성 */
   function hintMapHtml() {
     function cell(code, teamId) {
       var link = coopLinkTo(code, teamId);
       if (!link) return '<td class="is-pending">' + esc(HINT_PENDING) + '</td>';
+      if (link.from === link.to) return '<td><b>' + esc(TEAMS[link.from] || '팀') + ' (팀 내 혼자)</b> ← ' + esc(link.text) + '</td>';
       return '<td><b>' + esc(TEAMS[link.from] || '팀') + '</b> ← ' + esc(link.text) + '</td>';
     }
     var rows = TEAM_IDS.map(function (id) {
@@ -3434,7 +3455,7 @@ h1 {
       ['P3R8N6', 'K5N8T3'].forEach(function (code) {
         TEAM_IDS.forEach(function (id) { if (!coopLinkTo(code, id)) missing++; });
       });
-      cnt.textContent = '확정 ' + (total - missing) + ' / ' + total + ' · 미정 ' + missing + '개 (추후 확정)';
+      cnt.textContent = '확정 ' + (total - missing) + ' / ' + total + ' · 미정 ' + missing + '개' + (missing === 0 ? ' (모든 연결 확정)' : ' (추후 확정)');
     }
   })();
 

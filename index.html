@@ -569,6 +569,8 @@ h1 {
   font-weight: 800;
   vertical-align: middle;
 }
+.hr-concept.hr-own .hr-concept-tag { background: #2f6b4f; }
+.hr-concept.hr-recv .hr-concept-tag { background: #2e5a8a; }
 .hr-give-note { margin: 6px 0 0; text-align: center; font-size: 12px; font-weight: 800; color: #6b5121; line-height: 1.4; word-break: keep-all; }
 
 /* 4자리 자물쇠 구성 — 이 힌트가 채우는 자리 강조 ([1·2] 팀별 게임 2자리 · [3] 협동 ① · [4] 협동 ②) */
@@ -2146,9 +2148,10 @@ body.is-locked { overflow: hidden; }
      《ONE BODY》 — 각 지체가 되어 협동으로 '예수' 아래 모임을 기억하라
      방탈출 (최대 30분) · 총 문제 3개 — 팀별 1개 + 협동 2개
      · #1 H7K2M4 : 팀별 게임 (팀마다 2자리)          → 내 방 4자리 자물쇠의 1·2번째 숫자
-     · 협동 ① P3R8N6 : 받는 팀에 1자리 (확정 연결만) → 받는 팀 4자리 자물쇠의 3번째 숫자
-     · 협동 ② K5N8T3 : 받는 팀에 1자리 (확정 연결만) → 받는 팀 4자리 자물쇠의 4번째 숫자
-     손글씨 기획안에 아직 없는 연결은 '미정 (추후 확정)'으로 표시하고, 정해지면 COOP_HINTS 의 links 에 한 줄씩 추가하면 돼요.
+     · 협동 ① P3R8N6 : 받는 팀에 1자리 → 받는 팀 4자리 자물쇠의 3번째 숫자
+     · 협동 ② K5N8T3 : 받는 팀에 1자리 → 받는 팀 4자리 자물쇠의 4번째 숫자
+     5개 팀 × 협동 ①·② = 10칸 모두 확정 (2026-12-31 최종 · 미정 0개).
+     '미정 (추후 확정)' 문구는 알 수 없는 팀 id 를 위한 안전 장치로만 남겨 둔다.
      실제 문제·정답과 자물쇠 숫자는 아직 확정 전이라 지령 정답은 기존 임시 값
      (1234 · 2345 · 3456)을 그대로 쓰고, 화면에는 임시 상태라고 표시해요. ───── */
   var THEME_SUBTITLE = "<One Body> - 각 지체가 되어 협동으로 '예수' 아래 모임을 기억하라";
@@ -2163,23 +2166,26 @@ body.is-locked { overflow: hidden; }
     team4: '역재생 발음 속 힌트',
     team5: '바닥에 있는 타일(맵) 안에 힌트'
   };
-  /* 🤝 협동 힌트 연결 — 받는 팀 ← 주는 팀 (손글씨 기획안에서 확정된 연결만 적어 둔다)
-     · 한 팀이 같은 협동 힌트로 두 팀에게 줄 수도 있다 (예: ✋ 손 → 👁️ 눈 · 🦶 발)
-     · 받는 팀은 정해졌는데 주는 팀이 아직 없는 칸은 '미정 (추후 확정)' 으로 남는다 */
+  /* 🤝 협동 힌트 연결 — 받는 팀 ← 주는 팀 (2026-12-31 최종 확정 10/10 · 미정 0개)
+     · 한 팀이 같은 협동 힌트로 여러 팀에게 줄 수 있다 (예: 👄 입 → 👁️ 눈 · 👂 귀 / ✋ 손 → 👁️ 눈 · 👂 귀 · 🦶 발)
+     · from === to 인 연결은 '팀 내 혼자(자체 퍼즐)' — 다른 팀이 주는 게 아니라 그 팀이 방 안에서 스스로 찾는 1자리 */
   var COOP_HINTS = {
     'P3R8N6': {
       no: 1, label: '협동 ①', slot: 3, slotLabel: '3번째 숫자',
       links: [
         { from: 'team4', to: 'team1', text: '고요속의 외침 (영상 찍어서 보내야 함)' },
+        { from: 'team4', to: 'team2', text: '한 글자씩 동시에 말하기 (입 팀원들이 글자를 나눠 동시에 외쳐 녹음 → 귀 팀이 듣고 조합)' },
+        { from: 'team2', to: 'team3', text: '박수·신호 보내기 (손 팀이 보낸 신호를 귀 팀이 해석해서 알려 주기)' },
         { from: 'team5', to: 'team4', text: '발한테 행동 지시 (타일 밟아서 이동)' },
-        { from: 'team1', to: 'team5', text: '눈팀이 가지고 있는 경로 (맵에 표시된 : 팀문제 풀면 획득)' },
-        { from: 'team2', to: 'team3', text: '박수·신호 보내기 (손 팀이 보낸 신호를 귀 팀이 해석해서 알려 주기)' }
+        { from: 'team1', to: 'team5', text: '눈팀이 가지고 있는 경로 (맵에 표시된 : 팀문제 풀면 획득)' }
       ]
     },
     'K5N8T3': {
       no: 2, label: '협동 ②', slot: 4, slotLabel: '4번째 숫자',
       links: [
         { from: 'team3', to: 'team1', text: '손모양 (수화) 해석' },
+        { from: 'team3', to: 'team2', text: '블라인드 박스 물건 소리 맞히기 (손 팀이 박스 안 물건을 톡톡·사각거리는 소리만 녹음해 보내면 → 귀 팀이 듣고 물건 맞히기)' },
+        { from: 'team3', to: 'team3', text: '스키테일 암호 (방 안 리본/종이띠와 맞는 지름의 기둥을 찾아 손으로 감아 숫자 읽기)' },
         { from: 'team2', to: 'team4', text: '모스부호 말하기 (귀팀이 해석)' },
         { from: 'team3', to: 'team5', text: '꼬인 색실/매듭 경로 (손으로 풀어 숫자·방향 알려 주기)' }
       ]
@@ -2194,6 +2200,18 @@ body.is-locked { overflow: hidden; }
     for (var i = 0; i < links.length; i++) { if (links[i].from === teamId) out.push(links[i]); }
     return out;
   }
+  /* 다른 팀에게 주는 연결만 (from === team, to !== team) */
+  function coopLinksGiven(code, teamId) {
+    var links = coopLinks(code), out = [];
+    for (var i = 0; i < links.length; i++) { if (links[i].from === teamId && links[i].to !== teamId) out.push(links[i]); }
+    return out;
+  }
+  /* 팀 내 혼자(자체 퍼즐) 연결 — 받는 팀도 주는 팀도 같은 팀 (from === to === team) */
+  function coopLinkOwn(code, teamId) {
+    var links = coopLinks(code);
+    for (var i = 0; i < links.length; i++) { if (links[i].to === teamId && links[i].from === teamId) return links[i]; }
+    return null;
+  }
   function coopLinkTo(code, teamId) {
     var links = coopLinks(code);
     for (var i = 0; i < links.length; i++) { if (links[i].to === teamId) return links[i]; }
@@ -2201,8 +2219,12 @@ body.is-locked { overflow: hidden; }
   }
   /* hintGuide(code, teamId) — code 를 찍은 팀 기준 안내 정보.
      · role 'coop'      : 이 팀이 주는 협동 힌트 (targets 에 받는 팀·문제가 1개 이상)
-     · role 'coop-recv' : 이 팀은 받는 팀 (주는 팀과 문제만 안내, 지령 풀이 없음)
-     · pending:true     : 주는 연결도 받는 연결도 아직 없음 → '미정 (추후 확정)' 안내 카드 */
+     · role 'coop-own'  : 팀 안에서 혼자 푸는 협동 힌트 (from === to === 이 팀, 예: ✋ 손 K5N8T3 스키테일 암호)
+     · role 'coop-recv' : 받기만 하는 팀 (주는 팀과 문제만 안내, 지령 풀이 없음)
+     · own              : role 'coop' 이면서 팀 내 혼자 퍼즐도 같이 있을 때 { team, name, text }
+     · recv             : role 'coop' 이면서 같은 코드를 다른 팀에게 받기도 할 때 { team, name, text }
+                          (10/10 확정으로 한 코드에서 주기와 받기를 같이 하는 팀이 생김)
+     · pending:true     : 주는 연결도 받는 연결도 없음(알 수 없는 팀 id) → '미정 (추후 확정)' 안내 카드 */
   function hintGuide(code, teamId) {
     var team = teamId || state.team || '';
     var fromName = TEAMS[team] || '우리 팀';
@@ -2216,7 +2238,14 @@ body.is-locked { overflow: hidden; }
     }
     var C = COOP_HINTS[code];
     if (!C) return null;
-    var mine = coopLinksFrom(code, team);
+    var ownLink = coopLinkOwn(code, team);
+    var own = ownLink ? { team: team, name: fromName, text: ownLink.text } : null;
+    var recvLink = null, allLinks = coopLinks(code);
+    for (var ri = 0; ri < allLinks.length; ri++) {
+      if (allLinks[ri].to === team && allLinks[ri].from !== team) { recvLink = allLinks[ri]; break; }
+    }
+    var recvGot = recvLink ? { team: recvLink.from, name: TEAMS[recvLink.from] || '주는 팀', text: recvLink.text } : null;
+    var mine = coopLinksGiven(code, team);
     if (mine.length) {
       var targets = mine.map(function (l) {
         return { team: l.to, name: TEAMS[l.to] || '받는 팀', text: l.text };
@@ -2224,11 +2253,23 @@ body.is-locked { overflow: hidden; }
       var toNames = targets.map(function (t) { return t.name; });
       return {
         role: 'coop', pending: false, code: code, coopNo: C.no, coopLabel: C.label,
-        roleIcon: '🤝', roleLabel: C.label + ' · 받는 팀에게 주기',
+        roleIcon: '🤝', roleLabel: C.label + (own ? ' · 팀 내 혼자 + 받는 팀에게 주기' : ' · 받는 팀에게 주기'),
         pos: C.slot, posLabel: C.slotLabel + ' (1자리)',
         fromTeam: team, toTeam: targets[0].team, toTeams: targets.map(function (t) { return t.team; }),
         toNames: toNames, toName: toNames.join(' · '), targets: targets,
+        own: own, ownText: own ? own.text : '', ownName: own ? own.name : '',
+        recv: recvGot, recvName: recvGot ? recvGot.name : '', recvText: recvGot ? recvGot.text : '',
         concept: targets[0].text, text: (targets.length === 1 ? targets[0].text : targets.map(function (t) { return t.text; }).join(' / ')), arrow: '🤝'
+      };
+    }
+    if (own) {
+      return {
+        role: 'coop-own', pending: false, code: code, coopNo: C.no, coopLabel: C.label,
+        roleIcon: '🤲', roleLabel: C.label + ' · 팀 내 혼자 (자체 퍼즐)',
+        pos: C.slot, posLabel: C.slotLabel + ' (1자리)',
+        fromTeam: team, toTeam: team, toTeams: [team], toNames: [fromName], toName: fromName, targets: [],
+        own: own, ownText: own.text, ownName: fromName,
+        concept: own.text, text: own.text, arrow: '🤲'
       };
     }
     var recv = coopLinkTo(code, team);
@@ -2239,6 +2280,8 @@ body.is-locked { overflow: hidden; }
         pos: C.slot, posLabel: C.slotLabel + ' (1자리)',
         fromTeam: team, giverTeam: recv.from, giverName: TEAMS[recv.from] || '주는 팀',
         toTeam: team, toTeams: [team], toNames: [fromName], toName: fromName, targets: [],
+        own: null, ownText: '', ownName: '',
+        recv: recvGot, recvName: recvGot ? recvGot.name : '', recvText: recvGot ? recvGot.text : '',
         concept: recv.text, text: recv.text, arrow: '📥'
       };
     }
@@ -2247,6 +2290,7 @@ body.is-locked { overflow: hidden; }
       roleIcon: '❓', roleLabel: C.label + ' · ' + HINT_PENDING,
       pos: C.slot, posLabel: C.slotLabel + ' (1자리)',
       fromTeam: team, toTeam: '', toTeams: [], toNames: [], toName: '', targets: [],
+      own: null, ownText: '', ownName: '', recv: null, recvName: '', recvText: '',
       concept: HINT_PENDING, text: HINT_PENDING, arrow: '❓'
     };
   }
@@ -2254,7 +2298,11 @@ body.is-locked { overflow: hidden; }
     if (!G || G.role === 'solo') return '';
     if (G.pending) return '아직 정해지지 않았어요 · 진행자에게 확인하거나 추후 확정 안내를 기다려 주세요.';
     if (G.role === 'coop-recv') return G.giverName + ' 팀이 ' + G.coopLabel + ' 단서를 보내 줘요 · 우리 팀 4자리 자물쇠의 ' + G.posLabel;
-    return G.coopLabel + ' 단서를 ' + G.toName + ' 팀에게 전달 · ' + G.toName + ' 팀 4자리 자물쇠의 ' + G.posLabel;
+    if (G.role === 'coop-own') return '팀 안에서 혼자 푸는 ' + G.coopLabel + ' 단서예요 · 우리 팀 4자리 자물쇠의 ' + G.posLabel;
+    var note = G.coopLabel + ' 단서를 ' + G.toName + ' 팀에게 전달 · ' + G.toName + ' 팀 4자리 자물쇠의 ' + G.posLabel;
+    if (G.own) note += ' · 그리고 우리 팀 4자리 자물쇠의 ' + G.posLabel + '는 팀 내 혼자 「' + G.own.text + '」로 찾아요';
+    if (G.recv) note += ' · 우리 팀 4자리 자물쇠의 ' + G.posLabel + '는 ' + G.recv.name + ' 팀이 「' + G.recv.text + '」로 알려 줘요';
+    return note;
   }
   /* 특정 팀의 4자리 자물쇠 구성 — [1·2] 내 팀 팀별 게임(2자리) · [3] 협동 ① · [4] 협동 ② */
   function lock4Html(teamId, highlightPos) {
@@ -2265,8 +2313,8 @@ body.is-locked { overflow: hidden; }
     var rows = [
       { pos: 1, posText: '1번째', who: '팀별 게임', sub: '내 팀 · 2자리' },
       { pos: 2, posText: '2번째', who: '팀별 게임', sub: '내 팀 · 2자리' },
-      { pos: 3, posText: '3번째', who: l1 ? (TEAMS[l1.from] || '팀') : '미정', sub: l1 ? '협동 ① 전달' : '협동 ① 미정' },
-      { pos: 4, posText: '4번째', who: l2 ? (TEAMS[l2.from] || '팀') : '미정', sub: l2 ? '협동 ② 전달' : '협동 ② 미정' }
+      { pos: 3, posText: '3번째', who: l1 ? (TEAMS[l1.from] || '팀') : '미정', sub: l1 ? (l1.from === teamId ? '협동 ① · 팀 내 혼자' : '협동 ① 전달') : '협동 ① 미정' },
+      { pos: 4, posText: '4번째', who: l2 ? (TEAMS[l2.from] || '팀') : '미정', sub: l2 ? (l2.from === teamId ? '협동 ② · 팀 내 혼자' : '협동 ② 전달') : '협동 ② 미정' }
     ];
     var cells = rows.map(function (r) {
       var on = hl.indexOf(r.pos) >= 0;
@@ -2315,6 +2363,17 @@ body.is-locked { overflow: hidden; }
         '<p class="hr-give-note">' + esc(hintGiveNote(G)) + '</p>' +
         '</div>';
     }
+    if (G.role === 'coop-own') {
+      return '<div class="hint-route is-own">' +
+        '<div class="hr-row">' +
+          '<span class="hr-chip hr-team">' + esc(G.toName) + ' 팀</span>' +
+          '<span class="hr-arrow">🤲</span>' +
+          '<span class="hr-chip hr-pos">팀 내 혼자 · 4자리 자물쇠 ' + esc(G.posLabel) + '</span>' +
+        '</div>' +
+        '<p class="hr-concept hr-own"><span class="hr-concept-tag">팀 내 혼자 (자체 퍼즐)</span> ' + esc(G.text) + '</p>' +
+        '<p class="hr-give-note">' + esc(hintGiveNote(G)) + '</p>' +
+        '</div>';
+    }
     var targets = G.targets || [];
     var multi = targets.length > 1;
     var chips = targets.map(function (t) {
@@ -2324,12 +2383,18 @@ body.is-locked { overflow: hidden; }
       var tag = multi ? ('→ ' + t.name + ' 팀') : G.coopLabel;
       return '<p class="hr-concept"><span class="hr-concept-tag">' + esc(tag) + '</span> ' + esc(t.text) + '</p>';
     }).join('');
+    var ownConcept = G.own
+      ? '<p class="hr-concept hr-own"><span class="hr-concept-tag">팀 내 혼자 · 우리 4자리 자물쇠 ' + esc(G.posLabel) + '</span> ' + esc(G.own.text) + '</p>'
+      : '';
+    var recvConcept = G.recv
+      ? '<p class="hr-concept hr-recv"><span class="hr-concept-tag">📥 우리 팀 몫 · ' + esc(G.posLabel) + '</span> ' + esc(G.recv.name) + ' 팀이 「' + esc(G.recv.text) + '」를 알려 줘요</p>'
+      : '';
     return '<div class="hint-route is-give">' +
       '<div class="hr-row">' +
         '<span class="hr-chip hr-team">' + esc(TEAMS[G.fromTeam] || '우리 팀') + '</span>' +
         '<span class="hr-arrow">' + G.arrow + '</span>' +
         chips +
-      '</div>' + concepts +
+      '</div>' + concepts + ownConcept + recvConcept +
       '<p class="hr-give-note">' + esc(hintGiveNote(G)) + '</p>' +
       '</div>';
   }
@@ -2358,7 +2423,8 @@ body.is-locked { overflow: hidden; }
     if (!G) return '방탈출 힌트';
     if (G.pending) return G.coopLabel + ' · ' + HINT_PENDING;
     if (G.role === 'coop-recv') return G.coopLabel + ' · ' + G.giverName + ' 팀이 주는 힌트';
-    return G.coopLabel + ' · ' + G.toName + ' 팀에게 주는 힌트';
+    if (G.role === 'coop-own') return G.coopLabel + ' · 팀 내 혼자 (자체 퍼즐)';
+    return G.coopLabel + ' · ' + G.toName + ' 팀에게 주는 힌트' + (G.own ? ' + 팀 내 혼자' : '');
   }
   function hintMissionText(code, teamId) {
     var team = teamId || state.team || '';
@@ -2368,11 +2434,17 @@ body.is-locked { overflow: hidden; }
     var G = hintGuide(code, team);
     if (!G || G.pending) return HINT_PENDING;
     if (G.role === 'coop-recv') return G.giverName + ' 팀이 이 단서를 보내 줘요 · 지령은 ' + G.giverName + ' 팀이 풀어요.';
+    if (G.role === 'coop-own') return '팀 안에서 혼자 하는 「' + G.text + '」 단서를 여는 지령의 정답은?';
     var targets = G.targets || [];
+    var q;
     if (targets.length > 1) {
-      return targets.map(function (t) { return t.name + ' 팀 「' + t.text + '」'; }).join(' · ') + ' 단서를 여는 지령의 정답은?';
+      q = targets.map(function (t) { return t.name + ' 팀 「' + t.text + '」'; }).join(' · ') + ' 단서를 여는 지령의 정답은?';
+    } else {
+      q = G.toName + ' 팀에게 전달할 「' + G.text + '」 단서를 여는 지령의 정답은?';
     }
-    return G.toName + ' 팀에게 전달할 「' + G.text + '」 단서를 여는 지령의 정답은?';
+    if (G.own) q += ' (같은 QR로 우리 팀 ' + G.posLabel + ' 「' + G.own.text + '」도 함께 열려요.)';
+    if (G.recv) q += ' (우리 팀 ' + G.posLabel + '는 ' + G.recv.name + ' 팀이 「' + G.recv.text + '」로 알려 줘요.)';
+    return q;
   }
   function hintTip(code, teamId) {
     var team = teamId || state.team || '';
@@ -2383,7 +2455,11 @@ body.is-locked { overflow: hidden; }
     if (!G) return '';
     if (G.pending) return '이 팀의 ' + G.coopLabel + ' 힌트 연결은 아직 정해지지 않았어요. 진행자에게 확인하거나 추후 확정 안내를 기다려 주세요.';
     if (G.role === 'coop-recv') return G.giverName + ' 팀이 알려 주는 단서예요. 받은 1자리 숫자를 우리 팀 4자리 자물쇠의 ' + G.posLabel + '에 넣으세요!';
-    return '이 단서는 ' + G.toName + ' 팀에게 전달해요. ' + G.toName + ' 팀 4자리 자물쇠의 ' + G.posLabel + '가 돼요!';
+    if (G.role === 'coop-own') return '팀 안에서 혼자 푸는 단서예요. 찾은 1자리 숫자를 우리 팀 4자리 자물쇠의 ' + G.posLabel + '에 넣으세요!';
+    var tip = '이 단서는 ' + G.toName + ' 팀에게 전달해요. ' + G.toName + ' 팀 4자리 자물쇠의 ' + G.posLabel + '가 돼요!';
+    if (G.own) tip += ' 그리고 우리 팀 ' + G.posLabel + '는 팀 안에서 혼자 「' + G.own.text + '」로 찾아요!';
+    if (G.recv) tip += ' 우리 팀 ' + G.posLabel + '는 ' + G.recv.name + ' 팀이 「' + G.recv.text + '」로 알려 줘요!';
+    return tip;
   }
   function hintLabel(code, teamId) {
     if (code === 'H7K2M4') return '🔐 팀별 게임 · ' + (TEAM_GAMES[teamId || state.team || ''] || '') + ' (2자리)';
@@ -2391,7 +2467,10 @@ body.is-locked { overflow: hidden; }
     if (!G) return '🔐 방탈출 힌트';
     if (G.pending) return '🔐 ' + G.coopLabel + ' · ' + HINT_PENDING;
     if (G.role === 'coop-recv') return '🔐 ' + G.coopLabel + ' · ' + G.giverName + ' 팀에게 받기 (' + G.text + ')';
-    return '🔐 ' + G.coopLabel + ' · ' + G.toName + ' 팀에게 주기 (' + G.text + ')';
+    if (G.role === 'coop-own') return '🔐 ' + G.coopLabel + ' · 팀 내 혼자 (' + G.text + ')';
+    var lbl = '🔐 ' + G.coopLabel + ' · ' + G.toName + ' 팀에게 주기 (' + G.text + ')';
+    if (G.own) lbl += ' + 팀 내 혼자 (' + G.own.text + ')';
+    return lbl;
   }
 
   /* ───── 보물찾기 점수 데이터 (코드 G4T7V9 · Z8B3L5 · C6J9D2) ───── */
@@ -3854,8 +3933,11 @@ body.is-locked { overflow: hidden; }
       ? hintTip(code, state.team)
       : (G.role === 'solo'
           ? '우리 팀 4자리 자물쇠의 1·2번째 숫자(2자리)를 찾는 팀별 게임이에요.'
-          : G.toName + ' 팀에게 전달하는 ' + G.coopLabel + ' 힌트예요. ' + G.toName + ' 팀 자물쇠의 ' + G.posLabel + ' 단서가 돼요.');
+          : (G.role === 'coop-own'
+              ? '팀 안에서 혼자 푸는 ' + G.coopLabel + ' 퍼즐이에요. 찾은 1자리 숫자가 우리 팀 4자리 자물쇠의 ' + G.posLabel + ' 단서가 돼요.'
+              : G.toName + ' 팀에게 전달하는 ' + G.coopLabel + ' 힌트예요. ' + G.toName + ' 팀 자물쇠의 ' + G.posLabel + ' 단서가 돼요.' + (G.own ? ' · 그리고 우리 팀 ' + G.posLabel + '는 팀 내 혼자 「' + G.own.text + '」로 찾아요.' : '') + (G.recv ? ' · 우리 팀 ' + G.posLabel + '는 ' + G.recv.name + ' 팀이 「' + G.recv.text + '」로 알려 줘요.' : '')));
     var locksHtml = targetTeams.map(function (t) { return lock4Html(t, G ? G.pos : 0); }).join('');
+    if (G && (G.own || G.recv) && G.role !== 'coop-own') locksHtml += lock4Html(G.fromTeam, G.pos);
     return '<div class="card hint-card">' +
       '<div class="card-head"><span class="qr-chip">QR #' + esc(code) + '</span><span class="dept-tag">' + esc(G ? G.roleIcon + ' ' + G.roleLabel : H.tag) + '</span></div>' +
       (opts.unlocked ? '<div class="unlock-banner">🔓 힌트 해금!</div>' : '') +
