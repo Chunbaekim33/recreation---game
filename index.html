@@ -2276,21 +2276,21 @@ body.is-locked { overflow: hidden; }
     'P3R8N6': {
       no: 1, label: '협동 ①', slot: 3, slotLabel: '3번째 숫자',
       links: [
-        { from: 'team4', to: 'team1', text: '고요속의 외침 (영상 찍어서 보내야 함)' },
-        { from: 'team4', to: 'team2', text: '한 글자씩 동시에 말하기 (입 팀원들이 글자를 나눠 동시에 외쳐 녹음 → 귀 팀이 듣고 조합)' },
-        { from: 'team2', to: 'team3', text: '박수·신호 보내기 (손 팀이 보낸 신호를 귀 팀이 해석해서 알려 주기)' },
-        { from: 'team5', to: 'team4', text: '발한테 행동 지시 (타일 밟아서 이동)' },
-        { from: 'team1', to: 'team5', text: '눈팀이 가지고 있는 경로 (맵에 표시된 : 팀문제 풀면 획득)' }
+        { from: 'team4', to: 'team1', text: '고요속의 외침 (입모양만으로 문장 영상을 찍어 눈 팀에게 보내기)' },
+        { from: 'team4', to: 'team2', text: '한 글자씩 동시에 말하기 (입 팀원들이 글자 쪽지를 나눠 동시에 외쳐 녹음/영상 전송 → 귀 팀이 조합)' },
+        { from: 'team2', to: 'team3', text: '박수·신호 해석 (손 팀이 보낸 쾅/짝 박수 신호를 귀 팀이 숫자로 해석해 알려 주기)' },
+        { from: 'team5', to: 'team4', text: '전화번호 패드 5문장 퀴즈 (입 팀의 5문장 지시대로 바닥 타일을 밟아 도착 숫자 알려 주기)' },
+        { from: 'team1', to: 'team5', text: '4색 화살표 암호 10개 (눈 팀의 4색 화살표 카드와 색 규칙표를 발 팀에게 사진으로 보내기)' }
       ]
     },
     'K5N8T3': {
       no: 2, label: '협동 ②', slot: 4, slotLabel: '4번째 숫자',
       links: [
-        { from: 'team3', to: 'team1', text: '손모양 (수화) 해석' },
+        { from: 'team3', to: 'team1', text: '손모양(수화) 해석 (손 팀이 수화 동작을 사진으로 찍어 눈 팀에게 보내기)' },
         { from: 'team3', to: 'team2', text: '블라인드 박스 물건 소리 맞히기 (손 팀이 박스 안 물건을 톡톡·사각거리는 소리만 녹음해 보내면 → 귀 팀이 듣고 물건 맞히기)' },
-        { from: 'team3', to: 'team3', text: '스키테일 암호 (방 안 리본/종이띠와 맞는 지름의 기둥을 찾아 손으로 감아 숫자 읽기)' },
-        { from: 'team2', to: 'team4', text: '모스부호 말하기 (귀팀이 해석)' },
-        { from: 'team3', to: 'team5', text: '꼬인 색실/매듭 경로 (손으로 풀어 숫자·방향 알려 주기)' }
+        { from: 'team3', to: 'team3', text: '스키테일 암호 (팀 내 혼자: 방 안 종이띠와 맞는 지름의 기둥을 찾아 감아 숫자 읽기)' },
+        { from: 'team2', to: 'team4', text: '모스부호 해석 (입 팀이 입으로 소리 내어 보낸 모스부호를 귀 팀이 숫자로 해석해 알려 주기)' },
+        { from: 'team3', to: 'team5', text: '꼬인 색실/매듭 경로 (손 팀이 안내한 색실 개수를 계산해 발 팀에게 알려 주기)' }
       ]
     }
   };
@@ -6350,7 +6350,7 @@ body.is-locked { overflow: hidden; }
 
   /* ══════════════════════════════════════════════════════════════════════
      🎥 동영상 첨부 (팀 간 1:1 교신) — 약 10~15초 권장 · 최대 25MB
-     · 협동 힌트 「고요속의 외침(영상 찍어서 보내야 함)」을 앱 안에서 바로 주고받는다
+     · 협동 힌트 「고요속의 외침 (입모양만으로 문장 영상을 찍어 눈 팀에게 보내기)」을 앱 안에서 바로 주고받는다
      · 사진과 같이 Apps Script msgSend(msgType:'video') → 드라이브 폴더 저장 → chatMedia 로 재생
      · 용량 초과·실패 시에는 팀 간 소통권을 차감하지 않는다
      ══════════════════════════════════════════════════════════════════════ */
@@ -6867,7 +6867,7 @@ body.is-locked { overflow: hidden; }
     chatPhotoInput.value = '';
     if (f) sendChatPhoto(f);
   });
-  /* 🎥 동영상 첨부 — 협동 힌트 「고요속의 외침(영상 찍어서 보내야 함)」 같은 팀 간 영상 전달용 */
+  /* 🎥 동영상 첨부 — 협동 힌트 「고요속의 외침 (입모양만으로 문장 영상을 찍어 눈 팀에게 보내기)」 같은 팀 간 영상 전달용 */
   if (chatVideoBtn) chatVideoBtn.addEventListener('click', function () {
     if (!state.team) return;
     if ((msgState.channel || 'admin') === 'admin') {
