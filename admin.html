@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b0819">
 <title>ONE BODY · 실시간 현황판 (진행자)</title>
-<meta name="description" content="청년부·중고등부 합동 레크레이션 — 팀별 점수·힌트·탈출·보물 실시간 현황판">
+<meta name="description" content="청년부·중고등부 합동 레크레이션 — 팀별 점수·성경 퀴즈 24·보물 실시간 현황판">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -773,6 +773,9 @@ h1 {
 .hint-map-theme { margin: 0 0 4px; font-family: var(--font-display); font-size: 18px; color: var(--amber); word-break: keep-all; }
 .hint-map-meta { margin: 0 0 10px; font-size: 12px; line-height: 1.55; color: var(--muted); }
 .hint-map-meta b { color: var(--text); }
+.hint-map-notice { margin: 0 0 10px; padding: 9px 11px; border-radius: 12px; border: 1.5px solid rgba(255, 200, 87, .6); background: rgba(255, 200, 87, .1); color: #ffe6b0; font-size: 12.5px; line-height: 1.55; word-break: keep-all; }
+.hint-map-notice b { color: var(--amber); }
+.hint-map-old { opacity: .8; }
 .hint-map-table { width: 100%; border-collapse: collapse; font-size: 12px; line-height: 1.45; }
 .hint-map-table th, .hint-map-table td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
 .hint-map-table th { color: var(--amber); font-weight: 800; background: rgba(255, 255, 255, .04); white-space: nowrap; }
@@ -846,7 +849,7 @@ h1 {
   <section class="stats-row" aria-label="전체 요약">
     <div class="stat"><span>참여 팀</span><strong id="statTeams">0 / 5</strong></div>
     <div class="stat"><span>찾은 보물</span><strong id="statTreasures">0개</strong></div>
-    <div class="stat"><span>탈출 성공 팀</span><strong id="statEscaped">0 / 5</strong></div>
+    <div class="stat"><span>24문제 완주 팀</span><strong id="statEscaped">0 / 5</strong></div>
     <div class="stat"><span>마지막 스캔</span><strong id="statLast">—</strong></div>
   </section>
 
@@ -914,6 +917,7 @@ h1 {
       <h2>🧩 방탈출 구성 · 협동 힌트 연결표</h2>
       <span class="count" id="hintMapCount"></span>
     </div>
+    <p class="hint-map-notice">🔁 <b>2026-12-31 변경:</b> 이미 인쇄한 방탈출 QR 4종(<code>H7K2M4</code> · <code>P3R8N6</code> · <code>K5N8T3</code> · <code>X9Q5W2</code>)을 그대로 <b>성경 퀴즈 4문제(추가 3F · #21~#24)</b>에 연결했어요. 이제 이 QR을 찍으면 <b>성경 퀴즈 카드</b>가 바로 열리고, 아래 방탈출 구성·힌트 연결표·오디오 해금 코드는 <b>이전 기획 기록</b>입니다(힌트 해금·탈출 인증은 쓰지 않음).</p>
     <p class="hint-map-theme">&lt;One Body&gt; - 각 지체가 되어 협동으로 '예수' 아래 모임을 기억하라</p>
     <p class="hint-map-meta">방탈출 (최대 30분) · 총 문제 3개 — 팀별 1개 + 협동 2개 · <b>4자리 자물쇠</b> = 팀별 게임 2자리 (<code>H7K2M4</code>) + 협동 ① 1자리 (<code>P3R8N6</code>) + 협동 ② 1자리 (<code>K5N8T3</code>)</p>
     <p class="hint-map-meta" id="escapeCodeList"><b>🚪 팀별 탈출 비밀번호</b> (<code>X9Q5W2</code> · 4자리) — 👁️ 눈 <code>7342</code> · 👂 귀 <code>3685</code> · ✋ 손 <code>6419</code> · 👄 입 <code>4853</code> · 🦶 발 <code>9127</code></p>
@@ -1133,15 +1137,16 @@ h1 {
 
   /* QR 코드 체계 — 6자리 영문+숫자 (대소문자 구분 없음) */
   var CORE = {
-    'H7K2M4': { kind: 'hint', points: 0, label: '🔐 방탈출 #1 · 팀별 게임 (내 방 4자리 자물쇠 1·2번째 · 2자리)', short: '팀별 게임' },
-    'P3R8N6': { kind: 'hint', points: 0, label: '🔐 방탈출 협동 ① · 받는 팀 4자리 자물쇠 3번째 자리 (1자리)', short: '협동 ①' },
-    'K5N8T3': { kind: 'hint', points: 0, label: '🔐 방탈출 협동 ② · 받는 팀 4자리 자물쇠 4번째 자리 (1자리)', short: '협동 ②' },
-    'X9Q5W2': { kind: 'escape', points: 0, label: '🔓 방탈출 탈출 성공 → 보물찾기 해금', short: '탈출 인증' },
+    /* 🔁 2026-12-31: 방탈출 QR 4종은 spots.js 의 추가 3F 성경 퀴즈 #21~#24 코드로 재활용 (QUIZ_BY_CODE 가 먼저 집계 · 아래는 라벨 폴백용) */
+    'H7K2M4': { kind: 'quiz', points: 30, label: '📖 추가 3F · 성경 퀴즈 #21 (여리고 성 · 방송실 콘솔 책상 근처)', short: '추가 #21' },
+    'P3R8N6': { kind: 'quiz', points: 30, label: '📖 추가 3F · 성경 퀴즈 #22 (변형되신 예수님 · 방송실 스피커 옆)', short: '추가 #22' },
+    'K5N8T3': { kind: 'quiz', points: 30, label: '📖 추가 3F · 성경 퀴즈 #23 (출애굽 지도자 · 모자예배실 소파 옆)', short: '추가 #23' },
+    'X9Q5W2': { kind: 'quiz', points: 30, label: '📖 추가 3F · 성경 퀴즈 #24 (요나단 · 모자예배실 TV 옆)', short: '추가 #24' },
     'G4T7V9': { kind: 'treasure', points: 30, label: '💎 보석 보물 +30점', emoji: '💎', shortName: '보석 보물', tier: 'normal' },
     'Z8B3L5': { kind: 'treasure', points: 50, label: '🎁 황금 보물 +50점', emoji: '🎁', shortName: '황금 보물', tier: 'gold' },
     'C6J9D2': { kind: 'treasure', points: 20, label: '✨ 보너스 보물 +20점', emoji: '✨', shortName: '보너스 보물', tier: 'normal' }
   };
-  var HINT_CODES = ['H7K2M4', 'P3R8N6', 'K5N8T3'];   // 팀별 게임 1개(2자리) + 협동 ①·② (각 1자리) → 4자리 자물쇠
+  var HINT_CODES = [];   // 🔁 2026-12-31: 방탈출 힌트 QR 3종은 성경 퀴즈 #21~#23으로 재활용 — 힌트 해금 집계 안 함
   var HINT_PENDING = '미정 (추후 확정)';
   /* 🙋 팀별 게임 (H7K2M4) — 5개 팀 각각 2자리 숫자 단서 */
   var TEAM_GAMES = {
@@ -1249,7 +1254,7 @@ h1 {
      · 보물 QR처럼 점수 이벤트를 보내지는 않으므로 팀 점수·타임라인 집계 대상은 아니고,
        업로드된 사진·동영상은 아래 📸 관리자 전용 인증 사진·동영상함에서 확인·인정(점수)해요. */
   var MISSION_CODES = ['M1Q4K8', 'M2P7R3', 'M3N5T9', 'M4W2V6', 'M5L8D4'];
-  /* 📖 20개 성경 퀴즈 스팟 (spots.js) */
+  /* 📖 24개 성경 퀴즈 스팟 (spots.js — 지도 핀 20개 + 추가 3F 4개) */
   var BIBLE_SPOTS = (Array.isArray(window.BIBLE_SPOTS) ? window.BIBLE_SPOTS : []).slice();
   var QUIZ_BY_CODE = {};
   BIBLE_SPOTS.forEach(function (s) { if (s && s.code) QUIZ_BY_CODE[String(s.code).toUpperCase()] = s; });
@@ -1558,7 +1563,7 @@ h1 {
       var t = teams[id];
       if (t.items.length) activeCount++;
       TREASURE_CODES.forEach(function (c) { if (t.core[c]) treasureCount++; });
-      if (t.core[ESCAPE_CODE]) escapedCount++;
+      if (BIBLE_SPOTS.length && t.quizCount >= BIBLE_SPOTS.length) escapedCount++;
       if (t.lastTs > latest) latest = t.lastTs;
     });
     statTeams.textContent = activeCount + ' / ' + TEAM_IDS.length;
@@ -1591,20 +1596,7 @@ h1 {
     var medal = (t.score > 0) ? (rank <= 3 ? MEDALS[rank - 1] + ' ' + rank + '위' : rank + '위') : '';
     if (t.score === 0 && t.items.length) medal = '참가 중';
 
-    var progItems = [
-      { code: 'H7K2M4', icon: '🙋', name: hintTargetText('H7K2M4', t.id) },
-      { code: 'P3R8N6', icon: '🤝', name: hintTargetText('P3R8N6', t.id) },
-      { code: 'K5N8T3', icon: '🤝', name: hintTargetText('K5N8T3', t.id) },
-      { code: 'X9Q5W2', icon: '🔓', name: '탈출 인증 (X9Q5W2) → 보물찾기 해금' }
-    ].map(function (p) {
-      var done = !!t.core[p.code];
-      var stateText = p.code === ESCAPE_CODE ? (done ? '탈출 성공' : '잠김') : (done ? '획득' : '미획득');
-      return '<div class="prog-item' + (done ? ' is-done' : '') + '">' +
-        '<span class="prog-icon" aria-hidden="true">' + p.icon + '</span>' +
-        '<span class="prog-name">' + p.name + '</span>' +
-        '<span class="prog-state">' + stateText + '</span>' +
-        '</div>';
-    }).join('');
+    /* 🔁 2026-12-31: 방탈출 힌트·탈출 진행 상태(prog-list)는 더 이상 쓰지 않는다 — QR 4종은 아래 📖 성경 퀴즈(24)로 집계됨 */
 
     var treasureItems = TREASURE_CODES.map(function (code) {
       var C = CORE[code];
@@ -1653,7 +1645,6 @@ h1 {
         quotaRowHtml('admin', '🛡️ 관리자 문의권') +
         quotaRowHtml('team', '📡 팀 간 소통권') +
       '</div>' +
-      '<p class="tc-quota-note">힌트 해금 ' + q.unlockedHints.filter(function (c) { return HINT_CODES.indexOf(c) >= 0; }).length + '/' + HINT_CODES.length + '</p>' +
       '</div>';
 
     // 📸 사진·동영상 인증 현황 — 인정(awarded) 점수는 위 총합 점수에도 합산됨
@@ -1676,7 +1667,6 @@ h1 {
         '<div class="tc-score"><span class="tc-score-num">' + t.score + '</span><span class="tc-score-unit">점</span></div>' +
       '</div>' +
       bonusNote +
-      '<div class="tc-section"><h3>방탈출 진행 상태</h3><div class="prog-list">' + progItems + '</div></div>' +
       '<div class="tc-section"><h3>찾은 보물</h3><div class="t-list">' + treasureItems + '</div></div>' +
       quizSection +
       mediaSection +
@@ -1689,12 +1679,6 @@ h1 {
           '<button type="button" class="m-btn" data-act="bonus" data-pts="20">+20</button>' +
           '<button type="button" class="m-btn" data-act="bonus" data-pts="30">+30</button>' +
           '<button type="button" class="m-btn" data-act="bonus" data-pts="50">+50</button>' +
-        '</div>' +
-        '<div class="m-row">' +
-          '<button type="button" class="m-btn" data-act="hint" data-code="H7K2M4">팀별 게임 기록</button>' +
-          '<button type="button" class="m-btn" data-act="hint" data-code="P3R8N6">협동 ① 기록</button>' +
-          '<button type="button" class="m-btn" data-act="hint" data-code="K5N8T3">협동 ② 기록</button>' +
-          '<button type="button" class="m-btn" data-act="escape">탈출 인증 기록</button>' +
         '</div>' +
       '</div>' +
       '</article>';
