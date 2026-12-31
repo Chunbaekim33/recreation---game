@@ -1956,10 +1956,10 @@ body.is-locked { overflow: hidden; }
         <p class="upload-hint" style="margin:0 0 8px">물건과 함께 찍은 인증샷이나 미션 사진·동영상을 올려 주세요.</p>
         <div class="chip-row" id="missionChips" role="group" aria-label="미션 선택">
           <button type="button" class="pick-chip mission-chip" data-mission="보물 물건 인증 #1 (물건과 함께 사진)">🔍 보물 물건 인증 #1 (물건과 함께 사진)</button>
-          <button type="button" class="pick-chip mission-chip" data-mission="보물 물건 인증 #2 (물건과 함께 사진)">🔍 보물 물건 인증 #2 (물건과 함께 사진)</button>
-          <button type="button" class="pick-chip mission-chip" data-mission="미션 #3 · 세대 합동 미션">🤝 미션 #3 · 세대 합동 미션</button>
-          <button type="button" class="pick-chip mission-chip" data-mission="미션 #4 · 특별 미션">⚡ 미션 #4 · 특별 미션</button>
-          <button type="button" class="pick-chip mission-chip" data-mission="미션 #5 · 자유/보너스 미션">🌟 미션 #5 · 자유/보너스 미션</button>
+          <button type="button" class="pick-chip mission-chip" data-mission="미션 #2 · 팀 전체가 나오게 사진">📸 미션 #2 · 팀 전체가 나오게 사진</button>
+          <button type="button" class="pick-chip mission-chip" data-mission="미션 #3 · 팀 전체가 나오게 사진">📸 미션 #3 · 팀 전체가 나오게 사진</button>
+          <button type="button" class="pick-chip mission-chip" data-mission="미션 #4 · 성경 구절 외워서 말하기">📖 미션 #4 · 성경 구절 외워서 말하기</button>
+          <button type="button" class="pick-chip mission-chip" data-mission="미션 #5 · 성경 구절 외워서 말하기">📖 미션 #5 · 성경 구절 외워서 말하기</button>
         </div>
       </div>
 
@@ -2111,8 +2111,10 @@ body.is-locked { overflow: hidden; }
   });
   var QUIZ_CODES = Object.keys(QUIZ_BY_CODE);
   var KNOWN_CODES = HINT_CODES.concat([ESCAPE_CODE], TREASURE_CODES, BONUS_CODES, QUIZ_CODES);
-  var ESCAPE_PASSWORD = '5271';   // QR이 아니라 탈출 인증 화면에서 직접 누르는 숫자 비밀번호 (임시 유지 · 최종 4자리 자물쇠 숫자는 추후 확정)
-  var ESCAPE_LEN = String(ESCAPE_PASSWORD).length;   // 지금은 임시 4자리 · 최종 4자리 자물쇠 숫자로 바꾸면 그 길이에 맞춰 칸이 자동으로 맞춰진다
+  /* 🚪 팀별 최종 탈출 비밀번호 — 각 팀 4자리 자물쇠 숫자 (2026-12-31 확정) */
+  var ESCAPE_PASSWORDS = { team1: '7342', team2: '3685', team3: '6419', team4: '4853', team5: '9127' };
+  var ESCAPE_LEN = 4;   // 팀별 4자리 자물쇠 숫자
+  function escapePasswordFor(teamId) { return ESCAPE_PASSWORDS[teamId] || ''; }
 
   function teamNum(id) { return String(id || '').replace(/^team/, '') || '1'; }
   /* 채점 정규화 — 띄어쓰기 · 대소문자 · 문장부호/특수문자(괄호·점·쉼표 등)를 모두 무시하고 비교 */
@@ -2152,7 +2154,7 @@ body.is-locked { overflow: hidden; }
      5개 팀 × 협동 ①·② = 10칸 모두 확정 (2026-12-31 최종 · 미정 0개).
      '미정 (추후 확정)' 문구는 알 수 없는 팀 id 를 위한 안전 장치로만 남겨 둔다.
      임시 지령 정답(1234 · 2345 · 3456) 입력칸은 없앴다 — QR을 찍으면 바로 힌트 카드가 열린다.
-     실제 단서 숫자와 4자리 자물쇠 정답은 아직 확정 전이라 화면에는 임시 상태라고 표시해요. ───── */
+     단서 숫자와 팀별 4자리 탈출 비밀번호까지 모두 확정됐어요. ───── */
   var THEME_SUBTITLE = "<One Body> - 각 지체가 되어 협동으로 '예수' 아래 모임을 기억하라";
   var GAME_TIME_LABEL = '방탈출 (최대 30분)';
   var GAME_PROBLEM_LABEL = '총 문제 3개 — 팀별 1개 + 협동 2개';
@@ -2464,11 +2466,10 @@ body.is-locked { overflow: hidden; }
       note: '가장 큰 점수가 든 황금 보물을 찾았어요! 진행자에게 이 화면을 보여 주세요.'
     },
     'C6J9D2': {
-      tier: 'mission', emoji: '⚡', kicker: '보너스 미션 성공!',
-      grade: '보너스 미션 보물', name: '번개 합동 미션 상자', points: 20, mission: true,
-      label: '⚡ 합동 미션 보물 +20점',
-      missionText: '미션: 손바닥 사진을 찍으세요! (아래 버튼으로 인증샷을 올려 주세요)',
-      note: '팀원들(청년부 + 중고등부)이 함께 이 화면을 보여 주면 점수가 인정돼요!'
+      tier: 'normal', emoji: '✨', kicker: '보물찾기 QR 적중!',
+      grade: '보너스 보물', name: '반짝이는 보너스 상자', points: 20,
+      label: '✨ 보너스 보물 +20점',
+      note: '보물찾기 QR을 찾아냈어요! 진행자에게 이 화면을 보여 주면 +20점이 인정돼요.'
     }
   };
 
@@ -3815,7 +3816,7 @@ body.is-locked { overflow: hidden; }
         hintRouteHtml(G) +
         '<p class="lead">이 힌트는 우리 팀이 푸는 게 아니라 <b>' + esc(G.giverName) + ' 팀</b>이 알려 주는 ' + esc(G.coopLabel) + ' 단서예요.</p>' +
         lock4Html(state.team, G.pos) +
-        '<p class="lock4-note">강조된 자리가 ' + esc(G.giverName) + ' 팀이 알려 줄 자리예요 · ' + esc(G.giverName) + ' 팀이 보내 준 1자리 숫자를 넣으세요 (지금은 임시).</p>' +
+        '<p class="lock4-note">강조된 자리가 ' + esc(G.giverName) + ' 팀이 알려 줄 자리예요 · ' + esc(G.giverName) + ' 팀이 보내 준 1자리 숫자를 넣으세요.</p>' +
         '<p class="tip-note">💡 ' + esc(G.giverName) + ' 팀이 알려 주는 단서를 기다려 주세요. 이 QR은 주는 팀(' + esc(G.giverName) + ' 팀)이 단서를 확인할 때 쓰는 QR이에요.</p>' +
       '</div>';
   }
@@ -3845,7 +3846,7 @@ body.is-locked { overflow: hidden; }
       hintRouteHtml(G) +
       '<p class="lead">' + esc(leadText) + '</p>' +
       locksHtml +
-      '<p class="lock4-note">강조된 자리가 이 힌트가 채우는 자리예요 · 실제 단서 숫자는 문제 확정 후 들어와요 (지금은 임시).</p>' +
+      '<p class="lock4-note">강조된 자리가 이 힌트가 채우는 자리예요 · 찾은 1자리 숫자를 넣어 4자리 자물쇠를 완성하세요.</p>' +
       '<p class="tip-note">💡 ' + esc(hintTip(code, state.team)) + '</p>' +
       '<span class="stamp">힌트 획득!</span>' +
       '</div>';
@@ -3887,7 +3888,7 @@ body.is-locked { overflow: hidden; }
       statusHtml +
       (T.missionText ? '<p class="mission-brief">' + esc(T.missionText) + '</p>' : '') +
       '<p class="note">' + esc(T.note) + '</p>' +
-      (T.mission ? '<button type="button" class="btn pink mission-upload-btn" data-open-upload="미션 #3 · 세대 합동 미션">📸 세대 합동 미션 사진·동영상 올리기</button>' : '') +
+      (T.mission ? '<button type="button" class="btn pink mission-upload-btn" data-open-upload="미션 #3 · 팀 전체가 나오게 사진">📸 세대 합동 미션 사진·동영상 올리기</button>' : '') +
       '<span class="stamp">' + stamp + '</span>' +
       '</div>';
   }
@@ -3930,7 +3931,7 @@ body.is-locked { overflow: hidden; }
     renderUnknownCard(raw);
   }
 
-  /* ───── QR #X9Q5W2 탈출 인증 (화면 안에서 입력하는 최종 비밀번호는 5271 그대로) ───── */
+  /* ───── QR #X9Q5W2 탈출 인증 (우리 팀 4자리 탈출 비밀번호로 검증) ───── */
   var pw = '';
   var pwChecking = false;
 
@@ -3945,7 +3946,6 @@ body.is-locked { overflow: hidden; }
       '<p class="kicker">방탈출 최종 탈출 인증</p>' +
       '<h2>마지막 문의 비밀번호를 입력하세요</h2>' +
       '<p class="lead">비밀번호를 맞히면 <b>보물찾기</b>가 해금돼요!<br>' + (ESCAPE_LEN === 4 ? '방탈출을 풀며 얻은 4자리 자물쇠 숫자(팀별 게임 2자리 + 협동 ①·② 각 1자리)를 입력하세요.' : '방탈출을 풀며 얻은 ' + ESCAPE_LEN + '자리 자물쇠 숫자로 여는 비밀번호예요.') + '</p>' +
-      (ESCAPE_PASSWORD === '5271' ? '<p class="hint-mission-note">※ 지금은 임시 ' + ESCAPE_LEN + '자리 비밀번호(5271)로 동작해요 · 최종 탈출 비밀번호는 4자리 자물쇠 숫자로 확정되면 교체돼요.</p>' : '') +
       '<div class="pw-dots" id="pwDots" aria-label="비밀번호 ' + ESCAPE_LEN + '자리">' +
         (function () { var d = ''; for (var i = 0; i < ESCAPE_LEN; i++) d += '<span class="pw-dot"></span>'; return d; })() +
       '</div>' +
@@ -3989,7 +3989,12 @@ body.is-locked { overflow: hidden; }
       setPwFeedback(ESCAPE_LEN + '자리 비밀번호를 모두 입력해 주세요.', false);
       return;
     }
-    if (pw === ESCAPE_PASSWORD) {
+    var expected = escapePasswordFor(state.team);
+    if (!expected) {
+      setPwFeedback('먼저 우리 팀을 선택해 주세요.', false);
+      return;
+    }
+    if (pw === expected) {
       pwChecking = true;
       clearEscapeDraft();
       vibrate([60, 50, 120]);
@@ -4123,7 +4128,7 @@ body.is-locked { overflow: hidden; }
   var mediaFileName = $('#mediaFileName'), mediaFileInfo = $('#mediaFileInfo'), mediaRemoveBtn = $('#mediaRemoveBtn');
   var uploadFeedback = $('#uploadFeedback'), mediaSubmitBtn = $('#mediaSubmitBtn'), homeUploadBtn = $('#homeUploadBtn');
 
-  var MISSION_DEFAULT = '미션 #5 · 자유/보너스 미션';
+  var MISSION_DEFAULT = '미션 #5 · 성경 구절 외워서 말하기';
   var upload = {
     mission: MISSION_DEFAULT,
     kind: '', mime: '', filename: '', size: 0,
