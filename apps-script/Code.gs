@@ -57,7 +57,7 @@
  *                                    팀당 1회만 충전 (이미 사용한 코드는 { ok:false, error:'already_used', quota })
  *   · doPost action='adjustQuota': 관리자(PIN)가 팀의 문의권/소통권을 수동 +1/-1 조절
  *                                    (team + kind:'admin'|'team' + delta)
- *   · Quotas 시트             : 팀별 adminQuota(기본 2) · teamQuota(기본 1) · unlockedHints · usedBonusQrs 저장
+ *   · Quotas 시트             : 팀별 adminQuota(기본 2) · teamQuota(기본 5) · unlockedHints · usedBonusQrs 저장
  *   · doGet  pin=...           : PIN 이 맞을 때만 이벤트·미디어·메시지 목록 반환
  *        · action=poll(기본)  → { events, media, messages, quotas }  (messages 에 팀 간 교신도 포함 — 관리자 모니터링용)
  *        · action=events      → { events }
@@ -104,8 +104,8 @@ var MAX_VOICE_SEC = 60;                        // 무전(보이스) 최대 길�
 var MAX_CHAT_VIDEO_SEC = 300;                  // 팀 간 교신 동영상 길이 기록 상한(초)
 var MESSAGE_TEAMS = ['team1', 'team2', 'team3', 'team4', 'team5']; // 팀 ID 검증 허용 목록(유효한 5개 지체 팀)
 var VALID_TEAMS = MESSAGE_TEAMS; // 별칭 — team1~team5 외의 값은 모든 API에서 거부
-var DEFAULT_ADMIN_QUOTA = 2;                    // 팀별 관리자 문의권 초기값
-var DEFAULT_TEAM_QUOTA = 1;                     // 팀별 팀 간 소통권 초기값
+var DEFAULT_ADMIN_QUOTA = 2;                    // 팀별 관리자 문의권 초기값 (그대로 2회)
+var DEFAULT_TEAM_QUOTA = 5;                     // 팀별 팀 간 소통권 초기값 — 1 → 5회로 상향 (2026-12-31)
 var HINT_CODES = ['H7K2M4', 'P3R8N6', 'K5N8T3']; // 힌트 #1~#3(팀당 3개 구조) 해금 시 문의권·소통권 +1 대상
 var BONUS_QR_KINDS = { 'M4A9Q1': 'admin', 'T6C8P2': 'team' }; // 보충 QR 2종 (팀당 1회)
 

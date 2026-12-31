@@ -1062,8 +1062,8 @@ h1 {
   var DEFAULT_GAME_DURATION_SEC = 1800;   // 30분
   /* 🎟️ 관리자 문의권 · 팀 간 소통권 — 로컬 테스트 모드에서는 index.html 과 이 키를 공유 */
   var LOCAL_QUOTAS_KEY = 'recreation_quotas_local';
-  var DEFAULT_ADMIN_QUOTA = 2;
-  var DEFAULT_TEAM_QUOTA = 1;
+  var DEFAULT_ADMIN_QUOTA = 2;   // 팀별 관리자 문의권 시작값 (그대로 2회)
+  var DEFAULT_TEAM_QUOTA = 5;    // 팀별 팀 간 소통권 시작값 — 1 → 5회로 상향 (2026-12-31 · index.html·Code.gs 와 동일)
   var QUOTA_MAX = 99;
 
   /* 5개 지체 팀 운영 — team1~team5(눈·귀·손·입·발) · 아래 TEAMS 에 없는 팀 id 기록은 안전하게 무시한다 */
@@ -1920,7 +1920,7 @@ h1 {
     closeLightbox();
     closeAdminChatLightbox();
     resetAdminQuotas();
-    renderEvents([]);            // 팀 카드 0점 · 통계 · 승인 대기 · 타임라인 비우기(문의권도 기본 2/1로)
+    renderEvents([]);            // 팀 카드 0점 · 통계 · 승인 대기 · 타임라인 비우기(문의권도 기본 2/5로)
     setMedia([], HAS_SCRIPT ? 'script' : 'local');   // 인증함 비우기
     setMessages([]);             // 메시지함 비우기
     applyGameSettings(null, DEFAULT_GAME_DURATION_SEC, Date.now());   // 팀별 타이머 모두 시작 대기

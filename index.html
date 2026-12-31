@@ -503,7 +503,7 @@ h1 {
 .hint-card .lead { color: #4a3517; }
 
 .hint-card h2 { padding-right: 68px; }
-/* 🔐 방탈출 힌트 — 지령(미션)을 먼저 풀어야 힌트가 열린다 */
+/* 🔐 방탈출 힌트 — QR을 찍으면 바로 힌트 카드가 열린다 (지령 입력칸 없음) */
 .hint-mission-card h2 { padding-right: 0; }
 .hint-mission-box {
   margin: 4px 0 10px;
@@ -2024,8 +2024,8 @@ body.is-locked { overflow: hidden; }
   var DEVICE_KEY = 'rec_device';
   /* 🎟️ 팀별 관리자 문의권(adminQuota) · 팀 간 소통권(teamQuota) — 로컬/구버전 서버 대체 저장소(admin.html 과 공유) */
   var LOCAL_QUOTAS_KEY = 'recreation_quotas_local';
-  var DEFAULT_ADMIN_QUOTA = 2;
-  var DEFAULT_TEAM_QUOTA = 1;
+  var DEFAULT_ADMIN_QUOTA = 2;   // 팀별 관리자 문의권 시작값 (그대로 2회)
+  var DEFAULT_TEAM_QUOTA = 5;    // 팀별 팀 간 소통권 시작값 — 1 → 5회로 상향 (2026-12-31 · 바쁜 팀이 0회로 막히지 않게)
   var QUOTA_MAX = 99;
   /* 💬 진행자 힌트 요청·메시지 — 로컬 테스트 모드에서는 admin.html 과 이 키를 공유 */
   var LOCAL_MESSAGES_KEY = 'recreation_messages_local';
@@ -2049,7 +2049,7 @@ body.is-locked { overflow: hidden; }
   var DEFAULT_GAME_DURATION_SEC = 1800;   // 30분 — 방탈출 (최대 30분) 기본값
   /* 📖 성경 퀴즈 진행 상태(시도 횟수 · 완료 결과) — 기기(팀별)에 저장 */
   var QUIZ_STATE_PREFIX = 'rec_quiz_state_';
-  /* 🔐 방탈출 힌트 해금 상태(지령 정답 입력 후) — 기기(팀별 + 코드별)에 저장 */
+  /* 🔐 방탈출 힌트 해금 상태(QR 스캔 즉시 해금) — 기기(팀별 + 코드별)에 저장 */
   var HINT_UNLOCK_PREFIX = 'rec_hint_unlocked_';
   /* 📢 5분 전 자동 전체 공지 — 게임 진행 중 남은 시간 300초 이하가 되는 순간 팀+gameStartTs 기준 1회만 */
   var FIVE_MIN_NOTICE_SEC = 300;
@@ -2133,23 +2133,14 @@ body.is-locked { overflow: hidden; }
   }
   function spotNoLabel(spot) { return '#' + pad2(Number(spot && spot.no) || 0); }
 
-  /* 🔐 방탈출 힌트 #1·#2·#3 — QR을 찍으면 먼저 지령(미션)이 뜨고, 정답을 맞혀야 힌트가 열린다.
-     해금 상태는 기기 localStorage(팀별 + 코드별)에 저장되어 재스캔 시 바로 열린 상태로 보인다. */
+  /* 🔐 방탈출 힌트 #1·#2·#3 — QR을 찍으면 지령(임시 비밀번호) 입력 없이 그 팀 힌트 카드가 바로 열린다.
+     해금 상태는 기기 localStorage(팀별 + 코드별)에 저장되어 재스캔 시에도 바로 열린 상태로 보인다. */
   function hintUnlockKey(code) { return HINT_UNLOCK_PREFIX + (state.team || '') + '_' + String(code || '').toUpperCase(); }
   function isHintUnlocked(code) {
     try { return localStorage.getItem(hintUnlockKey(code)) === '1'; } catch (e) { return false; }
   }
   function setHintUnlocked(code) {
     try { localStorage.setItem(hintUnlockKey(code), '1'); } catch (e) {}
-  }
-  function isHintMissionCorrect(hint, input) {
-    var n = normAnswer(input);
-    if (!n || !hint) return false;
-    var list = Array.isArray(hint.missionAnswers) ? hint.missionAnswers : [];
-    for (var i = 0; i < list.length; i++) {
-      if (normAnswer(list[i]) === n) return true;
-    }
-    return false;
   }
 
   /* ───── 방탈출 게임 데이터 (2026-12-31 손글씨 기획안 반영 · 코드 H7K2M4 · P3R8N6 · K5N8T3) ─────
@@ -2160,8 +2151,8 @@ body.is-locked { overflow: hidden; }
      · 협동 ② K5N8T3 : 받는 팀에 1자리 → 받는 팀 4자리 자물쇠의 4번째 숫자
      5개 팀 × 협동 ①·② = 10칸 모두 확정 (2026-12-31 최종 · 미정 0개).
      '미정 (추후 확정)' 문구는 알 수 없는 팀 id 를 위한 안전 장치로만 남겨 둔다.
-     실제 문제·정답과 자물쇠 숫자는 아직 확정 전이라 지령 정답은 기존 임시 값
-     (1234 · 2345 · 3456)을 그대로 쓰고, 화면에는 임시 상태라고 표시해요. ───── */
+     임시 지령 정답(1234 · 2345 · 3456) 입력칸은 없앴다 — QR을 찍으면 바로 힌트 카드가 열린다.
+     실제 단서 숫자와 4자리 자물쇠 정답은 아직 확정 전이라 화면에는 임시 상태라고 표시해요. ───── */
   var THEME_SUBTITLE = "<One Body> - 각 지체가 되어 협동으로 '예수' 아래 모임을 기억하라";
   var GAME_TIME_LABEL = '방탈출 (최대 30분)';
   var GAME_PROBLEM_LABEL = '총 문제 3개 — 팀별 1개 + 협동 2개';
@@ -2228,7 +2219,7 @@ body.is-locked { overflow: hidden; }
   /* hintGuide(code, teamId) — code 를 찍은 팀 기준 안내 정보.
      · role 'coop'      : 이 팀이 주는 협동 힌트 (targets 에 받는 팀·문제가 1개 이상)
      · role 'coop-own'  : 팀 안에서 혼자 푸는 협동 힌트 (from === to === 이 팀, 예: ✋ 손 K5N8T3 스키테일 암호)
-     · role 'coop-recv' : 받기만 하는 팀 (주는 팀과 문제만 안내, 지령 풀이 없음)
+     · role 'coop-recv' : 받기만 하는 팀 (주는 팀과 문제만 안내 · 해금·기록 없음)
      · own              : role 'coop' 이면서 팀 내 혼자 퍼즐도 같이 있을 때 { team, name, text }
      · recv             : role 'coop' 이면서 같은 코드를 다른 팀에게 받기도 할 때 { team, name, text }
                           (10/10 확정으로 한 코드에서 주기와 받기를 같이 하는 팀이 생김)
@@ -2410,18 +2401,15 @@ body.is-locked { overflow: hidden; }
   var HINTS = {
     'H7K2M4': {
       kicker: '방탈출 #1 · 팀별 게임 (2자리)',
-      tag: 'ONE BODY · 팀별 게임',
-      missionAnswers: ['1234']
+      tag: 'ONE BODY · 팀별 게임'
     },
     'P3R8N6': {
       kicker: '방탈출 협동 ① · 받는 팀에게 주는 힌트',
-      tag: 'ONE BODY · 협동 ①',
-      missionAnswers: ['2345']
+      tag: 'ONE BODY · 협동 ①'
     },
     'K5N8T3': {
       kicker: '방탈출 협동 ② · 받는 팀에게 주는 힌트',
-      tag: 'ONE BODY · 협동 ②',
-      missionAnswers: ['3456']
+      tag: 'ONE BODY · 협동 ②'
     }
   };
   function hintTitle(code, teamId) {
@@ -2433,26 +2421,6 @@ body.is-locked { overflow: hidden; }
     if (G.role === 'coop-recv') return G.coopLabel + ' · ' + G.giverName + ' 팀이 주는 힌트';
     if (G.role === 'coop-own') return G.coopLabel + ' · 팀 내 혼자 (자체 퍼즐)';
     return G.coopLabel + ' · ' + G.toName + ' 팀에게 주는 힌트' + (G.own ? ' + 팀 내 혼자' : '');
-  }
-  function hintMissionText(code, teamId) {
-    var team = teamId || state.team || '';
-    if (code === 'H7K2M4') {
-      return '팀별 게임 「' + (TEAM_GAMES[team] || '팀별 게임') + '」에서 얻은 2자리 단서를 여는 지령의 정답은?';
-    }
-    var G = hintGuide(code, team);
-    if (!G || G.pending) return HINT_PENDING;
-    if (G.role === 'coop-recv') return G.giverName + ' 팀이 이 단서를 보내 줘요 · 지령은 ' + G.giverName + ' 팀이 풀어요.';
-    if (G.role === 'coop-own') return '팀 안에서 혼자 하는 「' + G.text + '」 단서를 여는 지령의 정답은?';
-    var targets = G.targets || [];
-    var q;
-    if (targets.length > 1) {
-      q = targets.map(function (t) { return t.name + ' 팀 「' + t.text + '」'; }).join(' · ') + ' 단서를 여는 지령의 정답은?';
-    } else {
-      q = G.toName + ' 팀에게 전달할 「' + G.text + '」 단서를 여는 지령의 정답은?';
-    }
-    if (G.own) q += ' (같은 QR로 우리 팀 ' + G.posLabel + ' 「' + G.own.text + '」도 함께 열려요.)';
-    if (G.recv) q += ' (우리 팀 ' + G.posLabel + '는 ' + G.recv.name + ' 팀이 「' + G.recv.text + '」로 알려 줘요.)';
-    return q;
   }
   function hintTip(code, teamId) {
     var team = teamId || state.team || '';
@@ -2663,13 +2631,7 @@ body.is-locked { overflow: hidden; }
   function saveCurrentCardDraft() {
     if (!state.team || state.view !== 'result' || !state.currentCode) return;
     var code = state.currentCode;
-    if (HINT_CODES.indexOf(code) >= 0) {
-      var hi = document.getElementById('hintMissionAnswer');
-      if (hi) {
-        if (String(hi.value || '').trim()) writeStoredText(hintDraftKey(code), hi.value);
-        else removeStoredKey(hintDraftKey(code));
-      }
-    } else if (QUIZ_BY_CODE[code]) {
+    if (QUIZ_BY_CODE[code]) {
       var qi = document.getElementById('quizAnswer');
       if (qi) {
         if (String(qi.value || '').trim()) writeStoredText(quizDraftKey(code), qi.value);
@@ -2696,8 +2658,6 @@ body.is-locked { overflow: hidden; }
     if (state.team && hintInput && String(hintInput.value || '').trim()) return true;
     if (state.view === 'result') {
       if (state.currentCode === ESCAPE_CODE && !state.escapeUnlocked && pw && pw.length > 0) return true;
-      var hi = document.getElementById('hintMissionAnswer');
-      if (hi && String(hi.value || '').trim()) return true;
       var qi = document.getElementById('quizAnswer');
       if (qi && String(qi.value || '').trim()) return true;
     }
@@ -3728,12 +3688,9 @@ body.is-locked { overflow: hidden; }
       return true;
     }
     if (HINT_CODES.indexOf(code) >= 0) {
-      if (isHintUnlocked(code)) {
-        resultCard.innerHTML = renderHintCard(code, { unlocked: true, rescan: true });
-        setSendStatus('ok', '🔓 이미 해금한 힌트예요! 단서를 다시 확인해 보세요.');
-      } else {
-        renderHintMissionCard(code, '');
-      }
+      // 복원은 '보여 주기만' 한다 (기록·보상 재지급 없음) — 받는 팀·미정 카드는 그대로 안내 카드
+      resultCard.innerHTML = renderHintCard(code, isHintUnlocked(code) ? { unlocked: true, rescan: true } : {});
+      if (isHintUnlocked(code)) setSendStatus('ok', '🔓 이미 해금한 힌트예요! 단서를 다시 확인해 보세요.');
       return true;
     }
     if (BONUS_CODES.indexOf(code) >= 0) {
@@ -3785,22 +3742,46 @@ body.is-locked { overflow: hidden; }
     return true;
   }
 
-  /* 🔐 방탈출 힌트 QR 입장 — 아직 지령을 못 풀었으면 지령(문제) 카드, 해금했으면 바로 힌트 카드 */
+  /* 🔐 방탈출 힌트 QR 입장 — 지령(임시 비밀번호 1234·2345·3456) 입력칸 없이 스캔 즉시 그 팀 힌트 카드가 열린다.
+     · 주는 팀 · 팀 내 혼자(자체 퍼즐) · 팀별 게임: 스캔하자마자 해금 → 힌트 카드 표시
+       + 진행자 화면으로 approved 이벤트 1회 전송(recordOnce) + 첫 해금 보상(문의권·소통권 +1 · grantHintUnlockQuota)
+     · 받기만 하는 팀(coop-recv): 받는 팀 안내 카드만 (해금·기록·보상 없음)
+     · 연결 없는 팀(pending): '미정 (추후 확정)' 안내 카드 */
   function openHintCode(code) {
     var H = HINTS[code];
     if (!H) return;
-    if (isHintUnlocked(code)) {
+    var G = hintGuide(code, state.team);
+    if (G && (G.pending || G.role === 'coop-recv')) {
+      resultCard.innerHTML = renderHintCard(code, {});
+      setSendStatus('', '');
+      return;
+    }
+    var already = isHintUnlocked(code);
+    setHintUnlocked(code);
+    removeStoredKey(hintDraftKey(code));   // 예전 지령 입력칸 초안이 남아 있으면 정리
+    if (already) {
       resultCard.innerHTML = renderHintCard(code, { unlocked: true, rescan: true });
-      var rec = recordOnce(code, 'hint', hintLabel(code, state.team), 0);
-      if (rec.duplicate) setSendStatus('dup', '이 팀에서 이미 기록된 힌트예요 · 중복으로 보내지 않았어요.');
+      var recOld = recordOnce(code, 'hint', hintLabel(code, state.team), 0);
+      if (recOld.duplicate) setSendStatus('dup', '이 팀에서 이미 기록된 힌트예요 · 중복으로 보내지 않았어요.');
       else setSendStatus('ok', '🔓 이미 해금한 힌트예요! 단서를 다시 확인해 보세요.');
       return;
     }
-    renderHintMissionCard(code, '');
-    setSendStatus('', '');
+    vibrate([60, 50, 120]);
+    resultCard.innerHTML = renderHintCard(code, { unlocked: true, justUnlocked: true });
+    var unlockMsg = '🔓 힌트 해금! 단서 숫자를 확인해 보세요.';
+    var rec = recordOnce(code, 'hint', hintLabel(code, state.team), 0);
+    if (rec.duplicate) setSendStatus('dup', '이 팀에서 이미 기록된 힌트예요 · 중복으로 보내지 않았어요.');
+    else setSendStatus('ok', unlockMsg);
+    grantHintUnlockQuota(code).then(function (qr) {
+      if (state.currentCode !== code) return;
+      if (qr && qr.ok && qr.granted) {
+        vibrate(40);
+        setSendStatus('ok', unlockMsg + ' · 🛡️ 관리자 문의권 +1 · 📡 팀 간 소통권 +1');
+      }
+    });
   }
 
-  /* 🤝 협동 힌트가 아직 '미정 (추후 확정)'인 팀에게 보여 주는 안내 카드 — 지령 입력칸 없이 진행자 확인을 안내 */
+  /* 🤝 협동 힌트가 아직 '미정 (추후 확정)'인 팀에게 보여 주는 안내 카드 — 진행자 확인을 안내 */
   function hintPendingHtml(code) {
     var H = HINTS[code];
     var G = hintGuide(code, state.team);
@@ -3819,11 +3800,8 @@ body.is-locked { overflow: hidden; }
         '<p class="tip-note">💡 진행자에게 확인하거나 추후 확정 안내를 기다려 주세요. 확정되면 이 QR을 다시 찍었을 때 바로 표시돼요.</p>' +
       '</div>';
   }
-  function renderHintPendingCard(code) {
-    resultCard.innerHTML = hintPendingHtml(code);
-  }
 
-  /* 📥 이 팀이 받는 협동 힌트일 때 보여 주는 안내 카드 — 주는 팀·문제만 알려 주고 지령 입력칸은 없다 */
+  /* 📥 이 팀이 받는 협동 힌트일 때 보여 주는 안내 카드 — 주는 팀·문제만 알려 준다 */
   function hintReceiverHtml(code) {
     var H = HINTS[code];
     var G = hintGuide(code, state.team);
@@ -3838,96 +3816,8 @@ body.is-locked { overflow: hidden; }
         '<p class="lead">이 힌트는 우리 팀이 푸는 게 아니라 <b>' + esc(G.giverName) + ' 팀</b>이 알려 주는 ' + esc(G.coopLabel) + ' 단서예요.</p>' +
         lock4Html(state.team, G.pos) +
         '<p class="lock4-note">강조된 자리가 ' + esc(G.giverName) + ' 팀이 알려 줄 자리예요 · ' + esc(G.giverName) + ' 팀이 보내 준 1자리 숫자를 넣으세요 (지금은 임시).</p>' +
-        '<p class="tip-note">💡 ' + esc(G.giverName) + ' 팀이 알려 주는 단서를 기다려 주세요. 이 QR은 주는 팀(' + esc(G.giverName) + ' 팀)이 지령을 풀 때 쓰는 QR이에요.</p>' +
+        '<p class="tip-note">💡 ' + esc(G.giverName) + ' 팀이 알려 주는 단서를 기다려 주세요. 이 QR은 주는 팀(' + esc(G.giverName) + ' 팀)이 단서를 확인할 때 쓰는 QR이에요.</p>' +
       '</div>';
-  }
-
-  function renderHintMissionCard(code, feedbackMsg) {
-    var H = HINTS[code];
-    var G = hintGuide(code, state.team);
-    if (!H) return;
-    if (G && G.pending) { renderHintPendingCard(code); return; }
-    if (G && G.role === 'coop-recv') { resultCard.innerHTML = hintReceiverHtml(code); return; }
-    resultCard.innerHTML =
-      '<div class="card hint-card hint-mission-card">' +
-        '<div class="card-head">' +
-          '<span class="qr-chip">QR #' + esc(code) + '</span>' +
-          '<span class="dept-tag">' + esc(G ? G.roleIcon + ' ' + G.roleLabel : '방탈출 지령') + '</span>' +
-        '</div>' +
-        '<p class="kicker">' + esc(H.kicker) + '</p>' +
-        '<h2>먼저 지령을 풀어야<br>힌트가 열려요!</h2>' +
-        hintRouteHtml(G) +
-        '<p class="lead">아래 지령의 정답을 입력하면 <b>🔓 힌트 해금!</b> 카드가 열려요.</p>' +
-        '<div class="hint-mission-box">' +
-          '<span class="hint-mission-tag">📜 지령</span>' +
-          '<p class="hint-mission-text">' + esc(hintMissionText(code, state.team)) + '</p>' +
-        '</div>' +
-        '<p class="hint-mission-note">※ 지금은 임시 예시 지령이에요 · 실제 방탈출 문제가 확정되면 교체될 예정이에요.</p>' +
-        '<form class="quiz-form" id="hintMissionForm" autocomplete="off">' +
-          '<input id="hintMissionAnswer" type="text" maxlength="20" placeholder="지령 정답 입력" aria-label="방탈출 지령 정답 입력" autocomplete="off" autocorrect="off" spellcheck="false">' +
-          '<button type="submit" class="btn primary" id="hintMissionSubmitBtn">지령 풀기</button>' +
-        '</form>' +
-        '<p class="quiz-feedback" id="hintMissionFeedback" role="status">' + esc(feedbackMsg || '') + '</p>' +
-        '<p class="tip-note">정답을 맞히면 이 QR의 힌트 카드(단서 숫자)가 열리고, 다음부터는 스캔하면 바로 열려요!</p>' +
-      '</div>';
-    var f = document.getElementById('hintMissionForm');
-    if (f) f.addEventListener('submit', onHintMissionSubmit);
-    var inp = document.getElementById('hintMissionAnswer');
-    if (inp) {
-      inp.value = readStoredText(hintDraftKey(code));
-      inp.addEventListener('input', function () {
-        if (String(inp.value || '').trim()) writeStoredText(hintDraftKey(code), inp.value);
-        else removeStoredKey(hintDraftKey(code));
-      });
-    }
-    if (inp && !feedbackMsg) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60);
-  }
-
-  function onHintMissionSubmit(ev) {
-    ev.preventDefault();
-    var code = state.currentCode;
-    var H = HINTS[code];
-    if (!H || HINT_CODES.indexOf(code) < 0) return;
-    var G0 = hintGuide(code, state.team);
-    if (G0 && G0.pending) { renderHintPendingCard(code); return; }
-    if (G0 && G0.role === 'coop-recv') { resultCard.innerHTML = hintReceiverHtml(code); return; }
-    if (isQuizTimeEnded()) {
-      showQuizEndedCard();
-      showToast('⏰ 제한 시간이 종료되었어요!');
-      return;
-    }
-    var inp = document.getElementById('hintMissionAnswer');
-    var fb = document.getElementById('hintMissionFeedback');
-    var val = inp ? String(inp.value || '') : '';
-    if (!normAnswer(val)) {
-      if (fb) fb.textContent = '답을 입력해 주세요.';
-      if (inp) { try { inp.focus(); } catch (e) {} }
-      return;
-    }
-    if (isHintMissionCorrect(H, val)) {
-      setHintUnlocked(code);
-      removeStoredKey(hintDraftKey(code));
-      vibrate([60, 50, 120]);
-      resultCard.innerHTML = renderHintCard(code, { unlocked: true, justUnlocked: true });
-      var rec = recordOnce(code, 'hint', hintLabel(code, state.team), 0);
-      var unlockMsg = rec.duplicate
-        ? '🔓 힌트 해금! 단서 숫자를 확인해 보세요.'
-        : '🔓 힌트 해금! 단서 숫자를 확인해 보세요.';
-      if (rec.duplicate) setSendStatus('dup', '이 팀에서 이미 기록된 힌트예요 · 중복으로 보내지 않았어요.');
-      else setSendStatus('ok', unlockMsg);
-      grantHintUnlockQuota(code).then(function (qr) {
-        if (state.currentCode !== code) return;
-        if (qr && qr.ok && qr.granted) {
-          vibrate(40);
-          setSendStatus('ok', unlockMsg + ' · 🛡️ 관리자 문의권 +1 · 📡 팀 간 소통권 +1');
-        }
-      });
-      return;
-    }
-    vibrate(160);
-    if (inp) { try { inp.value = ''; inp.focus(); } catch (e) {} }
-    removeStoredKey(hintDraftKey(code));
-    if (fb) fb.textContent = '아직 지령이 풀리지 않았어요. 다시 확인해 주세요!';
   }
 
   function renderHintCard(code, opts) {
