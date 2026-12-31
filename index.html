@@ -1735,6 +1735,44 @@ body.is-locked { overflow: hidden; }
 .lock-msg-row.is-all .lock-msg-bubble { background: rgba(255, 200, 87, .12); border: 2px solid #ef4444; color: #ffe6b0; }
 .lock-msg-empty { margin: 4px 0; text-align: center; font-size: 12.5px; color: var(--muted); }
 
+/* 🎧 H7K2M4 임베드 오디오 (귀 팀 #1 · 입 팀 #1 역재생) — 명시적 ▶ 재생 · 3회 제한 */
+.audio-box { margin: 12px 0 12px; padding: 12px 11px; border-radius: 14px; background: rgba(255, 255, 255, .55); border: 1.5px solid #b08a3e; text-align: left; }
+.audio-box-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.audio-tag { font-size: 12px; font-weight: 800; color: #4a2f0c; }
+.audio-badge, .audio-count, .audio-track-count { display: inline-block; padding: 2px 9px; border-radius: 999px; background: #8a5a12; color: #fff8e4; font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.audio-count.is-zero, .audio-track-count.is-zero { background: #b42318; }
+.audio-note, .audio-unlock-note { margin: 0 0 8px; font-size: 12px; line-height: 1.5; color: #5b4219; word-break: keep-all; }
+.audio-player-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.audio-play-btn { appearance: none; cursor: pointer; border: 0; border-radius: 10px; padding: 8px 13px; background: #8a5a12; color: #fff8e4; font-family: var(--font-read); font-size: 13px; font-weight: 800; line-height: 1.3; }
+.audio-play-btn:disabled { cursor: default; opacity: .55; }
+.audio-play-btn.is-locked { background: #8f1d14; opacity: 1; }
+.audio-download-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 7px 10px; border-radius: 10px; border: 1.5px solid #b08a3e; background: #fff8e4; color: #4a2f0c; font-size: 12px; font-weight: 800; text-decoration: none; line-height: 1.3; }
+.audio-download-btn:hover { background: #fff; }
+.audio-el { display: none; }
+.audio-lock-msg { margin-top: 8px; padding: 10px 11px; border-radius: 12px; background: rgba(180, 35, 24, .1); border: 1.5px solid rgba(180, 35, 24, .45); color: #8f1d14; font-size: 13px; font-weight: 800; line-height: 1.5; word-break: keep-all; }
+.audio-track-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.audio-track-card { padding: 9px 9px 10px; border-radius: 12px; background: rgba(255, 248, 228, .66); border: 1.5px solid rgba(176, 138, 62, .6); }
+.audio-track-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 2px; }
+.audio-track-label { font-size: 13px; font-weight: 800; color: #4a2f0c; }
+.audio-track-slot { font-size: 11px; font-weight: 800; color: #6b5121; }
+.audio-track-count { margin-bottom: 6px; font-size: 11px; }
+.audio-unlock-box { margin-top: 12px; padding: 10px; border-radius: 12px; background: rgba(255, 248, 228, .68); border: 1.5px dashed #b08a3e; }
+.audio-unlock-box.is-unlocked { border-style: solid; border-color: #2f6b4f; background: rgba(47, 107, 79, .1); }
+.audio-unlock-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.audio-unlock-title { font-size: 13px; font-weight: 800; color: #4a2f0c; }
+.audio-unlock-badge { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(138, 90, 18, .14); color: #6e4a10; white-space: nowrap; }
+.audio-unlock-box.is-unlocked .audio-unlock-badge { background: rgba(47, 107, 79, .16); color: #20543a; }
+.audio-code-row { display: flex; gap: 6px; align-items: stretch; }
+.audio-code-input { flex: 1 1 auto; min-width: 0; padding: 10px 11px; border-radius: 10px; border: 1.5px solid #b08a3e; background: #fffaf0; color: #2b1d08; font-family: var(--font-mono); font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.audio-code-input::placeholder { color: #9b7b45; font-family: var(--font-read); font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+.audio-code-input:focus { outline: 2px solid #8a5a12; outline-offset: 1px; }
+.audio-unlock-btn { flex: none; padding: 9px 11px; font-size: 12px; background: #fff8e4; border: 1.5px solid #b08a3e; color: #4a2f0c; }
+.audio-feedback { margin: 6px 0 0; font-size: 11.5px; font-weight: 800; line-height: 1.45; color: #b42318; }
+.audio-feedback:empty { display: none; }
+@media (min-width: 420px) {
+  .audio-track-grid { grid-template-columns: 1fr 1fr; }
+}
+
 @media (min-width: 480px) {
   .card { padding: 24px 22px 28px; }
   .card h2 { font-size: 28px; }
@@ -2109,6 +2147,25 @@ body.is-locked { overflow: hidden; }
   var QUIZ_STATE_PREFIX = 'rec_quiz_state_';
   /* 🔐 방탈출 힌트 해금 상태(QR 스캔 즉시 해금) — 기기(팀별 + 코드별)에 저장 */
   var HINT_UNLOCK_PREFIX = 'rec_hint_unlocked_';
+  /* 🎧 H7K2M4 팀별 게임 오디오 — 귀 팀 #1 3회+느린 힌트(E2H1NT) · 입 팀 #1 역재생 2트랙 각 3회+무제한(M4H1NT) */
+  var HINT_AUDIO_CODE = 'H7K2M4';
+  var AUDIO_MAX_PLAYS = 3;
+  var EAR_AUDIO_TEAM = 'team2';
+  var EAR_MAIN_SRC = 'assets/ear-36-main.mp3';
+  var EAR_HINT_SRC = 'assets/ear-36-hint.mp3';
+  var EAR_UNLOCK_CODE = 'E2H1NT';
+  var EAR_PLAY_KEY_PREFIX = 'rec_ear_plays_';
+  var EAR_HINT_UNLOCK_PREFIX = 'rec_ear_hint_unlocked_';
+  var EAR_LOCK_MSG = '3번을 모두 들었어요! 더 들으려면 진행자에게 힌트를 요청해 주세요.';
+  var MOUTH_AUDIO_TEAM = 'team4';
+  var MOUTH_UNLOCK_CODE = 'M4H1NT';
+  var MOUTH_PLAY_KEY_PREFIX = 'rec_mouth_plays_';
+  var MOUTH_UNLOCK_PREFIX = 'rec_mouth_unlocked_';
+  var MOUTH_LOCK_MSG = '3번을 모두 들었어요! 더 들으려면 진행자에게 코드를 요청해 주세요.';
+  var MOUTH_TRACKS = [
+    { id: 'track1', label: '역재생 #1', slot: '첫 번째 숫자', src: 'assets/mouth-1-reversed.mp3' },
+    { id: 'track2', label: '역재생 #2', slot: '두 번째 숫자', src: 'assets/mouth-2-reversed.mp3' }
+  ];
   /* 📢 5분 전 자동 전체 공지 — 게임 진행 중 남은 시간 300초 이하가 되는 순간 팀+gameStartTs 기준 1회만 */
   var FIVE_MIN_NOTICE_SEC = 300;
   var FIVE_MIN_NOTICE_TEXT = '⏰ 남은 시간 5분! 서둘러 주세요!';
@@ -2247,6 +2304,339 @@ body.is-locked { overflow: hidden; }
     try { localStorage.setItem(hintUnlockKey(code), '1'); } catch (e) {}
   }
 
+  /* 🎧 H7K2M4 팀별 게임 오디오 — 명시적 ▶ 재생(자동재생 없음) · 3회 제한 · 진행자 코드 해금 (Apps Script 수정 불필요) */
+  function audioTeamId(teamId) { return teamId || state.team || ''; }
+  function audioCodeNormalize(rawCode) { return String(rawCode == null ? '' : rawCode).toUpperCase().replace(/\s+/g, ''); }
+  function readAudioCount(key) {
+    try {
+      var n = parseInt(localStorage.getItem(key), 10);
+      if (!isFinite(n) || n < 0) n = 0;
+      if (n > AUDIO_MAX_PLAYS) n = AUDIO_MAX_PLAYS;
+      return n;
+    } catch (e) { return 0; }
+  }
+  function writeAudioCount(key, n) {
+    var v = Math.floor(Number(n) || 0);
+    if (v < 0) v = 0;
+    if (v > AUDIO_MAX_PLAYS) v = AUDIO_MAX_PLAYS;
+    try { localStorage.setItem(key, String(v)); } catch (e) {}
+    return v;
+  }
+  function earPlayKey(teamId) { return EAR_PLAY_KEY_PREFIX + audioTeamId(teamId) + '_' + HINT_AUDIO_CODE; }
+  function earHintUnlockKey(teamId) { return EAR_HINT_UNLOCK_PREFIX + audioTeamId(teamId) + '_' + HINT_AUDIO_CODE; }
+  function earPlayCount(teamId) { return readAudioCount(earPlayKey(teamId)); }
+  function setEarPlayCount(teamId, n) { return writeAudioCount(earPlayKey(teamId), n); }
+  function earRemaining(teamId) { return Math.max(0, AUDIO_MAX_PLAYS - earPlayCount(teamId)); }
+  function earHintUnlocked(teamId) {
+    try { return localStorage.getItem(earHintUnlockKey(teamId)) === '1'; } catch (e) { return false; }
+  }
+  function unlockEarHint(rawCode, teamId) {
+    var t = audioTeamId(teamId);
+    if (t !== EAR_AUDIO_TEAM) return { ok: false, reason: 'team' };
+    if (audioCodeNormalize(rawCode) !== EAR_UNLOCK_CODE) return { ok: false, reason: 'code' };
+    var already = earHintUnlocked(t);
+    if (!already) { try { localStorage.setItem(earHintUnlockKey(t), '1'); } catch (e) {} }
+    return { ok: true, already: already };
+  }
+  function mouthTrackPlayKey(teamId, trackId) { return MOUTH_PLAY_KEY_PREFIX + audioTeamId(teamId) + '_' + trackId + '_' + HINT_AUDIO_CODE; }
+  function mouthTrackPlayCount(teamId, trackId) { return readAudioCount(mouthTrackPlayKey(teamId, trackId)); }
+  function setMouthTrackPlayCount(teamId, trackId, n) { return writeAudioCount(mouthTrackPlayKey(teamId, trackId), n); }
+  function mouthTrackRemaining(teamId, trackId) { return Math.max(0, AUDIO_MAX_PLAYS - mouthTrackPlayCount(teamId, trackId)); }
+  function mouthUnlockKey(teamId) { return MOUTH_UNLOCK_PREFIX + audioTeamId(teamId) + '_' + HINT_AUDIO_CODE; }
+  function mouthUnlocked(teamId) {
+    try { return localStorage.getItem(mouthUnlockKey(teamId)) === '1'; } catch (e) { return false; }
+  }
+  function unlockMouthHint(rawCode, teamId) {
+    var t = audioTeamId(teamId);
+    if (t !== MOUTH_AUDIO_TEAM) return { ok: false, reason: 'team' };
+    if (audioCodeNormalize(rawCode) !== MOUTH_UNLOCK_CODE) return { ok: false, reason: 'code' };
+    var already = mouthUnlocked(t);
+    if (!already) { try { localStorage.setItem(mouthUnlockKey(t), '1'); } catch (e) {} }
+    return { ok: true, already: already };
+  }
+
+  function renderEarAudioSection() {
+    var team = state.team;
+    var remain = earRemaining(team);
+    var mainLocked = remain <= 0;
+    var hintUnlocked = earHintUnlocked(team);
+    return '<div class="audio-box ear-audio-box" id="earAudioBox">' +
+        '<div class="audio-box-head">' +
+          '<span class="audio-tag">🎧 귀 팀 #1 오디오</span>' +
+          '<span class="audio-count' + (mainLocked ? ' is-zero' : '') + '" id="earMainCount" role="status">남은 재생 횟수: ' + remain + ' / ' + AUDIO_MAX_PLAYS + '회</span>' +
+        '</div>' +
+        '<p class="audio-note">겹쳐진 소리를 잘 듣고 힌트를 찾아보세요. ▶ 재생을 누를 때마다 1회씩 차감돼요.</p>' +
+        '<div class="audio-player-row">' +
+          '<button type="button" class="audio-play-btn' + (mainLocked ? ' is-locked' : '') + '" id="earMainPlayBtn"' + (mainLocked ? ' disabled aria-disabled="true"' : '') + '>' + (mainLocked ? '🔒 3회 모두 사용' : '▶ 재생') + '</button>' +
+          '<audio id="earMainAudio" class="audio-el" preload="metadata" playsinline src="' + EAR_MAIN_SRC + '"></audio>' +
+        '</div>' +
+        '<div id="earMainLockMsg" class="audio-lock-msg"' + (mainLocked ? '' : ' hidden') + '>🔒 ' + esc(EAR_LOCK_MSG) + '</div>' +
+        '<div class="audio-unlock-box' + (hintUnlocked ? ' is-unlocked' : ' is-locked') + '" id="earHintBox">' +
+          '<div class="audio-unlock-head">' +
+            '<span class="audio-unlock-title">🐢 느린 힌트 (무제한)</span>' +
+            '<span class="audio-unlock-badge">' + (hintUnlocked ? '🔓 열림' : '🔒 잠김') + '</span>' +
+          '</div>' +
+          (hintUnlocked
+            ? '<p class="audio-unlock-note">진행자가 잠금을 풀었어요. 느린 버전을 원하는 만큼 들어 보세요.</p>' +
+              '<div class="audio-player-row">' +
+                '<button type="button" class="audio-play-btn" id="earHintPlayBtn">▶ 재생</button>' +
+                '<audio id="earHintAudio" class="audio-el" preload="metadata" playsinline src="' + EAR_HINT_SRC + '"></audio>' +
+              '</div>'
+            : '<p class="audio-unlock-note">진행자에게 요청하면 알려 주는 코드를 입력하면 열려요.</p>' +
+              '<div class="audio-code-row">' +
+                '<input type="text" id="earHintCodeInput" class="audio-code-input" maxlength="12" placeholder="진행자에게 받은 코드" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="느린 힌트 잠금 해제 코드">' +
+                '<button type="button" class="btn soft audio-unlock-btn" id="earHintUnlockBtn" data-ear-unlock="1">🔓 느린 힌트 열기</button>' +
+              '</div>' +
+              '<p class="audio-feedback" id="earHintFeedback" role="status"></p>') +
+        '</div>' +
+      '</div>';
+  }
+
+  function mouthTrackCardHtml(t, unlocked) {
+    var team = state.team;
+    var cap = (t.id === 'track1') ? '1' : '2';
+    var remain = mouthTrackRemaining(team, t.id);
+    var locked = !unlocked && remain <= 0;
+    var countText = unlocked ? '남은 재생 횟수: 무제한' : ('남은 재생 횟수: ' + remain + ' / ' + AUDIO_MAX_PLAYS + '회');
+    return '<div class="audio-track-card" id="mouthTrack' + cap + 'Card">' +
+        '<div class="audio-track-head">' +
+          '<span class="audio-track-label">' + esc(t.label) + '</span>' +
+          '<span class="audio-track-slot">' + esc(t.slot) + '</span>' +
+        '</div>' +
+        '<div class="audio-track-count' + (locked ? ' is-zero' : '') + '" id="mouthTrack' + cap + 'Count" role="status">' + countText + '</div>' +
+        '<div class="audio-player-row">' +
+          '<button type="button" class="audio-play-btn' + (locked ? ' is-locked' : '') + '" id="mouthTrack' + cap + 'PlayBtn"' + (locked ? ' disabled aria-disabled="true"' : '') + '>' + (locked ? '🔒 3회 모두 사용' : '▶ 재생') + '</button>' +
+          '<a class="audio-download-btn" id="mouthTrack' + cap + 'Download" href="' + t.src + '" download="' + t.src.split('/').pop() + '" type="audio/mpeg">⬇ 파일 저장 (역재생 앱용)</a>' +
+        '</div>' +
+        '<audio id="mouthTrack' + cap + 'Audio" class="audio-el" preload="metadata" playsinline src="' + t.src + '"></audio>' +
+        '<div id="mouthTrack' + cap + 'LockMsg" class="audio-lock-msg"' + (locked ? '' : ' hidden') + '>🔒 ' + esc(MOUTH_LOCK_MSG) + '</div>' +
+      '</div>';
+  }
+
+  function renderMouthAudioSection() {
+    var unlocked = mouthUnlocked(state.team);
+    var cards = MOUTH_TRACKS.map(function (t) { return mouthTrackCardHtml(t, unlocked); }).join('');
+    return '<div class="audio-box mouth-audio-box" id="mouthAudioBox">' +
+        '<div class="audio-box-head">' +
+          '<span class="audio-tag">👄 입 팀 #1 역재생 오디오</span>' +
+          '<span class="audio-badge">트랙마다 3회</span>' +
+        '</div>' +
+        '<p class="audio-note">파일을 저장해 역재생 앱에서 듣거나, ▶ 재생 버튼으로 바로 들어 보세요. ▶ 재생을 누를 때마다 1회씩 차감돼요.</p>' +
+        '<div class="audio-track-grid">' + cards + '</div>' +
+        '<div class="audio-unlock-box' + (unlocked ? ' is-unlocked' : ' is-locked') + '" id="mouthHintBox">' +
+          '<div class="audio-unlock-head">' +
+            '<span class="audio-unlock-title">🔓 진행자 코드 (두 트랙 모두 무제한)</span>' +
+            '<span class="audio-unlock-badge">' + (unlocked ? '🔓 열림' : '🔒 잠김') + '</span>' +
+          '</div>' +
+          (unlocked
+            ? '<p class="audio-unlock-note">진행자가 잠금을 풀었어요. 이제 두 트랙을 횟수 제한 없이 들어 보세요.</p>'
+            : '<p class="audio-unlock-note">3회를 다 들었을 때 진행자에게 코드를 요청해 입력하면 두 트랙 모두 무제한으로 들을 수 있어요.</p>' +
+              '<div class="audio-code-row">' +
+                '<input type="text" id="mouthHintCodeInput" class="audio-code-input" maxlength="12" placeholder="진행자에게 받은 코드" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="역재생 무제한 해금 코드">' +
+                '<button type="button" class="btn soft audio-unlock-btn" id="mouthHintUnlockBtn" data-mouth-unlock="1">🔓 무제한 듣기 열기</button>' +
+              '</div>' +
+              '<p class="audio-feedback" id="mouthHintFeedback" role="status"></p>') +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderTeamAudioSection(code) {
+    if (code !== HINT_AUDIO_CODE) return '';
+    if (state.team === EAR_AUDIO_TEAM) return renderEarAudioSection();
+    if (state.team === MOUTH_AUDIO_TEAM) return renderMouthAudioSection();
+    return '';
+  }
+
+  function paintEarMainUi(teamId, opts) {
+    opts = opts || {};
+    var remain = earRemaining(teamId);
+    var exhausted = remain <= 0;
+    var cnt = document.getElementById('earMainCount');
+    var btn = document.getElementById('earMainPlayBtn');
+    var lockMsg = document.getElementById('earMainLockMsg');
+    if (cnt) {
+      cnt.textContent = '남은 재생 횟수: ' + remain + ' / ' + AUDIO_MAX_PLAYS + '회';
+      cnt.classList.toggle('is-zero', exhausted);
+    }
+    if (btn) {
+      if (opts.playing) {
+        btn.disabled = true; btn.textContent = '▶ 재생 중…'; btn.classList.remove('is-locked');
+      } else if (exhausted) {
+        btn.disabled = true; btn.textContent = '🔒 3회 모두 사용'; btn.classList.add('is-locked');
+      } else {
+        btn.disabled = false; btn.textContent = '▶ 재생'; btn.classList.remove('is-locked');
+      }
+    }
+    if (lockMsg) lockMsg.hidden = !(exhausted && !opts.playing);
+  }
+
+  function bindToggleAudioPlayer(audioId, btnId) {
+    var a = document.getElementById(audioId);
+    var b = document.getElementById(btnId);
+    if (!a || !b) return;
+    b.onclick = function () {
+      if (a.paused) {
+        try { if (a.ended) a.currentTime = 0; } catch (e) {}
+        b.textContent = '⏸ 일시정지';
+        try {
+          var p = a.play();
+          if (p && p.catch) p.catch(function () { b.textContent = '▶ 재생'; });
+        } catch (e) { b.textContent = '▶ 재생'; }
+      } else {
+        try { a.pause(); } catch (e) {}
+        b.textContent = '▶ 재생';
+      }
+    };
+    a.onplay = function () { b.textContent = '⏸ 일시정지'; };
+    a.onpause = function () { if (!a.ended) b.textContent = '▶ 재생'; };
+    a.onended = function () { b.textContent = '▶ 재생'; };
+  }
+
+  /* 귀 팀 본 오디오: ▶ 재생 버튼을 누를 때만 시작(자동재생 없음) · 재생 시작마다 1회 차감 · 3회 소진 후 잠금 */
+  function bindEarAudioCard() {
+    if (state.team !== EAR_AUDIO_TEAM || state.currentCode !== HINT_AUDIO_CODE) return;
+    var main = document.getElementById('earMainAudio');
+    var btn = document.getElementById('earMainPlayBtn');
+    if (!main || !btn) return;
+    var team = state.team;
+    var lastSafeTime = Number(main.currentTime) || 0;
+    btn.onclick = function () {
+      if (earRemaining(team) <= 0) { paintEarMainUi(team, {}); return; }
+      try { main.currentTime = 0; } catch (e) {}
+      try {
+        var p = main.play();
+        if (p && p.catch) p.catch(function () { paintEarMainUi(team, {}); });
+      } catch (e) { paintEarMainUi(team, {}); }
+    };
+    main.onplay = function () {
+      var cur = earPlayCount(team);
+      if (cur >= AUDIO_MAX_PLAYS) {
+        try { main.pause(); } catch (e) {}
+        try { main.currentTime = 0; } catch (e) {}
+        paintEarMainUi(team, {});
+        return;
+      }
+      setEarPlayCount(team, cur + 1);
+      paintEarMainUi(team, { playing: true });
+    };
+    main.ontimeupdate = function () { if (!main.seeking) lastSafeTime = Number(main.currentTime) || 0; };
+    main.onseeking = function () { try { main.currentTime = lastSafeTime; } catch (e) {} };
+    main.onended = function () { paintEarMainUi(team, {}); };
+    main.onpause = function () {
+      if (main.ended) return;
+      if (earPlayCount(team) < AUDIO_MAX_PLAYS) paintEarMainUi(team, {});
+    };
+    paintEarMainUi(team, {});
+    bindToggleAudioPlayer('earHintAudio', 'earHintPlayBtn');
+  }
+
+  function paintMouthTrackUi(teamId, trackId, cap, opts) {
+    opts = opts || {};
+    var unlocked = mouthUnlocked(teamId);
+    var remain = mouthTrackRemaining(teamId, trackId);
+    var exhausted = !unlocked && remain <= 0;
+    var cnt = document.getElementById('mouthTrack' + cap + 'Count');
+    var btn = document.getElementById('mouthTrack' + cap + 'PlayBtn');
+    var lockMsg = document.getElementById('mouthTrack' + cap + 'LockMsg');
+    if (cnt) {
+      cnt.textContent = unlocked ? '남은 재생 횟수: 무제한' : ('남은 재생 횟수: ' + remain + ' / ' + AUDIO_MAX_PLAYS + '회');
+      cnt.classList.toggle('is-zero', exhausted);
+    }
+    if (btn) {
+      if (opts.playing) {
+        btn.disabled = true; btn.textContent = '▶ 재생 중…'; btn.classList.remove('is-locked');
+      } else if (exhausted) {
+        btn.disabled = true; btn.textContent = '🔒 3회 모두 사용'; btn.classList.add('is-locked');
+      } else {
+        btn.disabled = false; btn.textContent = '▶ 재생'; btn.classList.remove('is-locked');
+      }
+    }
+    if (lockMsg) lockMsg.hidden = !(exhausted && !opts.playing);
+  }
+
+  /* 입 팀 역재생 2트랙: 각각 ▶ 재생 버튼으로만 시작 · 각 3회 제한 · M4H1NT 해금 시 두 트랙 모두 무제한 */
+  function bindMouthAudioCard() {
+    if (state.team !== MOUTH_AUDIO_TEAM || state.currentCode !== HINT_AUDIO_CODE) return;
+    var team = state.team;
+    MOUTH_TRACKS.forEach(function (t) {
+      var cap = (t.id === 'track1') ? '1' : '2';
+      var main = document.getElementById('mouthTrack' + cap + 'Audio');
+      var btn = document.getElementById('mouthTrack' + cap + 'PlayBtn');
+      if (!main || !btn) return;
+      var lastSafeTime = Number(main.currentTime) || 0;
+      btn.onclick = function () {
+        var unlocked = mouthUnlocked(team);
+        if (!unlocked && mouthTrackRemaining(team, t.id) <= 0) { paintMouthTrackUi(team, t.id, cap, {}); return; }
+        try { main.currentTime = 0; } catch (e) {}
+        try {
+          var p = main.play();
+          if (p && p.catch) p.catch(function () { paintMouthTrackUi(team, t.id, cap, {}); });
+        } catch (e) { paintMouthTrackUi(team, t.id, cap, {}); }
+      };
+      main.onplay = function () {
+        if (mouthUnlocked(team)) { paintMouthTrackUi(team, t.id, cap, { playing: true }); return; }
+        var cur = mouthTrackPlayCount(team, t.id);
+        if (cur >= AUDIO_MAX_PLAYS) {
+          try { main.pause(); } catch (e) {}
+          try { main.currentTime = 0; } catch (e) {}
+          paintMouthTrackUi(team, t.id, cap, {});
+          return;
+        }
+        setMouthTrackPlayCount(team, t.id, cur + 1);
+        paintMouthTrackUi(team, t.id, cap, { playing: true });
+      };
+      main.ontimeupdate = function () { if (!main.seeking) lastSafeTime = Number(main.currentTime) || 0; };
+      main.onseeking = function () { try { main.currentTime = lastSafeTime; } catch (e) {} };
+      main.onended = function () { paintMouthTrackUi(team, t.id, cap, {}); };
+      main.onpause = function () {
+        if (main.ended) return;
+        if (mouthUnlocked(team) || mouthTrackPlayCount(team, t.id) < AUDIO_MAX_PLAYS) paintMouthTrackUi(team, t.id, cap, {});
+      };
+      paintMouthTrackUi(team, t.id, cap, {});
+    });
+  }
+
+  function bindHintAudioCard() {
+    bindEarAudioCard();
+    bindMouthAudioCard();
+  }
+
+  function tryEarHintUnlock() {
+    var input = document.getElementById('earHintCodeInput');
+    var fb = document.getElementById('earHintFeedback');
+    var res = unlockEarHint(input ? input.value : '', state.team);
+    if (res.ok) {
+      vibrate([40, 40, 80]);
+      if (state.currentCode === HINT_AUDIO_CODE && state.team === EAR_AUDIO_TEAM) {
+        resultCard.innerHTML = renderHintCard(HINT_AUDIO_CODE, { unlocked: true, rescan: true });
+        bindHintAudioCard();
+      }
+      setSendStatus('ok', '🐢 느린 힌트 잠금 해제! 이제 무제한으로 들을 수 있어요.');
+      return true;
+    }
+    if (fb) fb.textContent = '코드가 맞지 않아요. 진행자에게 받은 코드를 다시 확인해 주세요.';
+    if (input) { try { input.focus(); input.select(); } catch (e) {} }
+    return false;
+  }
+
+  function tryMouthHintUnlock() {
+    var input = document.getElementById('mouthHintCodeInput');
+    var fb = document.getElementById('mouthHintFeedback');
+    var res = unlockMouthHint(input ? input.value : '', state.team);
+    if (res.ok) {
+      vibrate([40, 40, 80]);
+      if (state.currentCode === HINT_AUDIO_CODE && state.team === MOUTH_AUDIO_TEAM) {
+        resultCard.innerHTML = renderHintCard(HINT_AUDIO_CODE, { unlocked: true, rescan: true });
+        bindHintAudioCard();
+      }
+      setSendStatus('ok', '🔓 역재생 두 트랙 무제한 듣기 잠금 해제! 이제 횟수 제한 없이 들을 수 있어요.');
+      return true;
+    }
+    if (fb) fb.textContent = '코드가 맞지 않아요. 진행자에게 받은 코드를 다시 확인해 주세요.';
+    if (input) { try { input.focus(); input.select(); } catch (e) {} }
+    return false;
+  }
+
   /* ───── 방탈출 게임 데이터 (2026-12-31 손글씨 기획안 반영 · 코드 H7K2M4 · P3R8N6 · K5N8T3) ─────
      《ONE BODY》 — 각 지체가 되어 협동으로 '예수' 아래 모임을 기억하라
      방탈출 (최대 30분) · 총 문제 3개 — 팀별 1개 + 협동 2개
@@ -2280,7 +2670,7 @@ body.is-locked { overflow: hidden; }
         { from: 'team4', to: 'team2', text: '한 글자씩 동시에 말하기 (입 팀원들이 글자 쪽지를 나눠 동시에 외쳐 녹음/영상 전송 → 귀 팀이 조합)' },
         { from: 'team2', to: 'team3', text: '박수·신호 해석 (손 팀이 보낸 쾅/짝 박수 신호를 귀 팀이 숫자로 해석해 알려 주기)' },
         { from: 'team5', to: 'team4', text: '전화번호 패드 5문장 퀴즈 (입 팀의 5문장 지시대로 바닥 타일을 밟아 도착 숫자 알려 주기)' },
-        { from: 'team1', to: 'team5', text: '4색 화살표 암호 10개 (눈 팀의 4색 화살표 카드와 색 규칙표를 발 팀에게 사진으로 보내기)' }
+        { from: 'team1', to: 'team5', text: '검정 화살표 7개 말로만 설명 (사진은 눈 팀만 보고 말로 설명 → 발 팀이 받아 적어 걷기)' }
       ]
     },
     'K5N8T3': {
@@ -2288,9 +2678,9 @@ body.is-locked { overflow: hidden; }
       links: [
         { from: 'team3', to: 'team1', text: '손모양(수화) 해석 (손 팀이 수화 동작을 사진으로 찍어 눈 팀에게 보내기)' },
         { from: 'team3', to: 'team2', text: '블라인드 박스 물건 소리 맞히기 (손 팀이 박스 안 물건을 톡톡·사각거리는 소리만 녹음해 보내면 → 귀 팀이 듣고 물건 맞히기)' },
-        { from: 'team3', to: 'team3', text: '스키테일 암호 (팀 내 혼자: 방 안 종이띠와 맞는 지름의 기둥을 찾아 감아 숫자 읽기)' },
+        { from: 'team3', to: 'team3', text: '스키테일 암호 (팀 내 혼자: 방 안 종이띠를 기둥에 세로로 감아 한글 다섯 글자 읽기)' },
         { from: 'team2', to: 'team4', text: '모스부호 해석 (입 팀이 입으로 소리 내어 보낸 모스부호를 귀 팀이 숫자로 해석해 알려 주기)' },
-        { from: 'team3', to: 'team5', text: '색깔 나무 막대 세기 (손 팀이 놓인 색깔 나무 막대 개수로 계산해 발 팀에게 알려 주기)' }
+        { from: 'team3', to: 'team5', text: '4색 나무 막대 나눠 숨기기 (손 방 8개 세어서 발 팀에 보내기 → 두 방 합쳐 계산)' }
       ]
     }
   };
@@ -3798,7 +4188,7 @@ body.is-locked { overflow: hidden; }
     }
     if (HINT_CODES.indexOf(code) >= 0) {
       // 복원은 '보여 주기만' 한다 (기록·보상 재지급 없음) — 받는 팀·미정 카드는 그대로 안내 카드
-      resultCard.innerHTML = renderHintCard(code, isHintUnlocked(code) ? { unlocked: true, rescan: true } : {});
+      showHintCard(code, isHintUnlocked(code) ? { unlocked: true, rescan: true } : {});
       if (isHintUnlocked(code)) setSendStatus('ok', '🔓 이미 해금한 힌트예요! 단서를 다시 확인해 보세요.');
       return true;
     }
@@ -3867,7 +4257,7 @@ body.is-locked { overflow: hidden; }
     if (!H) return;
     var G = hintGuide(code, state.team);
     if (G && (G.pending || G.role === 'coop-recv')) {
-      resultCard.innerHTML = renderHintCard(code, {});
+      showHintCard(code, {});
       setSendStatus('', '');
       return;
     }
@@ -3875,14 +4265,14 @@ body.is-locked { overflow: hidden; }
     setHintUnlocked(code);
     removeStoredKey(hintDraftKey(code));   // 예전 지령 입력칸 초안이 남아 있으면 정리
     if (already) {
-      resultCard.innerHTML = renderHintCard(code, { unlocked: true, rescan: true });
+      showHintCard(code, { unlocked: true, rescan: true });
       var recOld = recordOnce(code, 'hint', hintLabel(code, state.team), 0);
       if (recOld.duplicate) setSendStatus('dup', '이 팀에서 이미 기록된 힌트예요 · 중복으로 보내지 않았어요.');
       else setSendStatus('ok', '🔓 이미 해금한 힌트예요! 단서를 다시 확인해 보세요.');
       return;
     }
     vibrate([60, 50, 120]);
-    resultCard.innerHTML = renderHintCard(code, { unlocked: true, justUnlocked: true });
+    showHintCard(code, { unlocked: true, justUnlocked: true });
     var unlockMsg = '🔓 힌트 해금! 단서 숫자를 확인해 보세요.';
     var rec = recordOnce(code, 'hint', hintLabel(code, state.team), 0);
     if (rec.duplicate) setSendStatus('dup', '이 팀에서 이미 기록된 힌트예요 · 중복으로 보내지 않았어요.');
@@ -3959,11 +4349,17 @@ body.is-locked { overflow: hidden; }
       '<h2>' + esc(hintTitle(code, state.team)) + '</h2>' +
       hintRouteHtml(G) +
       '<p class="lead">' + esc(leadText) + '</p>' +
+      renderTeamAudioSection(code) +
       locksHtml +
       '<p class="lock4-note">강조된 자리가 이 힌트가 채우는 자리예요 · 찾은 1자리 숫자를 넣어 4자리 자물쇠를 완성하세요.</p>' +
       '<p class="tip-note">💡 ' + esc(hintTip(code, state.team)) + '</p>' +
       '<span class="stamp">힌트 획득!</span>' +
       '</div>';
+  }
+
+  function showHintCard(code, opts) {
+    resultCard.innerHTML = renderHintCard(code, opts);
+    bindHintAudioCard();
   }
 
   function renderTreasureCard(code, status) {
@@ -4201,6 +4597,16 @@ body.is-locked { overflow: hidden; }
       retryTreasure(retryBtn.getAttribute('data-retry-treasure'));
       return;
     }
+    var earUnlockBtn = ev.target.closest('[data-ear-unlock]');
+    if (earUnlockBtn) {
+      tryEarHintUnlock();
+      return;
+    }
+    var mouthUnlockBtn = ev.target.closest('[data-mouth-unlock]');
+    if (mouthUnlockBtn) {
+      tryMouthHintUnlock();
+      return;
+    }
     var b = ev.target.closest('.key-btn');
     if (!b) return;
     if (state.currentCode !== ESCAPE_CODE || state.escapeUnlocked) return;
@@ -4223,6 +4629,18 @@ body.is-locked { overflow: hidden; }
     }
     updatePwDots();
   });
+
+  if (resultCard) {
+    resultCard.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' && ev.target && ev.target.id === 'earHintCodeInput') {
+        ev.preventDefault();
+        tryEarHintUnlock();
+      } else if (ev.key === 'Enter' && ev.target && ev.target.id === 'mouthHintCodeInput') {
+        ev.preventDefault();
+        tryMouthHintUnlock();
+      }
+    });
+  }
 
   document.addEventListener('keydown', function (ev) {
     if (msgState.open || upload.open) return;
@@ -5640,7 +6058,7 @@ body.is-locked { overflow: hidden; }
     try {
       for (var i = localStorage.length - 1; i >= 0; i--) {
         var k = localStorage.key(i);
-        if (k && (k.indexOf(QUIZ_STATE_PREFIX) === 0 || k.indexOf(HINT_UNLOCK_PREFIX) === 0 || k.indexOf(FIVE_MIN_FLAG_PREFIX) === 0 || k.indexOf(AUTO_NOTICE_KEY_PREFIX) === 0 || k.indexOf(CHAT_SEEN_PREFIX) === 0 || k.indexOf(MSG_SEEN_PREFIX) === 0 || k.indexOf(DRAFT_PREFIX) === 0)) localStorage.removeItem(k);
+        if (k && (k.indexOf(QUIZ_STATE_PREFIX) === 0 || k.indexOf(HINT_UNLOCK_PREFIX) === 0 || k.indexOf(EAR_PLAY_KEY_PREFIX) === 0 || k.indexOf(EAR_HINT_UNLOCK_PREFIX) === 0 || k.indexOf(MOUTH_PLAY_KEY_PREFIX) === 0 || k.indexOf(MOUTH_UNLOCK_PREFIX) === 0 || k.indexOf(FIVE_MIN_FLAG_PREFIX) === 0 || k.indexOf(AUTO_NOTICE_KEY_PREFIX) === 0 || k.indexOf(CHAT_SEEN_PREFIX) === 0 || k.indexOf(MSG_SEEN_PREFIX) === 0 || k.indexOf(DRAFT_PREFIX) === 0)) localStorage.removeItem(k);
       }
     } catch (e) {}
     try { localStorage.removeItem(LOCAL_CHAT_MEDIA_KEY); } catch (e) {}

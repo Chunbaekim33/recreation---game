@@ -782,6 +782,34 @@ h1 {
 @media (max-width: 640px) {
   .hint-map-table { min-width: 560px; }
 }
+/* 🎧 H7K2M4 오디오 해금 코드 2종 (귀 팀 E2H1NT · 입 팀 M4H1NT) — 진행자 전용 박스 */
+.admin-audio-code-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 4px 0 14px; }
+.admin-ear-panel {
+  padding: 12px 13px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(89, 227, 232, .55);
+  background: linear-gradient(135deg, rgba(89, 227, 232, .13), rgba(255, 200, 87, .08));
+}
+.admin-ear-panel.admin-mouth-panel { border-color: rgba(255, 95, 162, .55); background: linear-gradient(135deg, rgba(255, 95, 162, .12), rgba(255, 200, 87, .08)); }
+.admin-ear-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.admin-ear-head h3 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 18px; color: var(--text); }
+.admin-ear-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; background: rgba(89, 227, 232, .18); border: 1px solid rgba(89, 227, 232, .55); color: var(--cyan); font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+.admin-ear-badge.mouth { background: rgba(255, 95, 162, .18); border-color: rgba(255, 95, 162, .55); color: var(--magenta); }
+.admin-ear-code-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.admin-ear-code { display: inline-block; padding: 5px 14px; border-radius: 10px; border: 1.5px dashed var(--amber); background: rgba(0, 0, 0, .32); color: var(--amber); font-family: var(--font-mono); font-size: 22px; font-weight: 700; letter-spacing: .12em; line-height: 1.25; }
+.admin-ear-note { margin: 0; font-size: 12px; line-height: 1.55; color: var(--muted); word-break: keep-all; }
+.admin-ear-note b { color: var(--text); }
+.admin-ear-status { margin: 6px 0 0; min-height: 0; font-size: 12px; font-weight: 700; line-height: 1.45; }
+.admin-ear-status:empty { display: none; }
+.admin-ear-status.is-ok { color: var(--green); }
+.admin-ear-status.is-error { color: var(--danger); }
+@media (max-width: 820px) {
+  .admin-audio-code-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .admin-ear-code { font-size: 20px; }
+  .admin-ear-code-row .btn { flex: 1 1 auto; }
+}
 </style>
 </head>
 <body>
@@ -889,6 +917,35 @@ h1 {
     <p class="hint-map-theme">&lt;One Body&gt; - 각 지체가 되어 협동으로 '예수' 아래 모임을 기억하라</p>
     <p class="hint-map-meta">방탈출 (최대 30분) · 총 문제 3개 — 팀별 1개 + 협동 2개 · <b>4자리 자물쇠</b> = 팀별 게임 2자리 (<code>H7K2M4</code>) + 협동 ① 1자리 (<code>P3R8N6</code>) + 협동 ② 1자리 (<code>K5N8T3</code>)</p>
     <p class="hint-map-meta" id="escapeCodeList"><b>🚪 팀별 탈출 비밀번호</b> (<code>X9Q5W2</code> · 4자리) — 👁️ 눈 <code>7342</code> · 👂 귀 <code>3685</code> · ✋ 손 <code>6419</code> · 👄 입 <code>4853</code> · 🦶 발 <code>9127</code></p>
+    <!-- 🎧 H7K2M4 오디오 해금 코드 2종 (진행자 전용 · 나란히 배치) -->
+    <div class="admin-audio-code-grid" id="adminAudioCodePanel">
+      <div class="admin-ear-panel" id="adminEarHintPanel">
+        <div class="admin-ear-head">
+          <span class="admin-ear-badge">🎧 귀 팀(#2) · H7K2M4</span>
+          <h3>느린 힌트 잠금 해제 코드</h3>
+        </div>
+        <div class="admin-ear-code-row">
+          <code class="admin-ear-code" id="adminEarHintCode">E2H1NT</code>
+          <button type="button" class="btn soft" id="adminEarCopyBtn">📋 코드 복사</button>
+          <button type="button" class="btn primary" id="adminEarSendBtn">👂 귀 팀에 보내기</button>
+        </div>
+        <p class="admin-ear-note">참가자 <b>👂 귀 팀</b>이 <code>H7K2M4</code>를 열면 <b>본 오디오 3회 제한(▶ 재생)</b> 플레이어와 <b>🐢 느린 힌트 (무제한)</b> 잠금 칸이 보여요. 위 코드를 입력하면 잠금이 풀려 느린 오디오를 무제한으로 들을 수 있어요. (Apps Script 재배포 불필요)</p>
+        <p class="admin-ear-status" id="adminEarStatus" role="status"></p>
+      </div>
+      <div class="admin-ear-panel admin-mouth-panel" id="adminMouthHintPanel">
+        <div class="admin-ear-head">
+          <span class="admin-ear-badge mouth">👄 입 팀(#4) · H7K2M4</span>
+          <h3>역재생 무제한 해금 코드</h3>
+        </div>
+        <div class="admin-ear-code-row">
+          <code class="admin-ear-code" id="adminMouthHintCode">M4H1NT</code>
+          <button type="button" class="btn soft" id="adminMouthCopyBtn">📋 코드 복사</button>
+          <button type="button" class="btn primary" id="adminMouthSendBtn">👄 입 팀에 보내기</button>
+        </div>
+        <p class="admin-ear-note">참가자 <b>👄 입 팀</b>이 <code>H7K2M4</code>를 열면 <b>역재생 #1·#2</b> 각각 3회 제한(▶ 재생 + ⬇ 파일 저장) 카드가 보여요. 위 코드를 입력하면 <b>두 트랙 모두 무제한</b>으로 다시 들을 수 있어요. (Apps Script 재배포 불필요)</p>
+        <p class="admin-ear-status" id="adminMouthStatus" role="status"></p>
+      </div>
+    </div>
     <div class="hint-map-scroll" id="hintMapBody"></div>
   </section>
 
@@ -1105,7 +1162,7 @@ h1 {
         { from: 'team4', to: 'team2', text: '한 글자씩 동시에 말하기 (입 팀원들이 글자 쪽지를 나눠 동시에 외쳐 녹음/영상 전송 → 귀 팀이 조합)' },
         { from: 'team2', to: 'team3', text: '박수·신호 해석 (손 팀이 보낸 쾅/짝 박수 신호를 귀 팀이 숫자로 해석해 알려 주기)' },
         { from: 'team5', to: 'team4', text: '전화번호 패드 5문장 퀴즈 (입 팀의 5문장 지시대로 바닥 타일을 밟아 도착 숫자 알려 주기)' },
-        { from: 'team1', to: 'team5', text: '4색 화살표 암호 10개 (눈 팀의 4색 화살표 카드와 색 규칙표를 발 팀에게 사진으로 보내기)' }
+        { from: 'team1', to: 'team5', text: '검정 화살표 7개 말로만 설명 (사진은 눈 팀만 보고 말로 설명 → 발 팀이 받아 적어 걷기)' }
       ]
     },
     'K5N8T3': {
@@ -1113,9 +1170,9 @@ h1 {
       links: [
         { from: 'team3', to: 'team1', text: '손모양(수화) 해석 (손 팀이 수화 동작을 사진으로 찍어 눈 팀에게 보내기)' },
         { from: 'team3', to: 'team2', text: '블라인드 박스 물건 소리 맞히기 (손 팀이 박스 안 물건을 톡톡·사각거리는 소리만 녹음해 보내면 → 귀 팀이 듣고 물건 맞히기)' },
-        { from: 'team3', to: 'team3', text: '스키테일 암호 (팀 내 혼자: 방 안 종이띠와 맞는 지름의 기둥을 찾아 감아 숫자 읽기)' },
+        { from: 'team3', to: 'team3', text: '스키테일 암호 (팀 내 혼자: 방 안 종이띠를 기둥에 세로로 감아 한글 다섯 글자 읽기)' },
         { from: 'team2', to: 'team4', text: '모스부호 해석 (입 팀이 입으로 소리 내어 보낸 모스부호를 귀 팀이 숫자로 해석해 알려 주기)' },
-        { from: 'team3', to: 'team5', text: '색깔 나무 막대 세기 (손 팀이 놓인 색깔 나무 막대 개수로 계산해 발 팀에게 알려 주기)' }
+        { from: 'team3', to: 'team5', text: '4색 나무 막대 나눠 숨기기 (손 방 8개 세어서 발 팀에 보내기 → 두 방 합쳐 계산)' }
       ]
     }
   };
@@ -2636,6 +2693,18 @@ h1 {
      - 로컬 테스트 모드: localStorage 'recreation_messages_local' (index.html 과 공유)
      ══════════════════════════════════════════════════════════════════════ */
   var messageItems = [];
+  var EAR_UNLOCK_CODE = 'E2H1NT';
+  var MOUTH_UNLOCK_CODE = 'M4H1NT';
+  var HOST_AUDIO_CODES = {
+    ear: {
+      code: EAR_UNLOCK_CODE, team: 'team2', label: '👂 귀 팀', statusId: 'adminEarStatus',
+      message: '🎧 귀 팀 느린 힌트 잠금 해제 코드: ' + EAR_UNLOCK_CODE + '\n참가자 화면의 🐢 느린 힌트 (무제한) 칸에 이 코드를 입력해 주세요.'
+    },
+    mouth: {
+      code: MOUTH_UNLOCK_CODE, team: 'team4', label: '👄 입 팀', statusId: 'adminMouthStatus',
+      message: '🎧 입 팀 역재생 무제한 해금 코드: ' + MOUTH_UNLOCK_CODE + '\n참가자 화면의 진행자 코드 입력칸에 이 코드를 입력해 주세요.'
+    }
+  };
   var msgTab = 'team1';
   var msgRenderKey = '';
   var msgLoadedOnce = false;
@@ -2994,6 +3063,14 @@ h1 {
     msgStatus.className = 'msg-compose-note' + (kind ? ' is-' + kind : '');
     if (msgStatusText) msgStatusText.textContent = msg || '';
   }
+  function setHostCodeStatus(which, msg, kind) {
+    var cfg = HOST_AUDIO_CODES[which];
+    var el = document.getElementById(cfg ? cfg.statusId : 'adminEarStatus');
+    if (!el) return;
+    el.className = 'admin-ear-status' + (kind ? ' is-' + kind : '');
+    el.textContent = msg || '';
+  }
+  function setEarStatus(msg, kind) { setHostCodeStatus('ear', msg, kind); }
 
   function refreshLocalMessages() {
     if (appRoot.hidden) return;
@@ -3002,15 +3079,33 @@ h1 {
     setMessages(arr);
   }
 
-  function sendAdminMessage() {
-    if (msgSending) return;
-    var text = String(msgInput ? msgInput.value : '').replace(/\r\n/g, '\n').replace(/^\s+|\s+$/g, '');
-    if (!text) { setMsgStatus('메시지를 입력해 주세요.', 'error'); return; }
-    if (text.length > 500) { setMsgStatus('메시지는 500자까지 보낼 수 있어요.', 'error'); return; }
-    var target = msgTab;
+  function sendAdminMessage(opts) {
+    opts = opts || {};
+    var hostCode = opts.hostCode || '';
+    var hostCfg = hostCode ? HOST_AUDIO_CODES[hostCode] : null;
+    var note = function (msg, kind) {
+      if (hostCfg) setHostCodeStatus(hostCode, msg, kind);
+      else setMsgStatus(msg, kind);
+    };
+    if (msgSending) {
+      if (hostCfg) note('방금 다른 메시지를 보내는 중이에요. 잠시 후 다시 눌러 주세요.', 'error');
+      return;
+    }
+    var rawText = (opts.text != null) ? opts.text : (msgInput ? msgInput.value : '');
+    var text = String(rawText).replace(/\r\n/g, '\n').replace(/^\s+|\s+$/g, '');
+    var target = opts.team || msgTab;
+    if (!text) {
+      note(hostCfg ? '보낼 코드 메시지가 비어 있어요.' : '메시지를 입력해 주세요.', 'error');
+      return;
+    }
+    if (text.length > 500) {
+      note('메시지는 500자까지 보낼 수 있어요.', 'error');
+      return;
+    }
     msgSending = true;
     if (msgSendBtn) msgSendBtn.disabled = true;
-    setMsgStatus('');
+    if (hostCfg) note(hostCfg.label + '에게 보내는 중…', '');
+    else setMsgStatus('');
     var ts = Date.now();
     var msg = {
       id: 'g' + ts.toString(36) + '-' + Math.random().toString(36).slice(2, 8),
@@ -3021,10 +3116,16 @@ h1 {
       msgSending = false;
       if (msgSendBtn) msgSendBtn.disabled = false;
       if (ok) {
-        if (msgInput) msgInput.value = '';
-        setMsgStatus(okMsg, 'ok');
+        if (!hostCfg && msgInput) msgInput.value = '';
+        if (hostCfg) {
+          note('✅ 코드 ' + hostCfg.code + ' 를 ' + hostCfg.label + ' 채팅으로 보냈어요!', 'ok');
+          toast(hostCfg.label + '에게 코드를 보냈어요!');
+        } else {
+          setMsgStatus(okMsg, 'ok');
+        }
       } else {
-        setMsgStatus('전송에 실패했어요. 잠시 후 다시 시도해 주세요.' + (errText ? ' (' + errText + ')' : ''), 'error');
+        var errMsg = '전송에 실패했어요. 잠시 후 다시 시도해 주세요.' + (errText ? ' (' + errText + ')' : '');
+        note(errMsg, 'error');
       }
     };
     if (HAS_SCRIPT) {
@@ -3079,6 +3180,48 @@ h1 {
   }
   if (msgInput) msgInput.addEventListener('input', function () { setMsgStatus(''); });
   updateMsgTargetUi();
+
+  /* 🎧 H7K2M4 오디오 해금 코드 2종 — 1탭 복사 · 1탭 해당 팀 채팅 전송 */
+  function copyAdminAudioCode(which) {
+    var cfg = HOST_AUDIO_CODES[which];
+    if (!cfg) return;
+    var fallback = function () {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = cfg.code;
+        ta.setAttribute('readonly', 'readonly');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = !!(document.execCommand && document.execCommand('copy'));
+        document.body.removeChild(ta);
+        setHostCodeStatus(which, ok ? ('📋 코드 ' + cfg.code + ' 를 복사했어요!') : ('복사에 실패했어요. 코드 ' + cfg.code + ' 를 직접 확인해 주세요.'), ok ? 'ok' : 'error');
+      } catch (e) {
+        setHostCodeStatus(which, '복사에 실패했어요. 코드 ' + cfg.code + ' 를 직접 확인해 주세요.', 'error');
+      }
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cfg.code).then(function () {
+          setHostCodeStatus(which, '📋 코드 ' + cfg.code + ' 를 복사했어요!', 'ok');
+        }, fallback);
+        return;
+      }
+    } catch (e) {}
+    fallback();
+  }
+  [['adminEarCopyBtn', 'ear'], ['adminMouthCopyBtn', 'mouth']].forEach(function (pair) {
+    var el = document.getElementById(pair[0]);
+    if (el) el.addEventListener('click', function () { copyAdminAudioCode(pair[1]); });
+  });
+  [['adminEarSendBtn', 'ear'], ['adminMouthSendBtn', 'mouth']].forEach(function (pair) {
+    var el = document.getElementById(pair[0]);
+    if (el) el.addEventListener('click', function () {
+      var cfg = HOST_AUDIO_CODES[pair[1]];
+      if (cfg) sendAdminMessage({ team: cfg.team, text: cfg.message, hostCode: pair[1] });
+    });
+  });
 
   function setConn(kind, detail) {
     connBadge.className = 'conn-badge ' + kind;
