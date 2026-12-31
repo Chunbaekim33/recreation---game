@@ -1143,12 +1143,6 @@ h1 {
 .hint-quick-chip.is-locked, .hint-compose input:disabled { opacity: .45; cursor: not-allowed; }
 .chat-tool-btn.is-locked { opacity: .35; }
 .hint-msg-bubble.is-quota { background: rgba(255, 200, 87, .1) !important; border: 1px dashed rgba(255, 200, 87, .5) !important; color: #ffe6b0 !important; }
-/* 🎟️ 보충 QR 결과 카드 */
-.bonus-qr-card { text-align: center; background: linear-gradient(165deg, #141f3a 0%, #0d1226 70%); border-color: rgba(89, 227, 232, .55); }
-.bonus-qr-card.is-team { border-color: rgba(255, 95, 162, .55); background: linear-gradient(165deg, #2a1438 0%, #160c26 70%); }
-.bonus-qr-card.is-used { opacity: .92; border-color: var(--line-strong); }
-.bonus-qr-card .bonus-quota-summary { display: inline-flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
-.bonus-qr-card .bonus-quota-summary span { padding: 7px 11px; border-radius: 999px; border: 1px solid var(--line-strong); background: rgba(0, 0, 0, .3); font-size: 12.5px; font-weight: 800; }
 .hint-msg-row.is-team .hint-msg-bubble { background: rgba(255, 95, 162, .13); border: 1px solid rgba(255, 95, 162, .5); color: #ffe0ee; border-bottom-left-radius: 5px; }
 .hint-msg-row.is-teamchat.is-participant .hint-msg-bubble { border-bottom-right-radius: 5px; }
 .hint-msg-bubble.is-photo { background: transparent !important; border: 0 !important; padding: 0 !important; }
@@ -1856,7 +1850,7 @@ body.is-locked { overflow: hidden; }
       <div id="mapContent" hidden>
         <!-- 🗺️ 교회 보물찾기 지도 일러스트 (누르면 크게 보기) -->
         <button type="button" class="treasure-map-card" id="treasureMapBtn" aria-label="교회 보물찾기 지도 크게 보기">
-          <img src="assets/treasure-map.jpg" alt="교회 보물찾기 지도 · 총 24개 QR 스팟 (B1~5F)">
+          <img src="assets/treasure-map.jpg" alt="교회 보물찾기 지도 · 총 20개 QR 스팟 (B1~5F)">
           <span class="treasure-map-zoom" aria-hidden="true">🔍 눌러서 크게 보기</span>
         </button>
         <div class="floor-tabs" id="floorTabs" role="tablist" aria-label="층 선택"></div>
@@ -1999,7 +1993,7 @@ body.is-locked { overflow: hidden; }
   <button type="button" class="map-lightbox-close" id="mapLightboxClose" aria-label="지도 크게 보기 닫기">✕</button>
   <button type="button" class="map-lightbox-tool" id="mapZoomBtn" aria-pressed="false">🔍 더 크게</button>
   <div class="map-lightbox-scroll" id="mapLightboxScroll">
-    <img src="assets/treasure-map.jpg" alt="교회 보물찾기 지도 · 총 24개 QR 스팟 (B1~5F)">
+    <img src="assets/treasure-map.jpg" alt="교회 보물찾기 지도 · 총 20개 QR 스팟 (B1~5F)">
   </div>
   <p class="map-lightbox-note">🔍 더 크게 버튼으로 확대 · 스크롤해서 볼 수 있어요 · 바깥을 누르면 닫혀요</p>
 </div>
@@ -2024,7 +2018,7 @@ body.is-locked { overflow: hidden; }
     <p class="lock-overlay-kicker">제한 시간 종료</p>
     <h2 id="lockTitle">⏰ 제한 시간 30분이 종료되었어요!</h2>
     <div class="lock-final-score">🏆 우리 팀 점수: <b id="lockScoreNum">0</b>점</div>
-    <div class="lock-progress">✅ 푼 스팟 수: <b id="lockSolvedNum">0</b> / 24</div>
+    <div class="lock-progress">✅ 푼 스팟 수: <b id="lockSolvedNum">0</b> / 20</div>
     <p class="lock-guide">진행자의 안내에 따라 모여 주세요.</p>
     <button type="button" class="btn soft wide" id="lockMsgBtn">💬 진행자 메시지 확인</button>
     <div class="lock-msg-box" id="lockMsgBox" hidden>
@@ -2201,22 +2195,6 @@ body.is-locked { overflow: hidden; }
   var HINT_CODES = ['H7K2M4', 'P3R8N6', 'K5N8T3'];   // 팀별 게임 1개(2자리) + 협동 ①·② (각 1자리) → 4자리 자물쇠
   var TREASURE_CODES = ['G4T7V9', 'Z8B3L5', 'C6J9D2'];
   var ESCAPE_CODE = 'X9Q5W2';
-  /* 🎟️ 보충 QR 2종 — 팀당 1회 사용 가능 (M4A9Q1 관리자 문의권 +1 · T6C8P2 팀 간 소통권 +1) */
-  var BONUS_CODES = ['M4A9Q1', 'T6C8P2'];
-  var BONUS_QRS = {
-    'M4A9Q1': {
-      kind: 'admin', emoji: '🛡️', label: '🛡️ 관리자 문의권 +1회',
-      title: '관리자 문의권 +1회 충전!',
-      desc: '📢 관리자 채널에서 진행자에게 메시지를 1건 더 보낼 수 있어요.',
-      after: '🛡️ 관리자 문의권이 1회 늘었어요!'
-    },
-    'T6C8P2': {
-      kind: 'team', emoji: '📡', label: '📡 팀 간 소통권 +1회',
-      title: '팀 간 소통권 +1회 충전!',
-      desc: '다른 팀 채널에서 글 · 📷 사진 · 🎥 동영상 · 🎙️ 무전을 1건 더 보낼 수 있어요.',
-      after: '📡 팀 간 소통권이 1회 늘었어요!'
-    }
-  };
   /* 📸 미션 QR 5종 — QR을 찍으면 그 미션 카드가 열리고, '📸 이 미션 인증샷·동영상 올리기' 버튼으로
      업로드 모달에 그 미션이 미리 선택된 채로 열린다. (스캔만으로는 진행자에게 아무것도 전송하지 않음)
      · mission 값은 업로드 모달 미션 칩의 data-mission 값과 정확히 같아야 한다.
@@ -2261,7 +2239,7 @@ body.is-locked { overflow: hidden; }
     }
   };
   var MISSION_CODES = Object.keys(MISSION_QRS);
-  /* 📖 24개 성경 퀴즈 스팟 (spots.js) */
+  /* 📖 20개 성경 퀴즈 스팟 (spots.js) */
   var BIBLE_FLOORS = (Array.isArray(window.BIBLE_FLOORS) ? window.BIBLE_FLOORS : []).slice();
   var BIBLE_SPOTS = (Array.isArray(window.BIBLE_SPOTS) ? window.BIBLE_SPOTS : []).slice();
   var QUIZ_BY_CODE = {};
@@ -2269,7 +2247,7 @@ body.is-locked { overflow: hidden; }
     if (s && s.code) QUIZ_BY_CODE[String(s.code).toUpperCase()] = s;
   });
   var QUIZ_CODES = Object.keys(QUIZ_BY_CODE);
-  var KNOWN_CODES = HINT_CODES.concat([ESCAPE_CODE], TREASURE_CODES, BONUS_CODES, MISSION_CODES, QUIZ_CODES);
+  var KNOWN_CODES = HINT_CODES.concat([ESCAPE_CODE], TREASURE_CODES, MISSION_CODES, QUIZ_CODES);
   /* 🚪 팀별 최종 탈출 비밀번호 — 각 팀 4자리 자물쇠 숫자 (2026-12-31 확정) */
   var ESCAPE_PASSWORDS = { team1: '7342', team2: '3685', team3: '6419', team4: '4853', team5: '9127' };
   var ESCAPE_LEN = 4;   // 팀별 4자리 자물쇠 숫자
@@ -4103,7 +4081,7 @@ body.is-locked { overflow: hidden; }
     showResultView();
     setSendStatus('', '');
 
-    /* 📖 24개 성경 퀴즈 스팟 — 방탈출 탈출 전에는 잠김 · QR을 찍은 뒤에만 난이도·문제가 열린다 */
+    /* 📖 20개 성경 퀴즈 스팟 — 방탈출 탈출 전에는 잠김 · QR을 찍은 뒤에만 난이도·문제가 열린다 */
     if (QUIZ_BY_CODE[code]) {
       if (!isTreasureHuntUnlocked()) {
         showTreasureLockedCard();
@@ -4116,10 +4094,6 @@ body.is-locked { overflow: hidden; }
 
     if (HINT_CODES.indexOf(code) >= 0) {
       openHintCode(code);
-      return;
-    }
-    if (BONUS_CODES.indexOf(code) >= 0) {
-      openBonusQr(code);
       return;
     }
     if (MISSION_CODES.indexOf(code) >= 0) {
@@ -4159,7 +4133,7 @@ body.is-locked { overflow: hidden; }
   }
 
   /* 🛡️ 새로고침·재접속 후 마지막으로 열어 둔 QR 카드 복원
-     · 점수/문의권을 새로 지급하거나 전송하지 않고 '보여 주기만' 한다 (보충 QR 재지급 방지) */
+     · 점수/문의권을 새로 지급하거나 전송하지 않고 '보여 주기만' 한다 */
   function restoreOpenCode(code) {
     if (!state.team || KNOWN_CODES.indexOf(code) < 0) return false;
     if (isQuizTimeEnded()) {
@@ -4190,11 +4164,6 @@ body.is-locked { overflow: hidden; }
       // 복원은 '보여 주기만' 한다 (기록·보상 재지급 없음) — 받는 팀·미정 카드는 그대로 안내 카드
       showHintCard(code, isHintUnlocked(code) ? { unlocked: true, rescan: true } : {});
       if (isHintUnlocked(code)) setSendStatus('ok', '🔓 이미 해금한 힌트예요! 단서를 다시 확인해 보세요.');
-      return true;
-    }
-    if (BONUS_CODES.indexOf(code) >= 0) {
-      // 이미 사용한 보충 QR 카드를 그대로 다시 보여 준다 (quota 재충전 없음)
-      renderBonusQrCard(code, 'ok', '');
       return true;
     }
     if (MISSION_CODES.indexOf(code) >= 0) {
@@ -4566,7 +4535,7 @@ body.is-locked { overflow: hidden; }
       '<p class="lead">4자리 자물쇠를 풀고 탈출했어요!</p>' +
       '<div class="unlock-banner">🔓 보물찾기 해금 완료</div>' +
       '<button type="button" class="btn primary wide map-cta-btn" data-goto-map="1">🗺️ 보물찾기 지도 보기</button>' +
-      '<p class="note">이제 🗺️ 지도 탭에서 B1~5F 24개 성경 퀴즈 보물을 확인하고, 현장에 있는 QR 코드를 찍어 풀어 보세요!</p>' +
+      '<p class="note">이제 🗺️ 지도 탭에서 B1~5F 20개 성경 퀴즈 보물을 확인하고, 현장에 있는 QR 코드를 찍어 풀어 보세요!</p>' +
       '</div>';
   }
 
@@ -5101,11 +5070,6 @@ body.is-locked { overflow: hidden; }
     // 서버/로컬 조회 결과를 state 에만 반영한다(공유 저장소에 다시 쓰지 않음 — 읽은 값이 되살아나는 것을 방지)
     state.quota = normalizeQuotaObj(q);
     updateQuotaUi();
-    // 복원된 보충 QR 카드의 잔여 횟수 요약도 최신 quota 로 맞춘다
-    if (resultCard) {
-      var bqs = resultCard.querySelector('.bonus-quota-summary');
-      if (bqs) bqs.innerHTML = '<span>🛡️ 관리자 문의권: ' + state.quota.adminQuota + '회</span><span>📡 팀 간 소통권: ' + state.quota.teamQuota + '회</span>';
-    }
   }
   function quotaLockedForChannel(ch) {
     var q = state.quota || defaultQuotaObj();
@@ -5114,8 +5078,8 @@ body.is-locked { overflow: hidden; }
   }
   function quotaLimitMessage(ch) {
     return ch === 'admin'
-      ? '관리자 문의권이 0회예요. 힌트를 풀거나 보충 QR을 찍어 주세요.'
-      : '팀 간 소통권이 0회예요. 힌트를 풀거나 보충 QR을 찍어 주세요.';
+      ? '관리자 문의권이 0회예요. 힌트를 풀어 주세요.'
+      : '팀 간 소통권이 0회예요. 힌트를 풀어 주세요.';
   }
   function refreshHintSendBtn() {
     if (!hintSendBtn) return;
@@ -5194,106 +5158,6 @@ body.is-locked { overflow: hidden; }
       return true;
     });
     return { ok: true, local: true, granted: !!r.result, quota: r.quota };
-  }
-
-  /* ───── 🎟️ 보충 QR 2종 (M4A9Q1 · T6C8P2) — 팀당 1회 ───── */
-  function bonusQuotaSummaryHtml() {
-    var q = state.quota || defaultQuotaObj();
-    return '<div class="bonus-quota-summary">' +
-      '<span>🛡️ 관리자 문의권: ' + q.adminQuota + '회</span>' +
-      '<span>📡 팀 간 소통권: ' + q.teamQuota + '회</span>' +
-      '</div>';
-  }
-  function renderBonusQrCard(code, mode, detail) {
-    var B = BONUS_QRS[code];
-    if (!B) return;
-    var teamCls = B.kind === 'team' ? ' is-team' : '';
-    var body = '';
-    if (mode === 'ok') {
-      body = '<div class="card bonus-qr-card is-ok' + teamCls + '">' +
-        '<div class="card-head"><span class="qr-chip">QR #' + esc(code) + '</span><span class="dept-tag">보충 QR</span></div>' +
-        '<div class="big-emoji" aria-hidden="true">' + B.emoji + '</div>' +
-        '<p class="kicker">보충 QR 사용 완료!</p>' +
-        '<h2>' + esc(B.title) + '</h2>' +
-        '<div class="unlock-banner">' + esc(B.after) + '</div>' +
-        '<p class="lead">' + esc(B.desc) + '</p>' +
-        bonusQuotaSummaryHtml() +
-        '<p class="note">이 보충 QR은 이 팀에서 이미 사용했어요 · 팀당 1회만 충전됩니다.</p>' +
-        '</div>';
-    } else if (mode === 'used') {
-      body = '<div class="card bonus-qr-card is-used' + teamCls + '">' +
-        '<div class="card-head"><span class="qr-chip">QR #' + esc(code) + '</span><span class="dept-tag">보충 QR</span></div>' +
-        '<div class="big-emoji" aria-hidden="true">🔁</div>' +
-        '<p class="kicker">보충 QR 다시 찍음</p>' +
-        '<h2>이미 사용한 보충 QR이에요</h2>' +
-        '<p class="lead">' + esc(B.label) + ' 은(는) 이 팀에서 이미 1번 사용했어요.<br>보충 QR은 팀당 1회만 사용할 수 있어요.</p>' +
-        bonusQuotaSummaryHtml() +
-        '</div>';
-    } else if (mode === 'error') {
-      body = '<div class="card bonus-qr-card is-used' + teamCls + '">' +
-        '<div class="card-head"><span class="qr-chip">QR #' + esc(code) + '</span><span class="dept-tag">보충 QR</span></div>' +
-        '<div class="big-emoji" aria-hidden="true">⚠️</div>' +
-        '<p class="kicker">보충 QR 처리 실패</p>' +
-        '<h2>' + esc(B.label) + '</h2>' +
-        '<p class="lead">보충 QR을 처리하지 못했어요. 잠시 후 다시 찍어 주세요.</p>' +
-        (detail ? '<p class="note">' + esc(detail) + '</p>' : '') +
-        '</div>';
-    } else {
-      body = '<div class="card bonus-qr-card' + teamCls + '">' +
-        '<div class="big-emoji" aria-hidden="true">' + B.emoji + '</div>' +
-        '<p class="kicker">보충 QR 확인 중…</p>' +
-        '<h2>' + esc(B.label) + '</h2>' +
-        '</div>';
-    }
-    resultCard.innerHTML = body;
-  }
-  async function openBonusQr(code) {
-    var B = BONUS_QRS[code];
-    var team = state.team;
-    if (!B || !team) return;
-    setSendStatus('', '');
-    renderBonusQrCard(code, 'pending', '');
-    if (APPS_SCRIPT_URL) {
-      var out = null, netErr = '';
-      try {
-        var res = await fetch(APPS_SCRIPT_URL, {
-          method: 'POST', redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'bonusQr', team: team, code: code, ts: Date.now() })
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        var txt = await res.text();
-        try { out = JSON.parse(txt); } catch (e) { out = null; }
-      } catch (e) { netErr = (e && e.message) || '네트워크'; }
-      if (out && out.ok) {
-        if (out.quota) applyQuota(out.quota);
-        vibrate([60, 50, 120]);
-        renderBonusQrCard(code, 'ok', '');
-        return;
-      }
-      if (out && out.error === 'already_used') {
-        if (out.quota) applyQuota(out.quota);
-        renderBonusQrCard(code, 'used', '');
-        return;
-      }
-      // 구버전 Apps Script(unknown action)면 아래 로컬 상태 처리로 대체
-      var unknownAction = !!(out && out.error && String(out.error).indexOf('unknown action') >= 0);
-      if (!unknownAction) {
-        renderBonusQrCard(code, 'error', netErr || (out && out.error) || '서버 오류');
-        return;
-      }
-    }
-    // 로컬 테스트 모드 / 구버전 서버 대체
-    var r = mutateLocalQuota(team, function (q) {
-      if (q.usedBonusQrs.indexOf(code) >= 0) return 'used';
-      q.usedBonusQrs.push(code);
-      if (B.kind === 'admin') q.adminQuota = Math.min(QUOTA_MAX, q.adminQuota + 1);
-      else q.teamQuota = Math.min(QUOTA_MAX, q.teamQuota + 1);
-      return 'ok';
-    });
-    if (r.result === 'used') { renderBonusQrCard(code, 'used', ''); return; }
-    vibrate([60, 50, 120]);
-    renderBonusQrCard(code, 'ok', '');
   }
 
   var msgState = {
@@ -6215,7 +6079,7 @@ body.is-locked { overflow: hidden; }
   }
 
   /* ══════════════════════════════════════════════════════════════════════
-     🗺️ Tab 1 — 층별 24개 보물 스팟 지도
+     🗺️ Tab 1 — 층별 20개 보물 스팟 지도
      · 번호 + 위치 힌트만 표시 (문제 · 난이도는 QR 촬영 전에는 절대 보여 주지 않는다)
      · 우리 팀이 완료한 스팟은 ✅ 완료 (+N점) 뱃지
      ══════════════════════════════════════════════════════════════════════ */

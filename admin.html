@@ -1249,7 +1249,7 @@ h1 {
      · 보물 QR처럼 점수 이벤트를 보내지는 않으므로 팀 점수·타임라인 집계 대상은 아니고,
        업로드된 사진·동영상은 아래 📸 관리자 전용 인증 사진·동영상함에서 확인·인정(점수)해요. */
   var MISSION_CODES = ['M1Q4K8', 'M2P7R3', 'M3N5T9', 'M4W2V6', 'M5L8D4'];
-  /* 📖 24개 성경 퀴즈 스팟 (spots.js) */
+  /* 📖 20개 성경 퀴즈 스팟 (spots.js) */
   var BIBLE_SPOTS = (Array.isArray(window.BIBLE_SPOTS) ? window.BIBLE_SPOTS : []).slice();
   var QUIZ_BY_CODE = {};
   BIBLE_SPOTS.forEach(function (s) { if (s && s.code) QUIZ_BY_CODE[String(s.code).toUpperCase()] = s; });
@@ -1439,7 +1439,7 @@ h1 {
       var core = CORE[e.code];
       var duplicate = false;
       var countedPts = 0;
-      // 📖 성경 퀴즈 스팟(kind:'quiz' 또는 24개 스팟 코드) — 팀당 스팟 1회만, 자동 채점 점수 합산
+      // 📖 성경 퀴즈 스팟(kind:'quiz' 또는 20개 스팟 코드) — 팀당 스팟 1회만, 자동 채점 점수 합산
       if (QUIZ_BY_CODE[e.code] && e.kind !== 'bonus') {
         var qkey = e.team + ':quiz:' + e.code;
         if (seen[qkey]) {
@@ -1647,15 +1647,13 @@ h1 {
         '</span>' +
         '</div>';
     }
-    var bonusUsedAdmin = q.usedBonusQrs.indexOf('M4A9Q1') >= 0;
-    var bonusUsedTeam = q.usedBonusQrs.indexOf('T6C8P2') >= 0;
     var quotaSection = '<div class="tc-section tc-quota-section">' +
       '<h3>🎟️ 문의권 · 소통권</h3>' +
       '<div class="tc-quota-box">' +
         quotaRowHtml('admin', '🛡️ 관리자 문의권') +
         quotaRowHtml('team', '📡 팀 간 소통권') +
       '</div>' +
-      '<p class="tc-quota-note">힌트 해금 ' + q.unlockedHints.filter(function (c) { return HINT_CODES.indexOf(c) >= 0; }).length + '/' + HINT_CODES.length + ' · 보충 QR — 🛡️ M4A9Q1 ' + (bonusUsedAdmin ? '사용됨' : '미사용') + ' · 📡 T6C8P2 ' + (bonusUsedTeam ? '사용됨' : '미사용') + '</p>' +
+      '<p class="tc-quota-note">힌트 해금 ' + q.unlockedHints.filter(function (c) { return HINT_CODES.indexOf(c) >= 0; }).length + '/' + HINT_CODES.length + '</p>' +
       '</div>';
 
     // 📸 사진·동영상 인증 현황 — 인정(awarded) 점수는 위 총합 점수에도 합산됨
