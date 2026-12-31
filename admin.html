@@ -917,7 +917,7 @@ h1 {
       <h2>🧩 방탈출 구성 · 협동 힌트 연결표</h2>
       <span class="count" id="hintMapCount"></span>
     </div>
-    <p class="hint-map-notice">🔁 <b>2026-12-31 변경:</b> 이미 인쇄한 방탈출 QR 4종(<code>H7K2M4</code> · <code>P3R8N6</code> · <code>K5N8T3</code> · <code>X9Q5W2</code>)을 그대로 <b>성경 퀴즈 4문제(추가 3F · #21~#24)</b>에 연결했어요. 이제 이 QR을 찍으면 <b>성경 퀴즈 카드</b>가 바로 열리고, 아래 방탈출 구성·힌트 연결표·오디오 해금 코드는 <b>이전 기획 기록</b>입니다(힌트 해금·탈출 인증은 쓰지 않음).</p>
+    <p class="hint-map-notice">🔁 <b>2026-12-31 변경:</b> 이미 인쇄한 방탈출 QR 4종(<code>H7K2M4</code> · <code>P3R8N6</code> · <code>K5N8T3</code> · <code>X9Q5W2</code>)을 그대로 <b>성경 퀴즈 4문제(3F · #21~#24)</b>에 연결했어요. 이제 이 QR을 찍으면 <b>성경 퀴즈 카드</b>가 바로 열리고, 아래 방탈출 구성·힌트 연결표·오디오 해금 코드는 <b>이전 기획 기록</b>입니다(힌트 해금·탈출 인증은 쓰지 않음).</p>
     <p class="hint-map-theme">&lt;One Body&gt; - 각 지체가 되어 협동으로 '예수' 아래 모임을 기억하라</p>
     <p class="hint-map-meta">방탈출 (최대 30분) · 총 문제 3개 — 팀별 1개 + 협동 2개 · <b>4자리 자물쇠</b> = 팀별 게임 2자리 (<code>H7K2M4</code>) + 협동 ① 1자리 (<code>P3R8N6</code>) + 협동 ② 1자리 (<code>K5N8T3</code>)</p>
     <p class="hint-map-meta" id="escapeCodeList"><b>🚪 팀별 탈출 비밀번호</b> (<code>X9Q5W2</code> · 4자리) — 👁️ 눈 <code>7342</code> · 👂 귀 <code>3685</code> · ✋ 손 <code>6419</code> · 👄 입 <code>4853</code> · 🦶 발 <code>9127</code></p>
@@ -1137,11 +1137,11 @@ h1 {
 
   /* QR 코드 체계 — 6자리 영문+숫자 (대소문자 구분 없음) */
   var CORE = {
-    /* 🔁 2026-12-31: 방탈출 QR 4종은 spots.js 의 추가 3F 성경 퀴즈 #21~#24 코드로 재활용 (QUIZ_BY_CODE 가 먼저 집계 · 아래는 라벨 폴백용) */
-    'H7K2M4': { kind: 'quiz', points: 30, label: '📖 추가 3F · 성경 퀴즈 #21 (여리고 성 · 방송실 콘솔 책상 근처)', short: '추가 #21' },
-    'P3R8N6': { kind: 'quiz', points: 30, label: '📖 추가 3F · 성경 퀴즈 #22 (변형되신 예수님 · 방송실 스피커 옆)', short: '추가 #22' },
-    'K5N8T3': { kind: 'quiz', points: 30, label: '📖 추가 3F · 성경 퀴즈 #23 (출애굽 지도자 · 모자예배실 소파 옆)', short: '추가 #23' },
-    'X9Q5W2': { kind: 'quiz', points: 30, label: '📖 추가 3F · 성경 퀴즈 #24 (요나단 · 모자예배실 TV 옆)', short: '추가 #24' },
+    /* 🔁 2026-12-31: 방탈출 QR 4종은 spots.js 의 3F 성경 퀴즈 #21~#24 코드로 재활용 (QUIZ_BY_CODE 가 먼저 집계 · 아래는 라벨 폴백용) */
+    'H7K2M4': { kind: 'quiz', points: 30, label: '📖 3F · 성경 퀴즈 #21 (여리고 성 · 방송실 콘솔 책상 근처)', short: '3F #21' },
+    'P3R8N6': { kind: 'quiz', points: 30, label: '📖 3F · 성경 퀴즈 #22 (변형되신 예수님 · 방송실 스피커 옆)', short: '3F #22' },
+    'K5N8T3': { kind: 'quiz', points: 30, label: '📖 3F · 성경 퀴즈 #23 (출애굽 지도자 · 모자예배실 소파 옆)', short: '3F #23' },
+    'X9Q5W2': { kind: 'quiz', points: 30, label: '📖 3F · 성경 퀴즈 #24 (요나단 · 모자예배실 TV 옆)', short: '3F #24' },
     'G4T7V9': { kind: 'treasure', points: 30, label: '💎 보석 보물 +30점', emoji: '💎', shortName: '보석 보물', tier: 'normal' },
     'Z8B3L5': { kind: 'treasure', points: 50, label: '🎁 황금 보물 +50점', emoji: '🎁', shortName: '황금 보물', tier: 'gold' },
     'C6J9D2': { kind: 'treasure', points: 20, label: '✨ 보너스 보물 +20점', emoji: '✨', shortName: '보너스 보물', tier: 'normal' }
@@ -1254,7 +1254,7 @@ h1 {
      · 보물 QR처럼 점수 이벤트를 보내지는 않으므로 팀 점수·타임라인 집계 대상은 아니고,
        업로드된 사진·동영상은 아래 📸 관리자 전용 인증 사진·동영상함에서 확인·인정(점수)해요. */
   var MISSION_CODES = ['M1Q4K8', 'M2P7R3', 'M3N5T9', 'M4W2V6', 'M5L8D4'];
-  /* 📖 24개 성경 퀴즈 스팟 (spots.js — 지도 핀 20개 + 추가 3F 4개) */
+  /* 📖 24개 성경 퀴즈 스팟 (spots.js — 지도 핀 24개 · B1~5F 6개 층) */
   var BIBLE_SPOTS = (Array.isArray(window.BIBLE_SPOTS) ? window.BIBLE_SPOTS : []).slice();
   var QUIZ_BY_CODE = {};
   BIBLE_SPOTS.forEach(function (s) { if (s && s.code) QUIZ_BY_CODE[String(s.code).toUpperCase()] = s; });
@@ -1444,7 +1444,7 @@ h1 {
       var core = CORE[e.code];
       var duplicate = false;
       var countedPts = 0;
-      // 📖 성경 퀴즈 스팟(kind:'quiz' 또는 20개 스팟 코드) — 팀당 스팟 1회만, 자동 채점 점수 합산
+      // 📖 성경 퀴즈 스팟(kind:'quiz' 또는 24개 스팟 코드) — 팀당 스팟 1회만, 자동 채점 점수 합산
       if (QUIZ_BY_CODE[e.code] && e.kind !== 'bonus') {
         var qkey = e.team + ':quiz:' + e.code;
         if (seen[qkey]) {

@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b0819">
 <title>ONE BODY : 5개의 감각 · 실시간 QR 보물찾기</title>
-<meta name="description" content="청년부·중고등부 합동 레크레이션 《One Body》 — 보물찾기 (최대 30분) · 성경 퀴즈 24문제 (지도 핀 20 + 추가 3F 4) · 보물 3 · 미션 5 · 실시간 카메라 QR 스캐너">
+<meta name="description" content="청년부·중고등부 합동 레크레이션 《One Body》 — 보물찾기 (최대 30분) · 성경 퀴즈 24문제 (6개 층 · 지도 핀 24) · 보물 3 · 미션 5 · 실시간 카메라 QR 스캐너">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=JetBrains+Mono:wght@500;700&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
@@ -1850,7 +1850,7 @@ body.is-locked { overflow: hidden; }
       <div id="mapContent">
         <!-- 🗺️ 교회 보물찾기 지도 일러스트 (누르면 크게 보기) -->
         <button type="button" class="treasure-map-card" id="treasureMapBtn" aria-label="교회 보물찾기 지도 크게 보기">
-          <img src="assets/treasure-map.jpg?v=20pins" alt="교회 보물찾기 지도 · 지도 핀 20개 (B1~5F) · 추가 3F 4문제는 지도 밖">
+          <img src="assets/treasure-map.jpg?v=24pins" alt="교회 보물찾기 지도 · 총 24개 QR 스팟 (B1~5F)">
           <span class="treasure-map-zoom" aria-hidden="true">🔍 눌러서 크게 보기</span>
         </button>
         <div class="floor-tabs" id="floorTabs" role="tablist" aria-label="층 선택"></div>
@@ -1993,7 +1993,7 @@ body.is-locked { overflow: hidden; }
   <button type="button" class="map-lightbox-close" id="mapLightboxClose" aria-label="지도 크게 보기 닫기">✕</button>
   <button type="button" class="map-lightbox-tool" id="mapZoomBtn" aria-pressed="false">🔍 더 크게</button>
   <div class="map-lightbox-scroll" id="mapLightboxScroll">
-    <img src="assets/treasure-map.jpg?v=20pins" alt="교회 보물찾기 지도 · 지도 핀 20개 (B1~5F) · 추가 3F 4문제는 지도 밖">
+    <img src="assets/treasure-map.jpg?v=24pins" alt="교회 보물찾기 지도 · 총 24개 QR 스팟 (B1~5F)">
   </div>
   <p class="map-lightbox-note">🔍 더 크게 버튼으로 확대 · 스크롤해서 볼 수 있어요 · 바깥을 누르면 닫혀요</p>
 </div>
@@ -2193,14 +2193,14 @@ body.is-locked { overflow: hidden; }
   var DEPTS = { youth: '청년부', teen: '중고등부' };   // 힌트 카드의 단서 파트 이름표로만 사용
   /* 6자리 영문+숫자 QR 코드 — 대소문자 구분 없이 인식 */
   /* 🔁 2026-12-31: 이미 인쇄한 방탈출 QR 4종을 그대로 성경 퀴즈 4문제에 연결했다 —
-     H7K2M4 → #21 · P3R8N6 → #22 · K5N8T3 → #23 · X9Q5W2 → #24 (spots.js 의 추가 3F, 방송실·모자예배실).
+     H7K2M4 → #21 · P3R8N6 → #22 · K5N8T3 → #23 · X9Q5W2 → #24 (spots.js 의 3F 방송실·모자예배실).
      힌트 카드·탈출 비밀번호 화면은 쓰지 않고(HINT_CODES 비움), 4개 코드 모두 QUIZ_BY_CODE 가 먼저 처리해
      스캔 즉시 성경 퀴즈 카드(+30/+20/+10/+5점)가 열린다. */
   var HINT_CODES = [];
   var TREASURE_CODES = ['G4T7V9', 'Z8B3L5', 'C6J9D2'];
   var ESCAPE_CODE = 'X9Q5W2';   // 예전 탈출 인증 코드 — 지금은 spots.js 성경 퀴즈 #24 코드 (QUIZ_BY_CODE 우선)
   /* 🗺️ 보물지도 상시 오픈 스위치 — true 이면 탈출 인증 없이도
-     🗺️ 지도 탭(5개 층 · 20핀 보물지도 + 추가 3F 4스팟)과 24개 성경 퀴즈 스팟이 바로 열린다. */
+     🗺️ 지도 탭(6개 층 · 24핀 보물지도)과 24개 성경 퀴즈 스팟이 바로 열린다. */
   var MAP_ALWAYS_OPEN = true;
   /* 📸 미션 QR 5종 — QR을 찍으면 그 미션 카드가 열리고, '📸 이 미션 인증샷·동영상 올리기' 버튼으로
      업로드 모달에 그 미션이 미리 선택된 채로 열린다. (스캔만으로는 진행자에게 아무것도 전송하지 않음)
@@ -2246,7 +2246,7 @@ body.is-locked { overflow: hidden; }
     }
   };
   var MISSION_CODES = Object.keys(MISSION_QRS);
-  /* 📖 24개 성경 퀴즈 스팟 (spots.js — 지도 핀 20개 + 추가 3F 4개) */
+  /* 📖 24개 성경 퀴즈 스팟 (spots.js — 지도 핀 24개 · B1~5F 6개 층) */
   var BIBLE_FLOORS = (Array.isArray(window.BIBLE_FLOORS) ? window.BIBLE_FLOORS : []).slice();
   var BIBLE_SPOTS = (Array.isArray(window.BIBLE_SPOTS) ? window.BIBLE_SPOTS : []).slice();
   var QUIZ_BY_CODE = {};
@@ -4542,7 +4542,7 @@ body.is-locked { overflow: hidden; }
       '<p class="lead">4자리 자물쇠를 풀고 탈출했어요!</p>' +
       '<div class="unlock-banner">🔓 보물찾기 해금 완료</div>' +
       '<button type="button" class="btn primary wide map-cta-btn" data-goto-map="1">🗺️ 보물찾기 지도 보기</button>' +
-      '<p class="note">이제 🗺️ 지도 탭에서 24개 성경 퀴즈 보물(지도 핀 20 + 추가 3F 4)을 확인하고, 현장에 있는 QR 코드를 찍어 풀어 보세요!</p>' +
+      '<p class="note">이제 🗺️ 지도 탭에서 24개 성경 퀴즈 보물(6개 층 · 지도 핀 24)을 확인하고, 현장에 있는 QR 코드를 찍어 풀어 보세요!</p>' +
       '</div>';
   }
 
@@ -6086,7 +6086,7 @@ body.is-locked { overflow: hidden; }
   }
 
   /* ══════════════════════════════════════════════════════════════════════
-     🗺️ Tab 1 — 층별 24개 보물 스팟 지도 (지도 핀 20개 + 추가 3F 4개)
+     🗺️ Tab 1 — 층별 24개 보물 스팟 지도 (6개 층 · 지도 핀 24개 · B1~5F)
      · 번호 + 위치 힌트만 표시 (문제 · 난이도는 QR 촬영 전에는 절대 보여 주지 않는다)
      · 우리 팀이 완료한 스팟은 ✅ 완료 (+N점) 뱃지
      ══════════════════════════════════════════════════════════════════════ */
@@ -6138,7 +6138,7 @@ body.is-locked { overflow: hidden; }
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    if (floorName) floorName.textContent = state.floor + ' · ' + floorNameOf(state.floor) + (state.floor === '3F' ? ' — 지도 핀에 없는 추가 스팟 #21~#24' : '');
+    if (floorName) floorName.textContent = state.floor + ' · ' + floorNameOf(state.floor);
     var list = BIBLE_SPOTS.filter(function (s) { return s.floor === state.floor; });
     spotList.innerHTML = list.map(function (s) {
       var r = quizResultFor(s);
